@@ -211,7 +211,7 @@ def parse_layouts(folder, known):
             for s in secs:
                 for c in s.get("components", []):
                     if known and c.get("name") not in known: WARN.append(f"{rel(f)} · {st} · unknown component {c.get('name')}")
-                    items.append({"name": c.get("name"), "section_id": s.get("section_id"), "props": c.get("props", {})})
+                    items.append({"name": c.get("name"), "props": c.get("props", {})})
             steps.append({"id": slug(st), "title": st.strip(), "user": inline(user), "why": inline(why), "code": code, "items": items})
         flows.append({"id": slug(f.stem), "file": rel(f), "title": title, "intro": md(intro), "steps": steps})
     return flows

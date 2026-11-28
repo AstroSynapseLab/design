@@ -21,6 +21,7 @@
 **Ruleset:**
 
 - Every link and button sends either `href` (navigates) or `data-prompt` (sends a new message; the answer is added below the page)
+- A link or button that sends a `data-prompt` keeps `href` as `#`; send a real `href` only when it opens another page, and never invent one
 - Add `"clear": true` next to a `data-prompt` when the answer should start a new page; the current page moves to history
 - A non-empty `data-prompt` wins over `href`; send `clear` only as `true`, and only with a non-empty `data-prompt`
 
@@ -36,7 +37,7 @@
 - Keep the marquee between min 1 - max 3 words per entry
 - Keep the ctas between min 0 - max 2 items
 - Keep the ctas label between min 1 - max 4 words
-- Keep the ctas href as a route starting with `/`
+- Keep the ctas href as `#` when the cta sends a data-prompt; send a real link only when it opens another page
 - Keep the ctas data-prompt as the follow-up question the button sends, empty when it only navigates
 - Unique: always send `"unique": true` on the component; the page holds it once, and sending it again fills in its missing props and scrolls to it instead of adding a copy
 
@@ -44,7 +45,6 @@
 
 ```jsx
 {
-  "section_id": "section-a1",
   "components": [
     {
       "category": "landing-heading-section",
@@ -60,7 +60,7 @@
         ],
         "ctas": [
           { "label": "Start a project", "href": "/contact", "data-prompt": "" },
-          { "label": "Explore our chips", "href": "/products", "data-prompt": "What chips do you make? Show me your products.", "clear": true }
+          { "label": "Explore our chips", "href": "#", "data-prompt": "What chips do you make? Show me your products.", "clear": true }
         ],
         "marquee": ["Edge AI", "Power", "Korvane Silicon"]
       }
@@ -84,7 +84,6 @@
 
 ```jsx
 {
-  "section_id": "section-a2",
   "components": [
     {
       "category": "services-section",
@@ -128,7 +127,6 @@
 
 ```jsx
 {
-  "section_id": "section-a3",
   "components": [
     {
       "category": "products-section",
@@ -218,7 +216,6 @@
 
 ```jsx
 {
-  "section_id": "section-a4",
   "components": [
     {
       "category": "heading-section",
@@ -246,7 +243,6 @@
 
 ```jsx
 {
-  "section_id": "section-a5",
   "components": [
     {
       "category": "cta-section",
@@ -273,7 +269,6 @@
 
 ```jsx
 {
-  "section_id": "section-a10",
   "components": [
     {
       "category": "contact-section",
@@ -314,7 +309,6 @@
 
 ```jsx
 {
-  "section_id": "section-a5",
   "components": [
     {
       "category": "product-section",
@@ -359,7 +353,6 @@
 
 ```jsx
 {
-  "section_id": "section-a7",
   "components": [
     {
       "category": "product-section",
@@ -400,7 +393,6 @@
 
 ```jsx
 {
-  "section_id": "section-a6",
   "components": [
     {
       "category": "product-section",
@@ -450,7 +442,6 @@
 
 ```jsx
 {
-  "section_id": "section-a8",
   "components": [
     {
       "category": "grid-section",
@@ -490,7 +481,6 @@
 
 ```jsx
 {
-  "section_id": "section-a9",
   "components": [
     {
       "category": "list-section",
@@ -538,7 +528,6 @@
 
 ```jsx
 {
-  "section_id": "section-b1",
   "components": [
     {
       "category": "content-section",
@@ -573,7 +562,6 @@
 
 ```jsx
 {
-  "section_id": "section-b1",
   "components": [
     {
       "category": "content-section",
@@ -608,7 +596,6 @@
 
 ```jsx
 {
-  "section_id": "section-b1",
   "components": [
     {
       "category": "content-section",
@@ -640,7 +627,6 @@
 
 ```jsx
 {
-  "section_id": "section-b1",
   "components": [
     {
       "category": "content-section",
@@ -682,7 +668,6 @@
 
 ```jsx
 {
-  "section_id": "section-c1",
   "components": [
     {
       "category": "faq-section",
@@ -720,14 +705,13 @@
 - Keep the members image as an Unsplash portrait photo id, for example `photo-1573496359142-b8d87734a5a2`
 - Keep the members socials between min 0 - max 3 items; `type` is one of `linkedin`, `x`, `github`, and `href` is always `#`
 - Keep the members data-prompt as `Tell me more about <name>`
-- Keep the ctas between min 0 - max 1 item; send `href` as a route starting with `/` to navigate, or `data-prompt` to ask the agent, empty when it only navigates
+- Keep the ctas between min 0 - max 1 item; send `data-prompt` to ask the agent with `href` as `#`, or `href` with an empty `data-prompt` when it only opens another page
 - Unique: always send `"unique": true` on the component; the page holds it once, and sending it again fills in its missing props and scrolls to it instead of adding a copy
 
 **JSON Variant 1:**
 
 ```jsx
 {
-  "section_id": "section-a11",
   "components": [
     {
       "category": "team-section",
@@ -788,7 +772,6 @@
 
 ```jsx
 {
-  "section_id": "section-a12",
   "components": [
     {
       "category": "team-section",
@@ -829,7 +812,7 @@
           }
         ],
         "ctas": [
-          { "label": "Are you hiring?", "href": "", "data-prompt": "Are you hiring? What roles are open?" }
+          { "label": "Are you hiring?", "href": "#", "data-prompt": "Are you hiring? What roles are open?" }
         ]
       }
     }
@@ -849,7 +832,6 @@
 
 ```jsx
 {
-  "section_id": "section-a1",
   "components": [
     {
       "category": "stream-section",

@@ -61,13 +61,13 @@
 - `data-prompt` is the follow-up query the element sends when clicked; write it as a short user request
 - Product `data-prompt` is always `Show product <title>`
 - Category and subcategory `data-prompt` is always `Show category <category>`
-- `anchor` scrolls to another section on the same page; it is that section's `section_id` and sends no query
 - Add to bag, quantity, remove, wishlist hearts, compare checkboxes, sort and filter controls, forms and Pay buttons are frontend actions: send no `data-prompt` for them
 - Frame components (announcement, header, mobile menu, footer) are sent once per session with the first response; never send them in reply to a later query
 - Homepage order: Hero → Product Grid → Size → Editorial → Press → Trust; add or drop sections only when the user's query asks for it
 
 ### Webshop Announcement Section
 - Every link and button sends either `href` (navigates) or `data-prompt` (sends a new message; the answer is added below the page)
+- A link or button that sends a `data-prompt` keeps `href` as `#`; send a real `href` only when it opens another page, and never invent one
 - Add `"clear": true` next to a `data-prompt` when the answer should start a new page; the current page moves to history
 - A non-empty `data-prompt` wins over `href`; send `clear` only as `true`, and only with a non-empty `data-prompt`
 
@@ -83,7 +83,6 @@
 
 ```jsx
 {
-  "section_id": "section-s1",
   "components": [
     {
       "category": "announcement-section",
@@ -117,7 +116,6 @@
 
 ```jsx
 {
-  "section_id": "section-s2",
   "components": [
     {
       "category": "header-section",
@@ -166,7 +164,6 @@
 
 ```jsx
 {
-  "section_id": "section-s3",
   "components": [
     {
       "category": "search-section",
@@ -203,7 +200,6 @@
 
 ```jsx
 {
-  "section_id": "section-s4",
   "components": [
     {
       "category": "menu-section",
@@ -250,7 +246,6 @@
 
 ```jsx
 {
-  "section_id": "section-s5",
   "components": [
     {
       "category": "footer-section",
@@ -319,7 +314,6 @@
 
 ```jsx
 {
-  "section_id": "section-s6",
   "components": [
     {
       "category": "hero-section",
@@ -363,7 +357,6 @@
 
 ```jsx
 {
-  "section_id": "section-s7",
   "components": [
     {
       "category": "hero-section",
@@ -404,7 +397,6 @@
 
 ```jsx
 {
-  "section_id": "section-s8",
   "components": [
     {
       "category": "hero-section",
@@ -464,7 +456,6 @@
 
 ```jsx
 {
-  "section_id": "section-s9",
   "components": [
     {
       "category": "hero-section",
@@ -505,8 +496,7 @@
 
 - Use only on a long product page, as the first section, right before `webshop-hero-product-section`
 - Keep the links between min 3 - max 7 items, one per section below it, in page order
-- Keep the link label between min 1 - max 2 words, matching the eyebrow of the section it points to
-- Keep the link `anchor` as the target section's `section_id`
+- Keep the link label between min 1 - max 2 words, matching the eyebrow of its section
 - Keep the product as the product name and the price as its current price; the frontend shows a `Buy · €<price>` button that scrolls to the buy box
 - The frontend keeps it sticky and highlights the section in view
 
@@ -514,7 +504,6 @@
 
 ```jsx
 {
-  "section_id": "section-s10",
   "components": [
     {
       "category": "navigation-section",
@@ -522,13 +511,12 @@
       "props": {
         "product": "Trail Max GTX",
         "price": 179,
-        "buy-anchor": "section-s9",
         "links": [
-          { "label": "Grip", "anchor": "section-s30" },
-          { "label": "Compared", "anchor": "section-s31" },
-          { "label": "Specs", "anchor": "section-s32" },
-          { "label": "Reviews", "anchor": "section-s24" },
-          { "label": "Questions", "anchor": "section-s33" }
+          { "label": "Grip" },
+          { "label": "Compared" },
+          { "label": "Specs" },
+          { "label": "Reviews" },
+          { "label": "Questions" }
         ]
       }
     }
@@ -552,7 +540,6 @@
 
 ```jsx
 {
-  "section_id": "section-s11",
   "components": [
     {
       "category": "tiles-section",
@@ -576,7 +563,6 @@
 
 ```jsx
 {
-  "section_id": "section-s12",
   "components": [
     {
       "category": "tiles-section",
@@ -616,7 +602,6 @@
 
 ```jsx
 {
-  "section_id": "section-s13",
   "components": [
     {
       "category": "tiles-section",
@@ -646,7 +631,6 @@
 
 ```jsx
 {
-  "section_id": "section-s14",
   "components": [
     {
       "category": "size-section",
@@ -681,7 +665,6 @@
 
 ```jsx
 {
-  "section_id": "section-s15",
   "components": [
     {
       "category": "product-grid-section",
@@ -748,7 +731,6 @@
 
 ```jsx
 {
-  "section_id": "section-s16",
   "components": [
     {
       "category": "product-grid-section",
@@ -814,7 +796,6 @@
 
 ```jsx
 {
-  "section_id": "section-s17",
   "components": [
     {
       "category": "product-grid-section",
@@ -867,7 +848,6 @@
 
 ```jsx
 {
-  "section_id": "section-s18",
   "components": [
     {
       "category": "product-card-section",
@@ -906,7 +886,6 @@
 
 ```jsx
 {
-  "section_id": "section-s19",
   "components": [
     {
       "category": "modal-section",
@@ -952,7 +931,6 @@
 
 ```jsx
 {
-  "section_id": "section-s20",
   "components": [
     {
       "category": "product-grid-section",
@@ -1022,7 +1000,6 @@
 
 ```jsx
 {
-  "section_id": "section-s21",
   "components": [
     {
       "category": "category-section",
@@ -1113,7 +1090,6 @@
 
 ```jsx
 {
-  "section_id": "section-s22",
   "components": [
     {
       "category": "empty-section",
@@ -1148,7 +1124,6 @@
 
 ```jsx
 {
-  "section_id": "section-s23",
   "components": [
     {
       "category": "compare-section",
@@ -1202,7 +1177,6 @@
 
 ```jsx
 {
-  "section_id": "section-s25",
   "components": [
     {
       "category": "product-section",
@@ -1298,7 +1272,6 @@
 
 ```jsx
 {
-  "section_id": "section-s26",
   "components": [
     {
       "category": "bundle-section",
@@ -1329,7 +1302,6 @@
 
 ```jsx
 {
-  "section_id": "section-s27",
   "components": [
     {
       "category": "product-grid-section",
@@ -1410,7 +1382,6 @@
 
 ```jsx
 {
-  "section_id": "section-s24",
   "components": [
     {
       "category": "reviews-section",
@@ -1452,7 +1423,6 @@
 
 ```jsx
 {
-  "section_id": "section-s28",
   "components": [
     {
       "category": "sticky-section",
@@ -1485,7 +1455,6 @@
 
 ```jsx
 {
-  "section_id": "section-s29",
   "components": [
     {
       "category": "editorial-section",
@@ -1507,7 +1476,6 @@
 
 ```jsx
 {
-  "section_id": "section-s34",
   "components": [
     {
       "category": "editorial-section",
@@ -1542,7 +1510,6 @@
 
 ```jsx
 {
-  "section_id": "section-s36",
   "components": [
     {
       "category": "edit-section",
@@ -1580,7 +1547,6 @@
 
 ```jsx
 {
-  "section_id": "section-s37",
   "components": [
     {
       "category": "journal-section",
@@ -1614,7 +1580,6 @@
 
 ```jsx
 {
-  "section_id": "section-s38",
   "components": [
     {
       "category": "ugc-section",
@@ -1653,7 +1618,6 @@
 
 ```jsx
 {
-  "section_id": "section-s30",
   "components": [
     {
       "category": "chapter-section",
@@ -1677,7 +1641,6 @@
 
 ```jsx
 {
-  "section_id": "section-s31",
   "components": [
     {
       "category": "chapter-section",
@@ -1714,7 +1677,6 @@
 
 ```jsx
 {
-  "section_id": "section-s32",
   "components": [
     {
       "category": "specs-section",
@@ -1756,7 +1718,6 @@
 
 ```jsx
 {
-  "section_id": "section-s33",
   "components": [
     {
       "category": "faq-section",
@@ -1785,14 +1746,13 @@
 - Keep the eyebrow as the product name
 - Keep the title between min 4 - max 10 words, with the product's current price
 - Keep the text as the STORE INFO tagline
-- Keep the cta label between min 1 - max 3 words and the cta `anchor` as the `section_id` of `webshop-hero-product-section`
+- Keep the cta label between min 1 - max 3 words
 - Keep the note between min 3 - max 8 words, from STORE INFO warranty or returns facts
 
 **JSON:**
 
 ```jsx
 {
-  "section_id": "section-s39",
   "components": [
     {
       "category": "cta-section",
@@ -1801,7 +1761,7 @@
         "eyebrow": "Trail Max GTX",
         "title": "From €179. Thirty days to change your mind.",
         "text": "Footwear and sport gear, shipped from Zagreb to the whole EU.",
-        "cta": { "label": "Choose yours", "anchor": "section-s9" },
+        "cta": { "label": "Choose yours" },
         "note": "2-year warranty · repairs in Zagreb"
       }
     }
@@ -1823,7 +1783,6 @@
 
 ```jsx
 {
-  "section_id": "section-s40",
   "components": [
     {
       "category": "press-section",
@@ -1852,7 +1811,6 @@
 
 ```jsx
 {
-  "section_id": "section-s41",
   "components": [
     {
       "category": "brands-section",
@@ -1881,7 +1839,6 @@
 
 ```jsx
 {
-  "section_id": "section-s42",
   "components": [
     {
       "category": "trust-section",
@@ -1920,7 +1877,6 @@
 
 ```jsx
 {
-  "section_id": "section-s43",
   "components": [
     {
       "category": "cart-section",
@@ -1947,7 +1903,6 @@
 
 ```jsx
 {
-  "section_id": "section-s44",
   "components": [
     {
       "category": "cart-section",
@@ -1982,7 +1937,6 @@
 
 ```jsx
 {
-  "section_id": "section-s45",
   "components": [
     {
       "category": "checkout-section",
@@ -2028,7 +1982,6 @@
 
 ```jsx
 {
-  "section_id": "section-s46",
   "components": [
     {
       "category": "order-section",
@@ -2068,7 +2021,6 @@
 
 ```jsx
 {
-  "section_id": "section-s47",
   "components": [
     {
       "category": "toast-section",
@@ -2094,7 +2046,6 @@
 
 ```jsx
 {
-  "section_id": "section-s1",
   "components": [
     {
       "category": "stream-section",

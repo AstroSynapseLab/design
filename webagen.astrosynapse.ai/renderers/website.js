@@ -13,7 +13,7 @@
   const list = (v) => (Array.isArray(v) ? v : typeof v === "string" && v ? v.split(",").map((x) => x.trim()).filter(Boolean) : []);
   // A link object or a plain prompt; a link with "clear": true starts a new page (data-clear), other values are ignored
   const P = (s) => { const o = s && typeof s === "object" ? s : { "data-prompt": s }; return o["data-prompt"] ? ` data-prompt="${esc(o["data-prompt"])}"${o.clear === true ? ' data-clear="true"' : ""}` : ""; };
-  const H = (s) => (s ? ` data-href="${esc(s)}"` : "");
+  const H = (s) => (s && s !== "#" ? ` data-href="${esc(s)}"` : ""); // "#" = no link
 
   /* Tabler icons (paths inline; the live site uses @tabler/icons-react) */
   const svg = (cls, paths) => `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${cls}">${paths.map((d) => `<path d="${d}"/>`).join("")}</svg>`;

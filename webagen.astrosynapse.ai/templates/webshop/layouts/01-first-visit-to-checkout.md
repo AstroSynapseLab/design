@@ -11,7 +11,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
 ```json
 [
   {
-    "section_id": "section-s1",
     "components": [
       {
         "category": "announcement-section",
@@ -24,7 +23,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
     ]
   },
   {
-    "section_id": "section-s2",
     "components": [
       {
         "category": "header-section",
@@ -82,7 +80,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
     ]
   },
   {
-    "section_id": "section-s3",
     "components": [
       {
         "category": "menu-section",
@@ -133,7 +130,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
     ]
   },
   {
-    "section_id": "section-s4",
     "components": [
       {
         "category": "hero-section",
@@ -175,7 +171,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
     ]
   },
   {
-    "section_id": "section-s5",
     "components": [
       {
         "category": "product-grid-section",
@@ -268,7 +263,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
     ]
   },
   {
-    "section_id": "section-s6",
     "components": [
       {
         "category": "size-section",
@@ -291,7 +285,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
     ]
   },
   {
-    "section_id": "section-s7",
     "components": [
       {
         "category": "editorial-section",
@@ -311,7 +304,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
     ]
   },
   {
-    "section_id": "section-s8",
     "components": [
       {
         "category": "press-section",
@@ -336,7 +328,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
     ]
   },
   {
-    "section_id": "section-s9",
     "components": [
       {
         "category": "trust-section",
@@ -370,7 +361,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
     ]
   },
   {
-    "section_id": "section-s10",
     "components": [
       {
         "category": "footer-section",
@@ -474,7 +464,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
 ```json
 [
   {
-    "section_id": "section-s11",
     "components": [
       {
         "category": "category-section",
@@ -699,7 +688,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
 ```json
 [
   {
-    "section_id": "section-s12",
     "components": [
       {
         "category": "product-section",
@@ -892,7 +880,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
     ]
   },
   {
-    "section_id": "section-s13",
     "components": [
       {
         "category": "product-grid-section",
@@ -977,7 +964,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
     ]
   },
   {
-    "section_id": "section-s14",
     "components": [
       {
         "category": "sticky-section",
@@ -1005,7 +991,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
 ```json
 [
   {
-    "section_id": "section-s15",
     "components": [
       {
         "category": "toast-section",
@@ -1032,7 +1017,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
 ```json
 [
   {
-    "section_id": "section-s16",
     "components": [
       {
         "category": "cart-section",
@@ -1075,7 +1059,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
 ```json
 [
   {
-    "section_id": "section-s17",
     "components": [
       {
         "category": "checkout-section",

@@ -11,7 +11,6 @@ A visitor lands on the empty page, asks what Korvane makes, reads about one chip
 ```json
 [
   {
-    "section_id": "section-a1",
     "components": [
       {
         "category": "landing-heading-section",
@@ -39,7 +38,7 @@ A visitor lands on the empty page, asks what Korvane makes, reads about one chip
             },
             {
               "label": "Explore our chips",
-              "href": "/products",
+              "href": "#",
               "data-prompt": "What chips do you make? Show me your products."
             }
           ],
@@ -64,7 +63,6 @@ A visitor lands on the empty page, asks what Korvane makes, reads about one chip
 ```json
 [
   {
-    "section_id": "section-a2",
     "components": [
       {
         "category": "products-section",
@@ -191,7 +189,6 @@ A visitor lands on the empty page, asks what Korvane makes, reads about one chip
 ```json
 [
   {
-    "section_id": "section-a3",
     "components": [
       {
         "category": "product-section",
@@ -251,7 +248,6 @@ A visitor lands on the empty page, asks what Korvane makes, reads about one chip
     ]
   },
   {
-    "section_id": "section-a4",
     "components": [
       {
         "category": "cta-section",
@@ -276,7 +272,6 @@ A visitor lands on the empty page, asks what Korvane makes, reads about one chip
 ```json
 [
   {
-    "section_id": "section-a5",
     "components": [
       {
         "category": "heading-section",
@@ -290,7 +285,6 @@ A visitor lands on the empty page, asks what Korvane makes, reads about one chip
     ]
   },
   {
-    "section_id": "section-a6",
     "components": [
       {
         "category": "contact-section",

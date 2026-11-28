@@ -11,7 +11,6 @@ A product manager isn't sure a custom chip is worth it. The agent answers honest
 ```json
 [
   {
-    "section_id": "section-a1",
     "components": [
       {
         "category": "heading-section",
@@ -25,7 +24,6 @@ A product manager isn't sure a custom chip is worth it. The agent answers honest
     ]
   },
   {
-    "section_id": "section-a2",
     "components": [
       {
         "category": "content-section",
@@ -70,7 +68,6 @@ A product manager isn't sure a custom chip is worth it. The agent answers honest
 ```json
 [
   {
-    "section_id": "section-a3",
     "components": [
       {
         "category": "content-section",
@@ -141,7 +138,6 @@ A product manager isn't sure a custom chip is worth it. The agent answers honest
 ```json
 [
   {
-    "section_id": "section-a4",
     "components": [
       {
         "category": "faq-section",
@@ -173,7 +169,6 @@ A product manager isn't sure a custom chip is worth it. The agent answers honest
     ]
   },
   {
-    "section_id": "section-a5",
     "components": [
       {
         "category": "cta-section",

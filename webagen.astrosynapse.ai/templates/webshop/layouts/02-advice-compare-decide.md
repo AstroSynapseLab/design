@@ -11,7 +11,6 @@ A shopper asks for advice instead of browsing, compares two shoes and opens the 
 ```json
 [
   {
-    "section_id": "section-s1",
     "components": [
       {
         "category": "product-card-section",
@@ -50,7 +49,6 @@ A shopper asks for advice instead of browsing, compares two shoes and opens the 
 ```json
 [
   {
-    "section_id": "section-s2",
     "components": [
       {
         "category": "compare-section",
@@ -136,7 +134,6 @@ A shopper asks for advice instead of browsing, compares two shoes and opens the 
 ```json
 [
   {
-    "section_id": "section-s3",
     "components": [
       {
         "category": "product-section",
@@ -307,7 +304,6 @@ A shopper asks for advice instead of browsing, compares two shoes and opens the 
     ]
   },
   {
-    "section_id": "section-s4",
     "components": [
       {
         "category": "product-grid-section",
@@ -359,7 +355,6 @@ A shopper asks for advice instead of browsing, compares two shoes and opens the 
     ]
   },
   {
-    "section_id": "section-s5",
     "components": [
       {
         "category": "sticky-section",
