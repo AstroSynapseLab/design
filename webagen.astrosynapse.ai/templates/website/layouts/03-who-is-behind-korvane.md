@@ -11,7 +11,6 @@ A visitor wants to know the people before the product: who leads the company, wh
 ```json
 [
   {
-    "section_id": "section-a1",
     "components": [
       {
         "category": "team-section",
@@ -79,7 +78,7 @@ A visitor wants to know the people before the product: who leads the company, wh
           "ctas": [
             {
               "label": "Are you hiring?",
-              "href": "",
+              "href": "#",
               "data-prompt": "Are you hiring? What roles are open?"
             }
           ]
@@ -99,7 +98,6 @@ A visitor wants to know the people before the product: who leads the company, wh
 ```json
 [
   {
-    "section_id": "section-a2",
     "components": [
       {
         "category": "list-section",
@@ -134,7 +132,6 @@ A visitor wants to know the people before the product: who leads the company, wh
     ]
   },
   {
-    "section_id": "section-a3",
     "components": [
       {
         "category": "cta-section",
@@ -159,7 +156,6 @@ A visitor wants to know the people before the product: who leads the company, wh
 ```json
 [
   {
-    "section_id": "section-a4",
     "components": [
       {
         "category": "content-section",

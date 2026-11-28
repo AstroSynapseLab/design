@@ -21,6 +21,7 @@ Every link and button the agent sends works in one of three ways:
 | `data-prompt` | sends the prompt as a new message; the answer is added below the current page |
 | `data-prompt` + `"clear": true` | sends the prompt and starts a new page; the current page moves to history |
 
+- A link that sends a `data-prompt` keeps `href` as `#`. Send a real `href` only when the link opens another page, and never invent one.
 - A non-empty `data-prompt` wins over `href`. When both are sent, the link sends the prompt.
 - Send `clear` only as `true`, and only next to a non-empty `data-prompt`. Any other value is ignored.
 - Use `clear: true` when the answer replaces what the visitor is looking at, such as a category from the webshop's main navigation. Leave it out when the answer continues the current page, such as a follow-up question.

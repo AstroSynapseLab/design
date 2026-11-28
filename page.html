@@ -259,7 +259,7 @@ const isSiteView = i => i && (i.type === "website" || S.page === "prototype");
 /* ---------------- previews ---------------- */
 function wire(name, props) {
   const texts = [];
-  (function walk(v, k) { if (texts.length > 7) return; if (typeof v === "string" && v.length > 1 && !/^(photo-|#|https?:|section-)/.test(v) && !/prompt|href|anchor|image|variant/.test(k || "")) texts.push(v); else if (Array.isArray(v)) v.forEach(x => walk(x, k)); else if (v && typeof v === "object") Object.entries(v).forEach(([kk, x]) => walk(x, kk)); })(props || {});
+  (function walk(v, k) { if (texts.length > 7) return; if (typeof v === "string" && v.length > 1 && !/^(photo-|#|https?:|section-)/.test(v) && !/prompt|href|image|variant/.test(k || "")) texts.push(v); else if (Array.isArray(v)) v.forEach(x => walk(x, k)); else if (v && typeof v === "object") Object.entries(v).forEach(([kk, x]) => walk(x, kk)); })(props || {});
   return `<section class="wa-wire"><div class="wa-wire-name">${esc(name)} <span>wireframe · no renderer yet</span></div>${texts.map((t, i) => `<div class="wa-wire-t ${i === 0 ? "is-h" : ""}">${esc(t)}</div>`).join("")}</section>`;
 }
 const WIRE_CSS = `#wa-root{display:flow-root}.wa-wire{margin:12px 16px;border:1.5px dashed rgba(127,135,150,.6);border-radius:14px;padding:18px 20px;font:14px/1.5 Inter,system-ui,sans-serif;color:inherit}
@@ -294,10 +294,10 @@ function previewDoc(items) {
     const post = () => parent.postMessage({ h: Math.ceil(root.getBoundingClientRect().height) }, "*");
     new ResizeObserver(post).observe(root); addEventListener("load", post);
     document.addEventListener("click", e => {
-      const el = e.target.closest("[data-prompt],[data-href],[data-anchor],[data-action],a,button"); if (!el) return;
+      const el = e.target.closest("[data-prompt],[data-href],[data-action],a,button"); if (!el) return;
       if (el.matches("summary, summary *, [data-local]")) return;
       e.preventDefault(); e.stopPropagation();
-      parent.postMessage({ click: { prompt: el.dataset.prompt || "", clear: el.dataset.clear === "true", href: el.dataset.href || "", anchor: el.dataset.anchor || "", action: el.dataset.action || (el.matches("button") && !el.dataset.prompt ? el.textContent.trim().slice(0, 40) : "") } }, "*");
+      parent.postMessage({ click: { prompt: el.dataset.prompt || "", clear: el.dataset.clear === "true", href: el.dataset.href || "", action: el.dataset.action || (el.matches("button") && !el.dataset.prompt ? el.textContent.trim().slice(0, 40) : "") } }, "*");
     }, true);
   <\/script></body></html>`;
 }
@@ -539,7 +539,7 @@ addEventListener("message", e => {
     PROTO.expect = null; siteChrome(I()); return;
   }
   if (d.h) document.querySelectorAll("iframe").forEach(f => { if (f.contentWindow === e.source) f.style.height = d.h + "px"; });
-  if (d.click) { const k = d.click; toast(k.prompt ? `Sends data-prompt${k.clear ? " and starts a new page" : ""}: <b>${esc(k.prompt)}</b>` : k.anchor ? `Scrolls to anchor: <b>${esc(k.anchor)}</b>` : k.href ? `Navigates to href: <b>${esc(k.href)}</b>` : `Frontend action, no prompt: <b>${esc(k.action || "static")}</b>`); }
+  if (d.click) { const k = d.click; toast(k.prompt ? `Sends data-prompt${k.clear ? " and starts a new page" : ""}: <b>${esc(k.prompt)}</b>` : k.href ? `Navigates to href: <b>${esc(k.href)}</b>` : `Frontend action, no prompt: <b>${esc(k.action || "static")}</b>`); }
 });
 let qt; $("#q").addEventListener("input", e => { clearTimeout(qt); qt = setTimeout(() => { S.q = e.target.value.trim(); if (!S.q) return route(); render(); }, 140); });
 addEventListener("keydown", e => {

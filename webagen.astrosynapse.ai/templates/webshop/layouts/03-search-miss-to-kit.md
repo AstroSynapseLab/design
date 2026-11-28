@@ -11,7 +11,6 @@ A shopper misspells a search, hits a size that's sold out, recovers with a neigh
 ```json
 [
   {
-    "section_id": "section-s1",
     "components": [
       {
         "category": "search-section",
@@ -57,7 +56,6 @@ A shopper misspells a search, hits a size that's sold out, recovers with a neigh
 ```json
 [
   {
-    "section_id": "section-s2",
     "components": [
       {
         "category": "empty-section",
@@ -92,7 +90,6 @@ A shopper misspells a search, hits a size that's sold out, recovers with a neigh
 ```json
 [
   {
-    "section_id": "section-s3",
     "components": [
       {
         "category": "category-section",
@@ -206,7 +203,6 @@ A shopper misspells a search, hits a size that's sold out, recovers with a neigh
 ```json
 [
   {
-    "section_id": "section-s4",
     "components": [
       {
         "category": "edit-section",

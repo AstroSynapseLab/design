@@ -1,7 +1,7 @@
 // Preview renderers for the Stride webshop (components/webshop.md).
 // Markup is ported from astro-webshop js/pages.js + js/core.js and styled by the real Stride CSS
 // (webshop.css, next to this file), so each preview matches the live prototype. Data comes only from the JSON props.
-// Clicks: data-prompt = sends a query (data-clear = it starts a new page) · data-anchor = scrolls · data-action = static frontend action.
+// Clicks: data-prompt = sends a query (data-clear = it starts a new page) · data-action = static frontend action.
 (function () {
   const R = (window.WEBAGEN_RENDERERS = window.WEBAGEN_RENDERERS || {});
   const FONTS = ["https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap"];
@@ -134,7 +134,7 @@
     <div class="buy s-buy">${buyBox(p)}${(p["key-specs"] || []).length ? `<dl class="keyspecs">${p["key-specs"].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}</div></section></div>`,
     { script: galleryScript });
 
-  def("webshop-chapter-nav-section", (p) => `<nav class="chapter-nav is-static" aria-label="Sections"><div class="container"><div class="cn-row">${(p.links || []).map((l, i) => `<a href="#" class="${i === 0 ? "is-active" : ""}" data-anchor="${esc(l.anchor)}">${esc(l.label)}</a>`).join("")}<a class="btn btn-primary btn-sm cn-buy" href="#" data-anchor="${esc(p["buy-anchor"] || "")}">Buy · ${money(p.price)}</a></div></div></nav>`);
+  def("webshop-chapter-nav-section", (p) => `<nav class="chapter-nav is-static" aria-label="Sections"><div class="container"><div class="cn-row">${(p.links || []).map((l, i) => `<a href="#" class="${i === 0 ? "is-active" : ""}">${esc(l.label)}</a>`).join("")}<a class="btn btn-primary btn-sm cn-buy" href="#">Buy · ${money(p.price)}</a></div></div></nav>`);
 
   /* ---------- tiles ---------- */
   def("webshop-category-tiles-section", (p) => `<section class="section"><div class="container">${p.title ? head(p.title) : ""}${tiles(p.tiles, p.variant === "8-up" ? "tiles-8" : "")}</div></section>`);
@@ -238,7 +238,7 @@
 
   def("webshop-faq-section", (p) => `<section class="chapter"><div class="container"><div class="ch-head"><div class="eyebrow">${esc(p.eyebrow || "Questions")}</div><h2 class="display">${esc(p.title)}</h2></div><div class="acc faq">${(p.items || []).map((q, i) => `<details ${i === 0 ? "open" : ""}><summary>${esc(q.q)}</summary><div class="acc-body"><p>${esc(q.a)}</p></div></details>`).join("")}</div></div></section>`);
 
-  def("webshop-final-cta-section", (p) => `<section class="chapter s-final"><div class="container"><div class="ch-head"><div class="eyebrow">${esc(p.eyebrow)}</div><h2 class="display">${esc(p.title)}</h2><p class="lead">${esc(p.text)}</p><div class="sg-row"><a class="btn btn-primary btn-lg" href="#" data-anchor="${esc(p.cta?.anchor || "")}">${esc(p.cta?.label)}</a><span class="small muted">${esc(p.note || "")}</span></div></div></div></section>`);
+  def("webshop-final-cta-section", (p) => `<section class="chapter s-final"><div class="container"><div class="ch-head"><div class="eyebrow">${esc(p.eyebrow)}</div><h2 class="display">${esc(p.title)}</h2><p class="lead">${esc(p.text)}</p><div class="sg-row"><a class="btn btn-primary btn-lg" href="#">${esc(p.cta?.label)}</a><span class="small muted">${esc(p.note || "")}</span></div></div></div></section>`);
 
   def("webshop-press-section", (p) => `<section class="section press"><div class="container"><div class="press-row">${(p.quotes || []).map((q) => `<blockquote><p>“${esc(q.quote)}”</p><cite>${esc(q.source)}</cite></blockquote>`).join("")}</div></div></section>`);
 
