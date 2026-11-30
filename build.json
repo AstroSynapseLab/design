@@ -30,6 +30,18 @@
           "styles": "webagen.astrosynapse.ai/renderers/webshop.css"
         }
       ]
+    },
+    {
+      "id": "astrosynapse",
+      "title": "Astro Synapse Website",
+      "build": [
+        {
+          "id": "website",
+          "type": "website",
+          "title": "Website",
+          "path": "astrosynapse.ai/website"
+        }
+      ]
     }
   ]
 }
