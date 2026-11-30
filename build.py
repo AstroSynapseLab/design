@@ -224,7 +224,7 @@ def site(folder):
         WARN.append(f"{rel(folder)} · no index.html"); return None
     for f in sorted(folder.rglob("*.html")):
         page = f.read_text(encoding="utf-8")
-        for ref in re.findall(r'(?:href|src)="([^"]+)"', page) + re.findall(r'url\("?([^")]+)"?\)', page):
+        for ref in re.findall(r'(?:href|src)="([^"]+)"', page) + re.findall(r'''url\(\s*["']?([^"')]+)["']?\s*\)''', page):
             target = ref.split("#")[0].split("?")[0]
             if target and not re.match(r"^(https?:|mailto:|tel:|data:|//)", target) and not (f.parent / target).exists():
                 WARN.append(f"{rel(f)} · missing file {target}")
@@ -234,9 +234,10 @@ def site(folder):
     labels = {}
     navs = "".join(re.findall(r"<nav\b.*?</nav>", index, re.S))  # page names as the site's menus call them
     for href, text in re.findall(r'<a\b[^>]*\bhref="([^"#:]+\.html)"[^>]*>(.*?)</a>', navs, re.S):
-        labels.setdefault(href, re.sub(r"\s+", " ", html.unescape(strip_tags(text))).strip())
+        label = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text))).strip()
+        labels.setdefault(href, re.sub(r"^\d{1,2}\.?\s+", "", label))  # menus that number their links: "01 Home" -> "Home"
     files = ["index.html"] + [h for h in labels if h != "index.html" and (folder / h).exists()]
-    files += sorted(p.name for p in folder.glob("*.html") if p.name not in files)
+    files += sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*.html") if p.relative_to(folder).as_posix() not in files)  # pages in subfolders too
     def title(name):
         t = re.search(r"<title>(.*?)</title>", (folder / name).read_text(encoding="utf-8"), re.S)
         return html.unescape(t.group(1).strip()) if t else name

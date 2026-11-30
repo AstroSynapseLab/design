@@ -5,6 +5,11 @@
 (function () {
   if (window.parent === window) return;
   try {
-    window.parent.postMessage({ designFrame: { page: location.pathname.split("/").pop() || "index.html", title: document.title } }, "*");
+    // The page's path from the repo root (where frame.js lives), e.g. astrosynapse.ai/website/research/asai.html
+    var root = new URL(".", document.currentScript.src).href;
+    var here = location.href.split(/[?#]/)[0];
+    var page = here.indexOf(root) === 0 ? decodeURIComponent(here.slice(root.length)) : location.pathname.split("/").pop();
+    if (!page || page.slice(-1) === "/") page += "index.html";
+    window.parent.postMessage({ designFrame: { page: page, title: document.title } }, "*");
   } catch (e) {}
 })();

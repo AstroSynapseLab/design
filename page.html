@@ -533,7 +533,8 @@ addEventListener("message", e => {
   const d = e.data || {};
   const pf = $("#proto-frame");
   if (d.designFrame && pf && e.source === pf.contentWindow && PROTO) { // sent by frame.js
-    const cur = PROTO.history[PROTO.idx], pg = d.designFrame.page;
+    const base = I().prototype.base, cur = PROTO.history[PROTO.idx];
+    const pg = d.designFrame.page.startsWith(base) ? d.designFrame.page.slice(base.length) : d.designFrame.page; // path inside the site
     if (PROTO.expect === pg || cur.file === pg) cur.title = d.designFrame.title || cur.title; // our own navigation, or a reload
     else { PROTO.history = PROTO.history.slice(0, PROTO.idx + 1); PROTO.history.push({ file: pg, title: d.designFrame.title || "" }); PROTO.idx++; } // a link inside the site
     PROTO.expect = null; siteChrome(I()); return;
