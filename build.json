@@ -10,6 +10,7 @@
           "type": "template",
           "title": "Website · Astro",
           "path": "webagen.astrosynapse.ai/templates/website",
+          "start": "landing.html",
           "renderers": [
             "webagen.astrosynapse.ai/renderers/website.js",
             "webagen.astrosynapse.ai/renderers/website-kit.js"

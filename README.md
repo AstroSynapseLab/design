@@ -98,6 +98,7 @@ The build only reads what is listed here. Nothing is detected automatically.
 | `renderers` | template | JS files that draw the components from their JSON; components without one show a wireframe |
 | `theme`, `styles` | template | the CSS the renderers use, under the theme name they declare (`theme: "website"`) |
 | `tailwind` | template, optional | a `twlite.py` that adds the Tailwind utility classes the renderers use to `styles` |
+| `start` | website, template, optional | the page the frame opens on and lists first, e.g. `landing.html`; otherwise `index.html` |
 
 ## Adding a project or a site
 

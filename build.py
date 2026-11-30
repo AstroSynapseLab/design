@@ -22,6 +22,9 @@ An item is one of:
             theme + styles: the CSS those renderers use (the name the renderers declare as theme: "...")
             tailwind: optional twlite.py that adds the Tailwind utilities the renderers use to the styles
 
+  Optional for both: "start": a page of the site or prototype (e.g. "landing.html") that the frame opens on and
+  lists first; otherwise index.html
+
 Every page of a website or prototype includes frame.js (warned when missing).
 
 Run:  python3 build.py      then open index.html
@@ -218,7 +221,7 @@ def parse_layouts(folder, known):
 
 
 # ---------------------------------------------------------------- sites (websites and template prototypes)
-def site(folder):
+def site(folder, start=None):
     """List a site's pages (index first, then in the order its menus link them) and check its links and frame.js."""
     if not (folder / "index.html").exists():
         WARN.append(f"{rel(folder)} · no index.html"); return None
@@ -238,6 +241,9 @@ def site(folder):
         labels.setdefault(href, re.sub(r"^\d{1,2}\.?\s+", "", label))  # menus that number their links: "01 Home" -> "Home"
     files = ["index.html"] + [h for h in labels if h != "index.html" and (folder / h).exists()]
     files += sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*.html") if p.relative_to(folder).as_posix() not in files)  # pages in subfolders too
+    if start:  # build.json "start": the page the frame opens on, listed first
+        if start in files: files.remove(start); files.insert(0, start)
+        else: WARN.append(f"build.json · start page not found: {rel(folder)}/{start}")
     def title(name):
         t = re.search(r"<title>(.*?)</title>", (folder / name).read_text(encoding="utf-8"), re.S)
         return html.unescape(t.group(1).strip()) if t else name
@@ -257,7 +263,7 @@ def registered(files):
 
 
 def build_website(item, folder):
-    return {"id": item["id"], "type": "website", "title": item.get("title") or folder.name, "path": rel(folder), "prototype": site(folder)}
+    return {"id": item["id"], "type": "website", "title": item.get("title") or folder.name, "path": rel(folder), "prototype": site(folder, item.get("start"))}
 
 
 def build_template(item, folder, renderers, styles):
@@ -294,7 +300,7 @@ def build_template(item, folder, renderers, styles):
         "design": parse_design(folder / "design.md"),
         "components": comps,
         "layouts": parse_layouts(folder / "layouts", {c["id"] for c in comps["components"]}),
-        "prototype": site(folder / "prototype") if (folder / "prototype").is_dir() else None,
+        "prototype": site(folder / "prototype", item.get("start")) if (folder / "prototype").is_dir() else None,
         "content": {"html": md(content.read_text(encoding="utf-8"), toc), "toc": toc, "source": rel(content)} if content.exists() else None,
     }
 
