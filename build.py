@@ -262,8 +262,9 @@ def registered(files):
     return names
 
 
-def build_website(item, folder):
-    return {"id": item["id"], "type": "website", "title": item.get("title") or folder.name, "path": rel(folder), "prototype": site(folder, item.get("start"))}
+def build_website(item, folder, renderers, styles):
+    """A website project item: the same folder layout and pages as a template, labelled "website"."""
+    return {**build_template(item, folder, renderers, styles), "type": "website"}
 
 
 def build_template(item, folder, renderers, styles):
@@ -318,7 +319,7 @@ def main():
             folder = ROOT / item["path"]
             if not folder.is_dir():
                 WARN.append(f"build.json · {p['id']} · folder not found: {item['path']}"); continue
-            items.append(build_website(item, folder) if item["type"] == "website" else build_template(item, folder, renderers, styles))
+            items.append(build_website(item, folder, renderers, styles) if item["type"] == "website" else build_template(item, folder, renderers, styles))
         projects.append({"id": p["id"], "title": p.get("title") or p["id"], "items": items})
     esc = lambda s: s.replace("</", "<\\/")
     out = SHELL.read_text(encoding="utf-8")
@@ -331,11 +332,8 @@ def main():
         print(f"  {p['title']}")
         for i in p["items"]:
             pr = i["prototype"]
-            if i["type"] == "website":
-                print(f"    {i['id']:18} website   · {len(pr['pages']) if pr else 0} pages")
-            else:
-                print(f"    {i['id']:18} template  · components {len(i['components']['components']):>2} · layouts {len(i['layouts'])} · design {'yes' if i['design'] else 'no '}"
-                      f" · content {'yes' if i['content'] else 'no '} · prototype {str(len(pr['pages'])) + ' pages' if pr else 'none'}")
+            print(f"    {i['id']:18} {i['type']:9} · components {len(i['components']['components']):>2} · layouts {len(i['layouts'])} · design {'yes' if i['design'] else 'no '}"
+                  f" · content {'yes' if i['content'] else 'no '} · prototype {str(len(pr['pages'])) + ' pages' if pr else 'none'}")
     print(f"Built index.html: {len(projects)} project{'s' if len(projects) != 1 else ''}, {sum(len(p['items']) for p in projects)} items")
     for w in WARN: print("  warning:", w)
     return 0
