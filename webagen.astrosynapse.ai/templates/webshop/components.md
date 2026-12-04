@@ -2,46 +2,27 @@
 
 ## Webshop Components
 
-- Webshop Announcement Section
-- Webshop Header Section
-- Webshop Search Suggest Section
-- Webshop Mobile Menu Section
-- Webshop Footer Section
-- Webshop Hero Section
-- Webshop Hero Campaign Section
-- Webshop Hero Slider Section
-- Webshop Hero Product Section
-- Webshop Chapter Nav Section
-- Webshop Category Tiles Section
-- Webshop Split Tiles Section
-- Webshop Size Section
-- Webshop Product Grid Section
-- Webshop Product Card Section
-- Webshop Quick View Section
+- Webshop Landing Heading Section
+- Webshop Categories Section
+- Webshop Products Section
 - Webshop Recently Viewed Section
 - Webshop Category Section
 - Webshop Empty Results Section
 - Webshop Compare Section
-- Webshop Product Section
+- Webshop Product Page Section
 - Webshop Bundle Section
 - Webshop Cross-sell Section
 - Webshop Reviews Section
-- Webshop Sticky Add-to-bag Section
 - Webshop Editorial Section
 - Webshop Edit Section
 - Webshop Journal Section
-- Webshop UGC Section
 - Webshop Chapter Section
 - Webshop Specs Section
 - Webshop FAQ Section
 - Webshop Final CTA Section
-- Webshop Press Section
-- Webshop Brand Strip Section
-- Webshop Trust Section
 - Webshop Cart Section
 - Webshop Checkout Section
 - Webshop Order Confirmation Section
-- Webshop Toast Section
 - Webshop Stream Section
 
 ### Shared rules
@@ -62,264 +43,57 @@
 - Product `data-prompt` is always `Show product <title>`
 - Category and subcategory `data-prompt` is always `Show category <category>`
 - Add to bag, quantity, remove, wishlist hearts, compare checkboxes, sort and filter controls, forms and Pay buttons are frontend actions: send no `data-prompt` for them
-- Frame components (announcement, header, mobile menu, footer) are sent once per session with the first response; never send them in reply to a later query
-- Homepage order: Hero → Product Grid → Size → Editorial → Press → Trust; add or drop sections only when the user's query asks for it
-
-### Webshop Announcement Section
+- Homepage order: Landing Heading → Products → Editorial; add or drop sections only when the user's query asks for it
 - Every link and button sends either `href` (navigates) or `data-prompt` (sends a new message; the answer is added below the page)
 - A link or button that sends a `data-prompt` keeps `href` as `#`; send a real `href` only when it opens another page, and never invent one
 - Add `"clear": true` next to a `data-prompt` when the answer should start a new page; the current page moves to history
 - A non-empty `data-prompt` wins over `href`; send `clear` only as `true`, and only with a non-empty `data-prompt`
 
-**Ruleset:**
-
-- Frame component: send it once per session in the first response, as the first component, above `webshop-header-section`
-- Never send it in reply to a later query
-- Build the text only from STORE INFO shipping, returns and VAT facts
-- Keep the text between min 4 - max 14 words, with min 1 - max 3 promises separated by ` · `
-- Unique: always send `"unique": true` on the component; the page holds it once, and sending it again fills in its missing props and scrolls to it instead of adding a copy
-
-**JSON:**
-
-```jsx
-{
-  "components": [
-    {
-      "category": "announcement-section",
-      "name": "webshop-announcement-section",
-      "unique": true,
-      "props": {
-        "text": "Free shipping over €75 · 30-day free returns · VAT included"
-      }
-    }
-  ]
-}
-```
-
-### Webshop Header Section
+### Webshop Landing Heading Section
 
 **Ruleset:**
 
-- Frame component: send it once per session in the first response, after `webshop-announcement-section` and before the first section
-- Never send it in reply to a later query; the frontend keeps it sticky on every page
-- Keep the logo as the store name from STORE INFO
-- Keep the nav between min 3 - max 7 items, in STORE INFO order
-- Keep the nav label between min 1 - max 2 words
-- Send `children` only for nav items that have subcategories in STORE INFO, min 2 - max 6 items; the frontend adds an `All <label>` link and opens them as a mega menu on hover
-- Keep the children label between min 1 - max 2 words
-- Send `promo` only on nav items with children: one subcategory with its STORE INFO image, label min 1 - max 2 words
-- Search, store switcher, theme toggle, wishlist and bag icons are static; the frontend handles them
-- Unique: always send `"unique": true` on the component; the page holds it once, and sending it again fills in its missing props and scrolls to it instead of adding a copy
-- Send `"clear": true` on the nav links: a category starts a new page
-
-**JSON:**
-
-```jsx
-{
-  "components": [
-    {
-      "category": "header-section",
-      "name": "webshop-header-section",
-      "unique": true,
-      "props": {
-        "logo": "Stride",
-        "nav": [
-          {
-            "label": "Running",
-            "data-prompt": "Show category Running",
-            "clear": true,
-            "children": [
-              { "label": "Road", "data-prompt": "Show category Road", "clear": true },
-              { "label": "Trail", "data-prompt": "Show category Trail", "clear": true },
-              { "label": "Track", "data-prompt": "Show category Track", "clear": true }
-            ],
-            "promo": { "label": "Trail", "image": "photo-1718248028293-934f04a578db", "data-prompt": "Show category Trail" }
-          },
-          { "label": "Training", "data-prompt": "Show category Training", "clear": true },
-          { "label": "Football", "data-prompt": "Show category Football", "clear": true },
-          { "label": "Outdoor", "data-prompt": "Show category Outdoor", "clear": true },
-          { "label": "Fan gear", "data-prompt": "Show category Fan gear", "clear": true },
-          { "label": "Sale", "data-prompt": "Show category Sale", "clear": true }
-        ]
-      }
-    }
-  ]
-}
-```
-
-### Webshop Search Suggest Section
-
-**Ruleset:**
-
-- Use when the user's message is a short, partial or misspelled product search of min 1 - max 3 words, for example `runing`; for a full search sentence send `webshop-product-grid-section` instead
-- Send it alone; the frontend shows it as a dropdown under the search field
-- Match only STORE INFO titles, subtitles, category names and colour names; correct the spelling silently
-- Keep the query as the user's text, unchanged
-- Keep the categories between min 0 - max 3 items, label as the category name
-- Keep the products between min 0 - max 5 items, best match first, subtitle min 2 - max 6 words
-- Send empty `categories` and `products` when nothing matches; the frontend shows a "No matches" line
-- Keep the data-prompt as `Search <corrected query>`; it is sent by the "All results" link and by Enter
-
-**JSON:**
-
-```jsx
-{
-  "components": [
-    {
-      "category": "search-section",
-      "name": "webshop-search-suggest-section",
-      "props": {
-        "query": "runing",
-        "data-prompt": "Search running",
-        "categories": [
-          { "label": "Running", "data-prompt": "Show category Running" }
-        ],
-        "products": [
-          { "title": "Aero Run 2", "subtitle": "Neutral road running shoe", "price": 139, "image": "photo-1542291026-7eec264c27ff", "data-prompt": "Show product Aero Run 2" },
-          { "title": "Aero Stable", "subtitle": "Supportive road shoe for overpronators", "price": 149, "image": "photo-1571008887538-b36bb32f4571", "data-prompt": "Show product Aero Stable" },
-          { "title": "Trail Max GTX", "subtitle": "Waterproof trail running shoe", "price": 179, "image": "photo-1617179395455-101d786b4b7d", "data-prompt": "Show product Trail Max GTX" },
-          { "title": "Merino run sock 3-pack", "subtitle": "Cushioned ankle sock", "price": 29, "image": "photo-1773665230184-5fd8cb4fc928", "data-prompt": "Show product Merino run sock 3-pack" }
-        ]
-      }
-    }
-  ]
-}
-```
-
-### Webshop Mobile Menu Section
-
-**Ruleset:**
-
-- Frame component: send it once per session in the first response, right after `webshop-header-section`; the frontend opens it from the menu button on phones
-- Never send it in reply to a later query
-- Keep the nav identical to the `webshop-header-section` nav: same labels, order and data-prompts, max 7 items
-- Send `children` exactly as in `webshop-header-section`; the frontend lists them under their parent
-- Send no `promo`; the wishlist link and store switcher are static
-
-**JSON:**
-
-```jsx
-{
-  "components": [
-    {
-      "category": "menu-section",
-      "name": "webshop-mobile-menu-section",
-      "props": {
-        "nav": [
-          {
-            "label": "Running",
-            "data-prompt": "Show category Running",
-            "children": [
-              { "label": "Road", "data-prompt": "Show category Road" },
-              { "label": "Trail", "data-prompt": "Show category Trail" },
-              { "label": "Track", "data-prompt": "Show category Track" }
-            ]
-          },
-          { "label": "Training", "data-prompt": "Show category Training" },
-          { "label": "Football", "data-prompt": "Show category Football" },
-          { "label": "Outdoor", "data-prompt": "Show category Outdoor" },
-          { "label": "Fan gear", "data-prompt": "Show category Fan gear" },
-          { "label": "Sale", "data-prompt": "Show category Sale" }
-        ]
-      }
-    }
-  ]
-}
-```
-
-### Webshop Footer Section
-
-**Ruleset:**
-
-- Frame component: send it once per session in the first response, as the last component; the frontend keeps it at the bottom of every page
-- Never send it in reply to a later query
-- Keep the logo as the store name and the tagline as the STORE INFO tagline, min 6 - max 16 words
-- Keep the newsletter label between min 3 - max 7 words and the newsletter hint between min 6 - max 14 words; the email field and Join button are static
-- Keep the columns to exactly 3 items, titled `Shop`, `Help` and `Company`, each with min 2 - max 6 links
-- Keep the Shop links as the first min 3 - max 5 `webshop-header-section` nav items, with the same data-prompts
-- Keep the Help and Company link labels between min 1 - max 3 words; the data-prompt asks for that page, for example `Show shipping and returns`
-- Keep the payments as the STORE INFO payment names in capitals, min 3 - max 8 items
-- Keep the legal as `© <year> <store> d.o.o. · <city> · <note>`, min 5 - max 14 words
-- Unique: always send `"unique": true` on the component; the page holds it once, and sending it again fills in its missing props and scrolls to it instead of adding a copy
-
-**JSON:**
-
-```jsx
-{
-  "components": [
-    {
-      "category": "footer-section",
-      "name": "webshop-footer-section",
-      "unique": true,
-      "props": {
-        "logo": "Stride",
-        "tagline": "Footwear and sport gear, shipped from Zagreb to the whole EU.",
-        "newsletter": { "label": "Get 10% off your first order", "hint": "One email a week at most. Unsubscribe any time." },
-        "columns": [
-          {
-            "title": "Shop",
-            "links": [
-              { "label": "Running", "data-prompt": "Show category Running" },
-              { "label": "Training", "data-prompt": "Show category Training" },
-              { "label": "Football", "data-prompt": "Show category Football" },
-              { "label": "Outdoor", "data-prompt": "Show category Outdoor" },
-              { "label": "Fan gear", "data-prompt": "Show category Fan gear" }
-            ]
-          },
-          {
-            "title": "Help",
-            "links": [
-              { "label": "Shipping & returns", "data-prompt": "Show shipping and returns" },
-              { "label": "Size guide", "data-prompt": "Show the size guide" },
-              { "label": "Track order", "data-prompt": "How do I track my order?" },
-              { "label": "Contact", "data-prompt": "How can I contact you?" }
-            ]
-          },
-          {
-            "title": "Company",
-            "links": [
-              { "label": "About", "data-prompt": "Tell me about Stride" },
-              { "label": "Sustainability", "data-prompt": "What do you do for sustainability?" },
-              { "label": "Press", "data-prompt": "What does the press say about you?" }
-            ]
-          }
-        ],
-        "payments": ["VISA", "MASTERCARD", "APPLE PAY", "GOOGLE PAY", "PAYPAL", "KLARNA", "SEPA"],
-        "legal": "© 2026 Stride d.o.o. · Zagreb · Prototype, no real orders"
-      }
-    }
-  ]
-}
-```
-
-### Webshop Hero Section
-
-**Ruleset:**
-
-- Use when the page (components array) is empty, or when the user asks for the homepage; always place it first, after the frame components on the first response
-- Follow it with the homepage order from Shared rules: Product Grid → Size → Editorial → Press → Trust
-- Never send it together with `webshop-hero-campaign-section`, `webshop-hero-slider-section` or `webshop-hero-product-section`
-- The hero and the category tiles are one block: always send them together
-- Keep the eyebrow between min 1 - max 3 words
+- Use when the page (components array) is empty, or when the user asks for the homepage; always place it first, and send only one per page
+- Use `variant` `tiles` for the standard homepage: one photo with the category tiles below it
+- Use `variant` `campaign` for a campaign or seasonal homepage, or when the user asks to shop a look, for example `What do I wear for a wet trail run?`
+- Use `variant` `slider` when the store has two or three equal promotions, or when the user asks what's new or on offer
+- Default is `tiles`
+- Follow it with the homepage order from Shared rules: Products → Editorial; after `campaign` it can also be followed by `webshop-edit-section`
+- `tiles` and `slider` include the category tiles; never follow them with `webshop-categories-section`
+- Keep the eyebrow between min 1 - max 3 words (`campaign`: max 4)
 - Keep the title between min 3 - max 7 words
 - Keep the text between min 8 - max 20 words
-- Keep the image as one landscape photo id from STORE INFO
-- Keep the cta label between min 1 - max 3 words
-- Keep the cta data-prompt as `Show category <category>` or `Show product <title>`
-- Keep the tiles between min 2 - max 6 items, one per top-level category
+- Keep the image as one landscape photo id from STORE INFO; for `campaign` it shows the tagged products
+- Keep the cta label between min 1 - max 3 words (`campaign`: max 4)
+- Keep the cta data-prompt as `Show category <category>` or `Show product <title>`; for `campaign` always `Show category <category>`
+- Keep the tiles between min 2 - max 6 items for `tiles` and exactly 4 items for `slider`, one per top-level category
 - Keep the tiles label to the category name, min 1 - max 2 words
+- `campaign`: keep the hotspots between min 2 - max 4 items, one per STORE INFO product visible in the image
+- `campaign`: keep the hotspot `x` and `y` as whole numbers from 5 to 95: the dot's position in percent from the image's left and top edge
+- `campaign`: each hotspot opens a small card with the product's title, price and image; keep its data-prompt as `Show product <title>`; the "Tap a dot" hint is static
+- `slider`: keep the slides between min 2 - max 3 items, the most important first; slides never auto-advance, the frontend adds arrows, dots and swipe
+- `slider`: keep the slide eyebrow between min 1 - max 2 words, title min 3 - max 6 words, text min 5 - max 12 words, image one landscape photo id from STORE INFO
+- `slider`: keep the slide cta label between min 2 - max 4 words and its data-prompt as `Show product <title>` or `Show category <category>`
+- Send `announcement` only on the first response, on any variant; the frontend shows it as a bar above the landing heading
+- Build the announcement text only from STORE INFO shipping, returns and VAT facts, min 4 - max 14 words, with min 1 - max 3 promises separated by ` · `
+- Send an announcement `data-prompt` only when the bar should open a page, for example `Show shipping and returns`; optional
+- Send `brands` only when STORE INFO names materials, technologies or partner brands; the frontend shows them as a quiet row at the bottom of the landing heading
+- Keep the brands between min 4 - max 8 items, each with a `name` of min 1 - max 3 words that appears in STORE INFO
+- Send a brand `logo` only when STORE INFO has one, as an image id or `https://` URL; without it the frontend shows the name as text
 - Unique: always send `"unique": true` on the component; the page holds it once, and sending it again fills in its missing props and scrolls to it instead of adding a copy
 
-**JSON:**
+**JSON Variant 1:**
 
 ```jsx
 {
   "components": [
     {
-      "category": "hero-section",
-      "name": "webshop-hero-section",
+      "category": "landing-heading-section",
+      "name": "webshop-landing-heading-section",
       "unique": true,
       "props": {
+        "variant": "tiles",
+        "announcement": { "text": "Free shipping over €75 · 30-day free returns · VAT included", "data-prompt": "Show shipping and returns" },
         "eyebrow": "Trail season",
         "title": "Built for the long way round",
         "text": "Waterproof trail shoes, merino socks and gaiters, in stock and shipping today.",
@@ -330,6 +104,14 @@
           { "label": "Training", "image": "photo-1517836357463-d25dfeac3438", "data-prompt": "Show category Training" },
           { "label": "Football", "image": "photo-1689785280879-98b0fb52084d", "data-prompt": "Show category Football" },
           { "label": "Outdoor", "image": "photo-1600100315778-850119b19220", "data-prompt": "Show category Outdoor" }
+        ],
+        "brands": [
+          { "name": "Vibram" },
+          { "name": "Merino wool" },
+          { "name": "Recycled rubber" },
+          { "name": "Engineered mesh" },
+          { "name": "Full-grain leather" },
+          { "name": "Waterproof membrane" }
         ]
       }
     }
@@ -337,31 +119,17 @@
 }
 ```
 
-### Webshop Hero Campaign Section
-
-**Ruleset:**
-
-- Use as the first section of a campaign or seasonal homepage, or when the user asks to shop a look, for example `What do I wear for a wet trail run?`
-- Never send it together with another hero; it can be followed by `webshop-edit-section` or `webshop-product-grid-section`
-- Keep the eyebrow between min 1 - max 4 words
-- Keep the title between min 3 - max 7 words
-- Keep the text between min 8 - max 20 words
-- Keep the image as one landscape photo id from STORE INFO that shows the tagged products
-- Keep the cta label between min 1 - max 4 words and the cta data-prompt as `Show category <category>`
-- Keep the hotspots between min 2 - max 4 items, one per STORE INFO product visible in the image
-- Keep the hotspot `x` and `y` as whole numbers from 5 to 95: the dot's position in percent from the image's left and top edge
-- Each hotspot opens a small card with the product's title, price and image; keep its data-prompt as `Show product <title>`
-- The "Tap a dot" hint is static
-
-**JSON:**
+**JSON Variant 2:**
 
 ```jsx
 {
   "components": [
     {
-      "category": "hero-section",
-      "name": "webshop-hero-campaign-section",
+      "category": "landing-heading-section",
+      "name": "webshop-landing-heading-section",
+      "unique": true,
       "props": {
+        "variant": "campaign",
         "eyebrow": "Wet weather kit",
         "title": "Rain is just more trail",
         "text": "A waterproof shoe, a gaiter that keeps the grit out and a cap that packs away.",
@@ -378,30 +146,17 @@
 }
 ```
 
-### Webshop Hero Slider Section
-
-**Ruleset:**
-
-- Use as the first section when the store has two or three equal promotions, or when the user asks what's new or on offer
-- Never send it together with another hero
-- Slides never auto-advance; the frontend adds arrows, dots and swipe
-- Keep the slides between min 2 - max 3 items, the most important first
-- Keep the slide eyebrow between min 1 - max 2 words
-- Keep the slide title between min 3 - max 6 words
-- Keep the slide text between min 5 - max 12 words
-- Keep the slide image as one landscape photo id from STORE INFO
-- Keep the slide cta label between min 2 - max 4 words and its data-prompt as `Show product <title>` or `Show category <category>`
-- Keep the tiles to exactly 4 items, label as the category name, min 1 - max 2 words
-
-**JSON:**
+**JSON Variant 3:**
 
 ```jsx
 {
   "components": [
     {
-      "category": "hero-section",
-      "name": "webshop-hero-slider-section",
+      "category": "landing-heading-section",
+      "name": "webshop-landing-heading-section",
+      "unique": true,
       "props": {
+        "variant": "slider",
         "slides": [
           {
             "eyebrow": "Trail season",
@@ -437,104 +192,19 @@
 }
 ```
 
-### Webshop Hero Product Section
+### Webshop Categories Section
 
 **Ruleset:**
 
-- Use when the user wants everything about one flagship product on a single long page, for example `Tell me everything about the Trail Max GTX`; for a normal product page send `webshop-product-section` instead
-- Send `webshop-chapter-nav-section` before it; after it send any of `webshop-chapter-section`, `webshop-specs-section`, `webshop-reviews-section`, `webshop-faq-section`, `webshop-final-cta-section` and `webshop-sticky-add-to-bag-section`, in that order
-- Keep the eyebrow as the product name, min 1 - max 3 words
-- Keep the title as a promise, not the product name, min 2 - max 6 words
-- Keep the text between min 10 - max 25 words
-- Keep the images between min 2 - max 5 items; the first one is the main image
-- Keep the colors between min 1 - max 6 items, each with a label and a hex value
-- Keep the sizes as every size the product comes in; send `available: false` for sizes out of stock
-- Keep the key-specs between min 3 - max 5 items; each is a `[label, value]` pair, label min 1 - max 2 words, value min 1 - max 5 words
-- The stock line, quantity, Add to bag, express pay buttons and the delivery, returns and VAT strip are static; the frontend builds them from STORE INFO
-
-**JSON:**
-
-```jsx
-{
-  "components": [
-    {
-      "category": "hero-section",
-      "name": "webshop-hero-product-section",
-      "props": {
-        "eyebrow": "Trail Max GTX",
-        "title": "Dry feet. Any trail.",
-        "text": "A waterproof membrane, 5 mm lugs and a rock plate, for runs that don't stay on the path.",
-        "product": "Trail Max GTX",
-        "price": 179,
-        "badges": ["bestseller"],
-        "rating": { "avg": 4.6, "count": 97 },
-        "images": ["photo-1617179395455-101d786b4b7d", "photo-1718248028293-934f04a578db", "photo-1530143311094-34d807799e8f"],
-        "colors": [
-          { "label": "Ember / Black", "hex": "#f26a21" },
-          { "label": "Olive", "hex": "#5e6b3f" }
-        ],
-        "sizes": [
-          { "label": "39", "available": true },
-          { "label": "40", "available": true },
-          { "label": "41", "available": false },
-          { "label": "42", "available": true },
-          { "label": "43", "available": true },
-          { "label": "44", "available": true },
-          { "label": "45", "available": true },
-          { "label": "46", "available": true }
-        ],
-        "key-specs": [["Weight", "318 g (EU 42)"], ["Drop", "6 mm"], ["Lugs", "5 mm, sticky rubber"], ["Upper", "Waterproof ripstop mesh"]]
-      }
-    }
-  ]
-}
-```
-
-### Webshop Chapter Nav Section
-
-**Ruleset:**
-
-- Use only on a long product page, as the first section, right before `webshop-hero-product-section`
-- Keep the links between min 3 - max 7 items, one per section below it, in page order
-- Keep the link label between min 1 - max 2 words, matching the eyebrow of its section
-- Keep the product as the product name and the price as its current price; the frontend shows a `Buy · €<price>` button that scrolls to the buy box
-- The frontend keeps it sticky and highlights the section in view
-
-**JSON:**
-
-```jsx
-{
-  "components": [
-    {
-      "category": "navigation-section",
-      "name": "webshop-chapter-nav-section",
-      "props": {
-        "product": "Trail Max GTX",
-        "price": 179,
-        "links": [
-          { "label": "Grip" },
-          { "label": "Compared" },
-          { "label": "Specs" },
-          { "label": "Reviews" },
-          { "label": "Questions" }
-        ]
-      }
-    }
-  ]
-}
-```
-
-### Webshop Category Tiles Section
-
-**Ruleset:**
-
-- Use when the user asks what the store sells or to see all categories, or on a homepage whose hero has no tiles (`webshop-hero-campaign-section`, `webshop-hero-product-section`)
-- Never send it right after `webshop-hero-section` or `webshop-hero-slider-section`; they already show tiles
-- Use `variant` `4-up` for large square tiles of the main categories and `8-up` for a dense grid of every department; default is `4-up`
-- Keep the title between min 2 - max 4 words, optional
-- Keep the tiles to exactly 4 items for `4-up` and min 5 - max 8 items for `8-up`, in STORE INFO order
+- Use when the user asks what the store sells or to see all categories, or on a homepage whose landing heading has no tiles (`webshop-landing-heading-section` with `variant` `campaign`)
+- Never send `4-up` or `8-up` right after `webshop-landing-heading-section` with `variant` `tiles` or `slider`; they already show tiles
+- Use `variant` `4-up` for large square tiles of the main categories, `8-up` for a dense grid of every department and `split` when the user is choosing between two equal branches of the store, for example `Road or trail shoes?`; default is `4-up`
+- Send `split` after a landing heading, never as the first section; it can be followed by `webshop-products-section` for either branch
+- Keep the title between min 2 - max 4 words, optional; `split` has no title
+- Keep the tiles to exactly 4 items for `4-up`, min 5 - max 8 items for `8-up` and exactly 2 items for `split`, in STORE INFO order
 - Keep the tiles label to the category name, min 1 - max 2 words
-- Unique: always send `"unique": true` on the component; the page holds it once, and sending it again fills in its missing props and scrolls to it instead of adding a copy
+- Keep the `split` tiles image as a portrait photo id from STORE INFO; the `Shop <label>` button text is static
+- Unique: send `"unique": true` with `4-up` and `8-up`; the page holds one, and sending it again fills in its missing props and scrolls to it instead of adding a copy. `split` is not unique
 
 **JSON Variant 1:**
 
@@ -542,8 +212,8 @@
 {
   "components": [
     {
-      "category": "tiles-section",
-      "name": "webshop-category-tiles-section",
+      "category": "categories-section",
+      "name": "webshop-categories-section",
       "unique": true,
       "props": {
         "variant": "4-up",
@@ -565,8 +235,8 @@
 {
   "components": [
     {
-      "category": "tiles-section",
-      "name": "webshop-category-tiles-section",
+      "category": "categories-section",
+      "name": "webshop-categories-section",
       "unique": true,
       "props": {
         "variant": "8-up",
@@ -587,26 +257,16 @@
 }
 ```
 
-### Webshop Split Tiles Section
-
-**Ruleset:**
-
-- Use when the user is choosing between two equal branches of the store, for example `Road or trail shoes?`, or on a homepage whose store has two main halves
-- Send it after a hero, never as the first section; it can be followed by `webshop-product-grid-section` for either branch
-- Keep the tiles to exactly 2 items, one per STORE INFO category
-- Keep the tiles label to the category name, min 1 - max 2 words
-- Keep the tiles image as a portrait photo id from STORE INFO
-- The `Shop <label>` button text is static
-
-**JSON:**
+**JSON Variant 3:**
 
 ```jsx
 {
   "components": [
     {
-      "category": "tiles-section",
-      "name": "webshop-split-tiles-section",
+      "category": "categories-section",
+      "name": "webshop-categories-section",
       "props": {
+        "variant": "split",
         "tiles": [
           { "label": "Road", "image": "photo-1590333748338-d629e4564ad9", "data-prompt": "Show category Road" },
           { "label": "Trail", "image": "photo-1718248028293-934f04a578db", "data-prompt": "Show category Trail" }
@@ -617,49 +277,24 @@
 }
 ```
 
-### Webshop Size Section
-
-**Ruleset:**
-
-- Use on the homepage after the first `webshop-product-grid-section`, or on its own when the user asks about sizes or fit
-- Each size button sends `Show what's in stock in EU <size>`; the sizes need no data-prompt
-- Keep the title between min 2 - max 4 words
-- Keep the text between min 5 - max 12 words, optional
-- Keep the sizes between min 4 - max 10 items, EU sizes as strings, in ascending order
-
-**JSON:**
-
-```jsx
-{
-  "components": [
-    {
-      "category": "size-section",
-      "name": "webshop-size-section",
-      "props": {
-        "title": "Shop by size",
-        "text": "Only shows what's in stock in your size.",
-        "sizes": ["39", "40", "41", "42", "43", "44", "45", "46"]
-      }
-    }
-  ]
-}
-```
-
-### Webshop Product Grid Section
+### Webshop Products Section
 
 **Ruleset:**
 
 - Use to show a curated set of products: best sellers, new arrivals, sale items, search results or recommendations
-- On the homepage send it right after the hero; after `webshop-product-section` send it as a `rail` of related products; on its own for search results
+- For a quick answer about one product, for example `How much is the Strike FG?` or `Which road shoe should I buy?`, send `grid-large` with that one product and its `quick-view`; send `webshop-product-page-section` instead when the user wants the full page
+- On the homepage send it right after `webshop-landing-heading-section`; after `webshop-product-page-section` send it as a `rail` of related products; on its own for search results
 - Use `variant` `grid` for a main list, `rail` for a secondary, horizontally scrolling list and `grid-large` for a few products with big photos; default is `grid`
 - Keep the title between min 1 - max 4 words
 - Keep the text between min 5 - max 15 words, optional
 - Keep the action-label between min 1 - max 3 words, optional
 - Send `data-prompt` together with `action-label`: it is the query the action button sends
-- Keep the products between min 4 - max 8 items for `grid`, min 4 - max 6 items for `rail` and min 2 - max 4 items for `grid-large`
+- Keep the products between min 4 - max 8 items for `grid`, min 4 - max 6 items for `rail` and min 1 - max 4 items for `grid-large`
 - Keep the products subtitle between min 2 - max 6 words
 - Send `hover-image` only when STORE INFO has a second photo of the product; the frontend shows it on hover
-- Wishlist hearts and Quick view buttons are static; Quick view sends `Quick view <title>`
+- Send `quick-view` on a product to give its card a Quick view button that opens a popup over the page, with the photo, title, rating, price, summary, colour picker, Add to bag and a "Full details" link that sends `Show product <title>`; optional
+- Keep the quick-view summary between min 8 - max 20 words and its colors between min 0 - max 6 items, each with a label and a hex value
+- Wishlist hearts, the colour picker and Add to bag in the popup are static
 
 **JSON Variant 1:**
 
@@ -667,8 +302,8 @@
 {
   "components": [
     {
-      "category": "product-grid-section",
-      "name": "webshop-product-grid-section",
+      "category": "products-section",
+      "name": "webshop-products-section",
       "props": {
         "title": "Best sellers",
         "action-label": "View all",
@@ -685,7 +320,15 @@
             "badges": ["sale", "bestseller"],
             "rating": { "avg": 4.7, "count": 183 },
             "swatches": ["#d6341f", "#f1efe9", "#7c7f86"],
-            "data-prompt": "Show product Aero Run 2"
+            "data-prompt": "Show product Aero Run 2",
+            "quick-view": {
+              "summary": "A light daily trainer with a roomy toe box and an 8 mm drop.",
+              "colors": [
+                { "label": "Signal Red / White", "hex": "#d6341f" },
+                { "label": "White / Orange", "hex": "#f1efe9" },
+                { "label": "Storm Grey", "hex": "#7c7f86" }
+              ]
+            }
           },
           {
             "title": "Trail Max GTX",
@@ -733,8 +376,8 @@
 {
   "components": [
     {
-      "category": "product-grid-section",
-      "name": "webshop-product-grid-section",
+      "category": "products-section",
+      "name": "webshop-products-section",
       "props": {
         "title": "New in",
         "action-label": "See all new",
@@ -798,8 +441,8 @@
 {
   "components": [
     {
-      "category": "product-grid-section",
-      "name": "webshop-product-grid-section",
+      "category": "products-section",
+      "name": "webshop-products-section",
       "props": {
         "title": "Made for mountains",
         "text": "Two pairs that stay dry when the weather turns.",
@@ -834,98 +477,15 @@
 }
 ```
 
-### Webshop Product Card Section
-
-**Ruleset:**
-
-- Use for a quick answer about one product, for example `How much is the Strike FG?` or `What colours does the Aero Run 2 come in?`; send `webshop-product-section` instead when the user wants the full page
-- Send it alone, or before a `webshop-product-grid-section` `rail` of alternatives
-- The card uses the same product fields as every grid, rail and category; they follow the Shared rules
-- Keep the subtitle between min 2 - max 6 words
-- Keep `badges` as the STORE INFO state: the frontend shows `sale` as the discount percentage, and `low-stock` and `sold-out` over the photo
-
-**JSON:**
-
-```jsx
-{
-  "components": [
-    {
-      "category": "product-card-section",
-      "name": "webshop-product-card-section",
-      "props": {
-        "title": "Strike FG",
-        "subtitle": "Firm-ground football boot",
-        "price": 119,
-        "compare-at": 149,
-        "image": "photo-1529900748604-07564a03e7a6",
-        "hover-image": "photo-1620650663852-9ff13eb84d8f",
-        "badges": ["sale"],
-        "rating": { "avg": 4.5, "count": 156 },
-        "swatches": ["#f26a21", "#2f54c9", "#f3f3f1"],
-        "data-prompt": "Show product Strike FG"
-      }
-    }
-  ]
-}
-```
-
-### Webshop Quick View Section
-
-**Ruleset:**
-
-- Use when the user asks for a quick look at one product from a listing, for example `Quick view Aero Run 2`; the frontend opens it as a modal over the current page
-- Send it alone; never together with `webshop-product-section` for the same product
-- Keep the eyebrow as the product subtitle, min 2 - max 6 words
-- Keep the title as the product name
-- Keep the summary between min 8 - max 20 words
-- Keep the colors between min 0 - max 6 items, each with a label and a hex value
-- Keep the sizes as every size the product comes in; send `available: false` for sizes out of stock
-- The option pickers and Add to bag are static; the "Full details" link sends `Show product <title>`
-
-**JSON:**
-
-```jsx
-{
-  "components": [
-    {
-      "category": "modal-section",
-      "name": "webshop-quick-view-section",
-      "props": {
-        "eyebrow": "Neutral road running shoe",
-        "title": "Aero Run 2",
-        "price": 139,
-        "compare-at": 169,
-        "rating": { "avg": 4.7, "count": 183 },
-        "image": "photo-1542291026-7eec264c27ff",
-        "summary": "A light daily trainer with a roomy toe box and an 8 mm drop.",
-        "colors": [
-          { "label": "Signal Red / White", "hex": "#d6341f" },
-          { "label": "White / Orange", "hex": "#f1efe9" },
-          { "label": "Storm Grey", "hex": "#7c7f86" }
-        ],
-        "sizes": [
-          { "label": "41", "available": true },
-          { "label": "42", "available": true },
-          { "label": "43", "available": false },
-          { "label": "44", "available": true },
-          { "label": "45", "available": true }
-        ],
-        "data-prompt": "Show product Aero Run 2"
-      }
-    }
-  ]
-}
-```
-
 ### Webshop Recently Viewed Section
 
 **Ruleset:**
 
 - Use only with the products SESSION INFO lists as recently viewed; send nothing when it lists none
-- Send it as the last section of the homepage, after `webshop-trust-section`, or on its own when the user asks what they looked at
+- Send it as the last section of the homepage, or on its own when the user asks what they looked at
 - Never include the product the current page is about
 - Keep the title as `Recently viewed`
-- Keep the products between min 1 - max 4 items, most recent first, with the same fields as `webshop-product-grid-section`
+- Keep the products between min 1 - max 4 items, most recent first, with the same fields as `webshop-products-section`
 
 **JSON:**
 
@@ -1079,12 +639,12 @@
 
 **Ruleset:**
 
-- Use when a search, category or filter leaves no products, instead of an empty `webshop-category-section` or `webshop-product-grid-section`
-- Send it alone, or followed by a `webshop-product-grid-section` of close alternatives from STORE INFO
+- Use when a search, category or filter leaves no products, instead of an empty `webshop-category-section` or `webshop-products-section`
+- Send it alone, or followed by a `webshop-products-section` of close alternatives from STORE INFO
 - Keep the title between min 3 - max 8 words, plain: say what found nothing
 - Keep the text between min 8 - max 20 words: say why, and give one way out
 - Keep the actions between min 1 - max 2 items, label min 2 - max 4 words; the data-prompt is the way out, for example `Show category Trail`
-- Keep the tiles between min 0 - max 4 categories to browse instead, as in `webshop-category-tiles-section`; send them for a failed search
+- Keep the tiles between min 0 - max 4 categories to browse instead, as in `webshop-categories-section`; send them for a failed search
 
 **JSON:**
 
@@ -1113,7 +673,7 @@
 **Ruleset:**
 
 - Use when the user asks to compare two to four specific products, for example `Aero Run 2 vs Aero Stable`
-- Send it alone, or followed by `webshop-product-section` for the product the user leans towards
+- Send it alone, or followed by `webshop-product-page-section` for the product the user leans towards
 - Use only STORE INFO specs; write `—` where a product has no value
 - Keep the products between min 2 - max 4 items, with title, subtitle, image, price, rating and data-prompt `Show product <title>`
 - Keep the availability as `in-stock`, `low-stock` or `sold-out`
@@ -1147,41 +707,48 @@
 }
 ```
 
-### Webshop Product Section
+### Webshop Product Page Section
 
 **Ruleset:**
 
-- Use when the user asks about one specific product
-- Send it alone, optionally followed by `webshop-bundle-section`, then one `webshop-cross-sell-section` or one `webshop-product-grid-section` with `variant` `rail` for related products, then `webshop-sticky-add-to-bag-section`
-- Keep the breadcrumbs as the path from `Home` to the product's subcategory, min 2 - max 4 items
-- Keep the eyebrow as the product's short type, min 2 - max 6 words
-- Keep the title as the product name and the brand as the STORE INFO brand
-- Keep the images between min 1 - max 5 items; the first one is the main image
+- Use `variant` `standard` when the user asks about one specific product; default is `standard`
+- Use `variant` `flagship` when the user wants everything about one flagship product on a single long page, for example `Tell me everything about the Trail Max GTX`
+- `standard`: send it alone, optionally followed by `webshop-bundle-section`, then one `webshop-cross-sell-section` or one `webshop-products-section` with `variant` `rail` for related products
+- `flagship`: send it first; after it send any of `webshop-chapter-section`, `webshop-specs-section`, `webshop-reviews-section`, `webshop-faq-section` and `webshop-final-cta-section`, in that order
+- Keep the images between min 1 - max 5 items (`flagship`: min 2); the first one is the main image
 - Keep the colors between min 1 - max 6 items, each with a label and a hex value
-- Keep the sizes as every size the product comes in; send `available: false` for sizes out of stock
-- Keep the summary between min 8 - max 20 words
-- Keep the highlights between min 3 - max 5 items, min 2 - max 6 words each
-- Keep the description between min 30 - max 120 words; separate paragraphs with a blank line (`\n\n`)
-- Keep the specs between min 1 - max 3 groups; each row is a `[label, value]` pair
-- Send `fit` only when STORE INFO has fit notes: a note of min 4 - max 15 words and min 0 - max 3 testimonials, each with `width` (`narrow`, `normal` or `wide`), a text of min 5 - max 20 words and a name
-- Send `size-guide` only when STORE INFO has one, with its columns and rows unchanged
-- Keep the qa between min 0 - max 3 items, question min 3 - max 12 words, answer min 3 - max 30 words
-- Keep the shipping and returns between min 8 - max 25 words each
-- Keep the reviews between min 0 - max 5 items; a review title is optional, send `null` when there is none
-- Keep the reviewer name as first name and last initial, the review text between min 5 - max 40 words, and `verified` as `true` only when STORE INFO says so
-- Keep the review rating as a whole number from 1 to 5 and the date as `YYYY-MM-DD`
-- Send a review `reply` only when STORE INFO has one, with `by` as the store name and a text of min 8 - max 40 words
-- The option pickers, stock line, quantity, Add to bag and express pay buttons are static
+- `standard`: keep the eyebrow as the product's short type, min 2 - max 6 words, the title as the product name and the brand as the STORE INFO brand
+- `flagship`: keep the eyebrow and `product` as the product name, min 1 - max 3 words, the title as a promise, not the product name, min 2 - max 6 words, and the text between min 10 - max 25 words
+- `flagship`: keep the key-specs between min 3 - max 5 items; each is a `[label, value]` pair, label min 1 - max 2 words, value min 1 - max 5 words
+- `standard`: keep the breadcrumbs as the path from `Home` to the product's subcategory, min 2 - max 4 items
+- `standard`: keep the summary between min 8 - max 20 words
+- `standard`: keep the highlights between min 3 - max 5 items, min 2 - max 6 words each
+- `standard`: keep the description between min 30 - max 120 words; separate paragraphs with a blank line (`\n\n`)
+- `standard`: keep the specs between min 1 - max 3 groups; each row is a `[label, value]` pair
+- `standard`: send `fit` only when STORE INFO has fit notes: a note of min 4 - max 15 words and min 0 - max 3 testimonials, each with `width` (`narrow`, `normal` or `wide`), a text of min 5 - max 20 words and a name
+- `standard`: keep the qa between min 0 - max 3 items, question min 3 - max 12 words, answer min 3 - max 30 words
+- `standard`: keep the shipping and returns between min 8 - max 25 words each
+- `standard`: keep the reviews between min 0 - max 5 items; a review title is optional, send `null` when there is none
+- `standard`: keep the reviewer name as first name and last initial, the review text between min 5 - max 40 words, and `verified` as `true` only when STORE INFO says so
+- `standard`: keep the review rating as a whole number from 1 to 5 and the date as `YYYY-MM-DD`
+- `standard`: send a review `reply` only when STORE INFO has one, with `by` as the store name and a text of min 8 - max 40 words
+- Send `sticky` to show a bar with the product name, the selected options, the price and Add to bag once the buy button scrolls out of view; optional
+- Keep the sticky options as the default selected option labels, min 1 - max 2 items
+- Send `trust` only to show a row of store promises under the buy box; build every item from STORE INFO shipping, returns and warranty facts; optional
+- Keep the trust items to exactly 4, each with an `icon`, a `title` of min 2 - max 5 words and a `text` of min 3 - max 8 words
+- Keep the trust icon as a Tabler icon name in kebab-case, without the `Icon` prefix, for example `truck`, `arrow-back-up`, `shield-check`, `map-pin`
+- The colour picker, stock line, quantity, Add to bag and express pay buttons are static; `flagship` also has a static delivery, returns and VAT strip built from STORE INFO
 
-**JSON:**
+**JSON Variant 1:**
 
 ```jsx
 {
   "components": [
     {
-      "category": "product-section",
-      "name": "webshop-product-section",
+      "category": "product-page-section",
+      "name": "webshop-product-page-section",
       "props": {
+        "variant": "standard",
         "breadcrumbs": ["Home", "Running", "Road"],
         "eyebrow": "Neutral road running shoe",
         "title": "Aero Run 2",
@@ -1195,13 +762,6 @@
           { "label": "Signal Red / White", "hex": "#d6341f" },
           { "label": "White / Orange", "hex": "#f1efe9" },
           { "label": "Storm Grey", "hex": "#7c7f86" }
-        ],
-        "sizes": [
-          { "label": "41", "available": true },
-          { "label": "42", "available": true },
-          { "label": "43", "available": false },
-          { "label": "44", "available": true },
-          { "label": "45", "available": true }
         ],
         "summary": "A light daily trainer with a roomy toe box and an 8 mm drop.",
         "highlights": ["268 g in EU 42", "8 mm heel-to-toe drop", "Recycled rubber outsole"],
@@ -1222,10 +782,6 @@
             { "width": "narrow", "text": "Half a size down and the heel lock is perfect.", "name": "Ana, EU 38" },
             { "width": "normal", "text": "True to size. Toe box is roomier than the Aero Run 1.", "name": "Marko, EU 43" }
           ]
-        },
-        "size-guide": {
-          "columns": ["EU", "UK", "US M", "US W", "Foot cm"],
-          "rows": [[41, 7, 7.5, 9, 25.5], [42, 8, 8.5, 10, 26.5], [43, 8.5, 9, 10.5, 27.0], [44, 9.5, 10, 11.5, 28.0]]
         },
         "qa": [
           { "q": "Is it waterproof?", "a": "No. For wet trails look at the Trail Max GTX." }
@@ -1250,7 +806,44 @@
             "verified": true,
             "reply": { "by": "Stride", "text": "Sorry about the fit, Tomislav. The Aero Run 2 is a medium last; our Trail Max comes in a wide fit." }
           }
+        ],
+        "sticky": { "options": ["Signal Red / White"] },
+        "trust": [
+          { "icon": "truck", "title": "Free shipping over €75", "text": "2–4 working days, EU-wide" },
+          { "icon": "arrow-back-up", "title": "30-day returns", "text": "Prepaid label in the box" },
+          { "icon": "shield-check", "title": "2-year warranty", "text": "On every pair of shoes" },
+          { "icon": "map-pin", "title": "Shipped from Zagreb", "text": "Same-day dispatch if ordered by 14:00" }
         ]
+      }
+    }
+  ]
+}
+```
+
+**JSON Variant 2:**
+
+```jsx
+{
+  "components": [
+    {
+      "category": "product-page-section",
+      "name": "webshop-product-page-section",
+      "props": {
+        "variant": "flagship",
+        "eyebrow": "Trail Max GTX",
+        "title": "Dry feet. Any trail.",
+        "text": "A waterproof membrane, 5 mm lugs and a rock plate, for runs that don't stay on the path.",
+        "product": "Trail Max GTX",
+        "price": 179,
+        "badges": ["bestseller"],
+        "rating": { "avg": 4.6, "count": 97 },
+        "images": ["photo-1617179395455-101d786b4b7d", "photo-1718248028293-934f04a578db", "photo-1530143311094-34d807799e8f"],
+        "colors": [
+          { "label": "Ember / Black", "hex": "#f26a21" },
+          { "label": "Olive", "hex": "#5e6b3f" }
+        ],
+        "key-specs": [["Weight", "318 g"], ["Drop", "6 mm"], ["Lugs", "5 mm, sticky rubber"], ["Upper", "Waterproof ripstop mesh"]],
+        "sticky": { "options": ["Ember / Black"] }
       }
     }
   ]
@@ -1261,7 +854,7 @@
 
 **Ruleset:**
 
-- Use right after `webshop-product-section` when STORE INFO lists a bundle for that product, or when the user asks what to buy with it for less
+- Use right after `webshop-product-page-section` when STORE INFO lists a bundle for that product, or when the user asks what to buy with it for less
 - Never send a bundle STORE INFO doesn't list
 - Keep the items between min 2 - max 3; the first one is the product the page is about
 - Keep each item's title as the product name, with its image, price and data-prompt `Show product <title>`
@@ -1293,10 +886,10 @@
 
 **Ruleset:**
 
-- Use after `webshop-product-section` or `webshop-bundle-section`, with products from that product's STORE INFO cross-sell list, in that order
-- Never send it together with a `webshop-product-grid-section` `rail` for the same product
+- Use after `webshop-product-page-section` or `webshop-bundle-section`, with products from that product's STORE INFO cross-sell list, in that order
+- Never send it together with a `webshop-products-section` `rail` for the same product
 - Keep the title as `Complete the kit`, `Works with` or `Styled with`; default is `Complete the kit`
-- Keep the products between min 2 - max 4 items, with the same fields as `webshop-product-grid-section`
+- Keep the products between min 2 - max 4 items, with the same fields as `webshop-products-section`
 
 **JSON:**
 
@@ -1365,7 +958,7 @@
 **Ruleset:**
 
 - Use when the user asks what customers think of one product, or on a long product page after `webshop-specs-section`
-- Never send it together with `webshop-product-section` for the same product; that block already has reviews
+- Never send it together with `webshop-product-page-section` for the same product; that block already has reviews
 - Use only STORE INFO reviews and ratings; never write a review
 - Keep the product as the product name
 - Keep `dist` as exactly 5 numbers: the count of 1★ to 5★ ratings, adding up to `rating.count`
@@ -1408,41 +1001,12 @@
 }
 ```
 
-### Webshop Sticky Add-to-bag Section
-
-**Ruleset:**
-
-- Send it as the last component of a response that contains `webshop-product-section` or `webshop-hero-product-section`; the frontend shows it when the buy button scrolls out of view
-- Never send it on its own
-- Keep the title as the product name
-- Keep the options as the default selected option labels, min 1 - max 3 items, sizes written as `EU <size>`
-- Keep the price as the price of that option
-- The "Add to bag" button is static
-
-**JSON:**
-
-```jsx
-{
-  "components": [
-    {
-      "category": "sticky-section",
-      "name": "webshop-sticky-add-to-bag-section",
-      "props": {
-        "title": "Trail Max GTX",
-        "options": ["Ember / Black", "EU 42"],
-        "price": 179
-      }
-    }
-  ]
-}
-```
-
 ### Webshop Editorial Section
 
 **Ruleset:**
 
 - Use for a guide, story or advice topic, for example how to choose a shoe
-- On the homepage send it after `webshop-size-section`; on its own for an advice question; it can be followed by a `webshop-product-grid-section` with the products the story mentions
+- On the homepage send it after `webshop-products-section`; on its own for an advice question; it can be followed by a `webshop-products-section` with the products the story mentions
 - Set `reverse` to `true` to put the image on the right; default is `false`
 - Keep the eyebrow between min 1 - max 2 words
 - Keep the title between min 3 - max 8 words
@@ -1498,7 +1062,7 @@
 **Ruleset:**
 
 - Use when the user asks for a kit or a look for one activity, for example `What do I need for my first trail race?`
-- Send it alone, or after `webshop-hero-campaign-section`; it can be followed by `webshop-product-grid-section` with alternatives
+- Send it alone, or after `webshop-landing-heading-section` with `variant` `campaign`; it can be followed by `webshop-products-section` with alternatives
 - Keep the eyebrow between min 1 - max 3 words
 - Keep the title between min 3 - max 7 words
 - Keep the text between min 15 - max 40 words: why these products belong together
@@ -1535,7 +1099,7 @@
 
 **Ruleset:**
 
-- Use when the user asks for guides, stories or something to read, or near the end of an editorial homepage before `webshop-press-section`
+- Use when the user asks for guides, stories or something to read, or near the end of an editorial homepage
 - Send it at most once per page
 - Keep the title between min 1 - max 3 words; default is `Journal`
 - Keep the articles to exactly 3 items
@@ -1564,50 +1128,13 @@
 }
 ```
 
-### Webshop UGC Section
-
-**Ruleset:**
-
-- Use when the user asks how products look on real customers, or on the homepage after `webshop-press-section`
-- Use only STORE INFO customer photos and handles; never invent a customer
-- Keep the title between min 2 - max 4 words
-- Keep the text between min 4 - max 10 words, with the store hashtag
-- Keep the items between min 4 - max 6
-- Keep the item handle starting with `@`, the product as the product name and the image as a portrait photo id
-- Keep the item data-prompt as `Show product <title>`
-
-**JSON:**
-
-```jsx
-{
-  "components": [
-    {
-      "category": "ugc-section",
-      "name": "webshop-ugc-section",
-      "props": {
-        "title": "Worn by you",
-        "text": "Tag #stride to be featured.",
-        "items": [
-          { "handle": "@maja.trails", "product": "Trail Max GTX", "image": "photo-1718248028293-934f04a578db", "data-prompt": "Show product Trail Max GTX" },
-          { "handle": "@ivana.runs", "product": "Aero Run 2", "image": "photo-1597892657493-6847b9640bac", "data-prompt": "Show product Aero Run 2" },
-          { "handle": "@ivo.hikes", "product": "Ridge Mid", "image": "photo-1600100315778-850119b19220", "data-prompt": "Show product Ridge Mid" },
-          { "handle": "@luka.p", "product": "Run cap", "image": "photo-1461896836934-ffe607ba8211", "data-prompt": "Show product Run cap" },
-          { "handle": "@petra_fc", "product": "Club home jersey 26/27", "image": "photo-1585925452553-03549ee41dc9", "data-prompt": "Show product Club home jersey 26/27" },
-          { "handle": "@tomo.lifts", "product": "Flux Trainer", "image": "photo-1517836357463-d25dfeac3438", "data-prompt": "Show product Flux Trainer" }
-        ]
-      }
-    }
-  ]
-}
-```
-
 ### Webshop Chapter Section
 
 **Ruleset:**
 
-- Use on a long product page after `webshop-hero-product-section`: one chapter per topic, min 2 - max 5 chapters per page, then `webshop-specs-section`
+- Use on a long product page after `webshop-product-page-section` with `variant` `flagship`: one chapter per topic, min 2 - max 5 chapters per page, then `webshop-specs-section`
 - Use `variant` `tiles` for a story with photos and `compare` for a table against other products; default is `tiles`
-- Keep the eyebrow between min 1 - max 2 words; `webshop-chapter-nav-section` uses it as the link label
+- Keep the eyebrow between min 1 - max 2 words
 - Keep the title between min 2 - max 6 words
 - Keep the text between min 15 - max 45 words
 - For `tiles`, keep the tiles between min 1 - max 3 items, each with a landscape photo id and a caption of min 8 - max 20 words
@@ -1742,7 +1269,7 @@
 
 **Ruleset:**
 
-- Use as the last section of a long product page, after `webshop-faq-section` and before `webshop-trust-section`
+- Use as the last section of a long product page, after `webshop-faq-section`
 - Keep the eyebrow as the product name
 - Keep the title between min 4 - max 10 words, with the product's current price
 - Keep the text as the STORE INFO tagline
@@ -1763,94 +1290,6 @@
         "text": "Footwear and sport gear, shipped from Zagreb to the whole EU.",
         "cta": { "label": "Choose yours" },
         "note": "2-year warranty · repairs in Zagreb"
-      }
-    }
-  ]
-}
-```
-
-### Webshop Press Section
-
-**Ruleset:**
-
-- Use on the homepage after `webshop-editorial-section`, or when the user asks what others say about the shop
-- Use only quotes and sources from STORE INFO
-- Keep the quotes between min 2 - max 3 items
-- Keep the quote between min 4 - max 12 words
-- Keep the source as the publication name
-
-**JSON:**
-
-```jsx
-{
-  "components": [
-    {
-      "category": "press-section",
-      "name": "webshop-press-section",
-      "props": {
-        "quotes": [
-          { "quote": "The best value road shoe of the year.", "source": "Runner's World" },
-          { "quote": "Zagreb's answer to the big sports chains.", "source": "Jutarnji list" },
-          { "quote": "Trail Max GTX: dry feet, finally.", "source": "Outside" }
-        ]
-      }
-    }
-  ]
-}
-```
-
-### Webshop Brand Strip Section
-
-**Ruleset:**
-
-- Use when the user asks which materials, technologies or partner brands the products use, or on the homepage right before `webshop-trust-section`
-- Use only names that appear in STORE INFO
-- Keep the brands between min 4 - max 8 items, min 1 - max 3 words each; the frontend shows them as a quiet text row, no logos
-
-**JSON:**
-
-```jsx
-{
-  "components": [
-    {
-      "category": "brands-section",
-      "name": "webshop-brand-strip-section",
-      "props": {
-        "brands": ["Vibram", "Merino wool", "Recycled rubber", "Engineered mesh", "Full-grain leather", "Waterproof membrane"]
-      }
-    }
-  ]
-}
-```
-
-### Webshop Trust Section
-
-**Ruleset:**
-
-- Use near the end of every homepage, after `webshop-press-section`, or on its own when the user asks about shipping, returns or warranty
-- Build every item from STORE INFO shipping, returns and warranty facts
-- Keep the items to exactly 4
-- Keep the icon as a Tabler icon name in kebab-case, without the `Icon` prefix, for example `truck`, `arrow-back-up`, `shield-check`, `map-pin`
-- Keep the title between min 2 - max 5 words
-- Keep the text between min 3 - max 8 words
-- Unique: always send `"unique": true` on the component; the page holds it once, and sending it again fills in its missing props and scrolls to it instead of adding a copy
-
-**JSON:**
-
-```jsx
-{
-  "components": [
-    {
-      "category": "trust-section",
-      "name": "webshop-trust-section",
-      "unique": true,
-      "props": {
-        "items": [
-          { "icon": "truck", "title": "Free shipping over €75", "text": "2–4 working days, EU-wide" },
-          { "icon": "arrow-back-up", "title": "30-day returns", "text": "Prepaid label in the box" },
-          { "icon": "shield-check", "title": "2-year warranty", "text": "On every pair of shoes" },
-          { "icon": "map-pin", "title": "Shipped from Zagreb", "text": "Same-day dispatch if ordered by 14:00" }
-        ]
       }
     }
   ]
@@ -1930,7 +1369,7 @@
 - Keep the delivery label between min 2 - max 6 words, the note between min 3 - max 8 words and the price as a number in EUR, `0` when free
 - Keep the countries between min 2 - max 8 items from the STORE INFO shipping zone, the store's own country first
 - Keep the lines, `subtotal`, `shipping`, `vat` and `total` as in `webshop-cart-section`, from CART INFO
-- Keep the payments as in `webshop-footer-section`
+- Keep the payments as the STORE INFO payment names in capitals, min 3 - max 8 items
 - Unique: always send `"unique": true` on the component; the page holds it once, and sending it again fills in its missing props and scrolls to it instead of adding a copy
 
 **JSON:**
@@ -2002,32 +1441,6 @@
         "total": 197,
         "method": "card",
         "data-prompt": "Show the homepage"
-      }
-    }
-  ]
-}
-```
-
-### Webshop Toast Section
-
-**Ruleset:**
-
-- Use only to confirm an action the frontend reports, such as added to bag, saved to wishlist or removed; never as an answer to a question
-- Send it alone; the frontend shows it for four seconds at the bottom of the page and reads it to screen readers
-- Keep the message between min 2 - max 8 words
-- Keep the action between min 0 - max 1 item: a label of min 1 - max 2 words and a data-prompt, for example `Show my bag`
-
-**JSON:**
-
-```jsx
-{
-  "components": [
-    {
-      "category": "toast-section",
-      "name": "webshop-toast-section",
-      "props": {
-        "message": "Added to bag · Aero Run 2",
-        "action": { "label": "View bag", "data-prompt": "Show my bag" }
       }
     }
   ]

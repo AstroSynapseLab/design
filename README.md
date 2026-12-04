@@ -44,7 +44,7 @@ Every item in a project has the same folder layout and the same tabs on the main
 
 An item's `type` is a label: `website` for a classic site project, `template` for a webAgen template. Both work the same way.
 
-Component names follow the item: `category` is `<thing>-section`, and `name` is the item prefix plus the component, e.g. `website-faq-section` or `webshop-hero-campaign-section`. The link modes (`href`, `data-prompt`, `clear`) and the unique components are described in `.context/instructions/webagen-agent-primer.md`. Component previews are drawn by the project's renderers.
+Component names follow the item: `category` is `<thing>-section`, and `name` is the item prefix plus the component, e.g. `website-faq-section` or `webshop-landing-heading-section`. The link modes (`href`, `data-prompt`, `clear`) and the unique components are described in `.context/instructions/webagen-agent-primer.md`. Component previews are drawn by the project's renderers.
 
 How a project is built, from prototype to content, is in `.context/instructions/project-workflow.md`.
 

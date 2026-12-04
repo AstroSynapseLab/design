@@ -28,6 +28,12 @@
     return b.join("");
   };
   const price = (p, cls = "") => { const sale = p["compare-at"] && p["compare-at"] > p.price; return `<div class="price ${cls}"><span class="now ${sale ? "is-sale" : ""}">${money(p.price)}</span>${sale ? `<span class="was">${money(p["compare-at"])}</span>` : ""}</div>`; };
+  // Quick view: a product's optional "quick-view" props open as a popup from its card's Quick view button
+  const qvId = (p) => "qv-" + String(p.title || "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const quickView = (p) => { const q = p["quick-view"]; if (!q) return ""; return `<div class="modal qv-pop" id="${esc(qvId(p))}"><div class="scrim" data-local data-qv-close></div><div class="modal-box" role="dialog" aria-label="Quick view"><button class="icon-btn modal-x" data-local data-qv-close aria-label="Close">✕</button><div class="qv"><div class="card-media" style="--card-ratio:4/5"><img src="${img(p.image, 600, 750)}" alt="" loading="lazy"></div>
+    <div class="buy"><div class="eyebrow">${esc(p.subtitle)}</div><h2 class="h2">${esc(p.title)}</h2>${rating(p.rating)}${price(p, "price-lg")}<p class="small" style="margin:0">${esc(q.summary)}</p>${options(q.colors)}
+    <button class="btn btn-primary btn-lg btn-block"${A("Add to bag")}>Add to bag · ${money(p.price)}</button><a class="btn btn-ghost btn-block" href="#"${P(p)}>Full details</a></div></div></div></div>`; };
+  const qvScript = "document.addEventListener('click',e=>{const o=e.target.closest('[data-qv]');if(o){document.getElementById(o.dataset.qv)?.classList.add('is-open');return}const c=e.target.closest('[data-qv-close]');if(c)c.closest('.qv-pop').classList.remove('is-open')})";
   const card = (p, ratio = 1.25) => {
     const sw = p.swatches || [];
     const swh = sw.length ? `<div class="swatches">${sw.slice(0, 4).map((c) => `<span class="swatch" style="--c:${esc(c)}"></span>`).join("")}${sw.length > 4 ? `<span class="swatch-more">+${sw.length - 4}</span>` : ""}</div>` : "";
@@ -37,9 +43,9 @@
       <div class="card-media"><img class="main" src="${img(p.image, 600, h)}" alt="${esc(p.title)}" loading="lazy" width="600" height="${h}">${p["hover-image"] ? `<img class="alt" src="${img(p["hover-image"], 600, h)}" alt="" loading="lazy">` : ""}
         <div class="card-badges">${badges(p)}</div>
         <button class="icon-btn card-wish"${A("Save to wishlist")} aria-label="Save ${esc(p.title)} to wishlist">♡</button>
-        <button class="btn btn-secondary btn-sm btn-block card-quick"${P("Quick view " + p.title)}>Quick view</button></div>
+        ${p["quick-view"] ? `<button class="btn btn-secondary btn-sm btn-block card-quick" data-local data-qv="${esc(qvId(p))}">Quick view</button>` : ""}</div>
       <div class="card-body"><div class="card-title"><a href="#"${P(p)}>${esc(p.title)}</a></div><div class="card-sub">${esc(sub)}</div>
-        ${price(p)}${swh}${rating(p.rating)}</div></article>`;
+        ${price(p)}${swh}${rating(p.rating)}</div></article>${quickView(p)}`;
   };
   const grid = (ps, cls = "") => `<div class="grid ${cls}">${(ps || []).map((p) => card(p)).join("")}</div>`;
   const head = (title, more, prompt) => `<div class="section-head"><h2 class="h2">${esc(title)}</h2>${more ? `<a class="btn btn-outline btn-sm" href="#"${P(prompt)}>${esc(more)}</a>` : ""}</div>`;
@@ -61,9 +67,8 @@
     <div>${ICON.truck}<div><b>Delivery 2–4 working days</b><br><span>Free over €75,00 · €4,90 below · order by 14:00 for same-day dispatch</span></div></div>
     <div>${ICON["arrow-back-up"]}<div><b>30-day free returns</b><br><span>Prepaid label in the box · refund within 5 days</span></div></div>
     <div>${ICON["shield-check"]}<div><b>Price includes 25% VAT</b><br><span>No surprises at checkout · 2-year warranty</span></div></div></div>`;
-  const options = (colors, sizes) => `${colors && colors.length ? `<div class="opt"><div class="label">Colour · <b>${esc(colors[0].label)}</b></div><div class="swatches">${colors.map((c, i) => `<button class="swatch ${i === 0 ? "is-active" : ""}" style="--c:${esc(c.hex)};width:32px;height:32px"${A("Choose colour " + c.label)} aria-label="${esc(c.label)}" title="${esc(c.label)}"></button>`).join("")}</div></div>` : ""}
-    ${sizes && sizes.length ? (() => { const cur = sizes.find((s) => s.available !== false) || sizes[0]; return `<div class="opt"><div class="label" style="display:flex;justify-content:space-between"><span>Size · <b>EU ${esc(cur.label)}</b></span><button class="linkish"${A("Open size guide")}>Size guide</button></div><div class="variants">${sizes.map((s) => `<button class="variant ${s === cur ? "is-active" : ""} ${s.available === false ? "is-out" : ""}"${A("Choose size " + s.label)}>${esc(s.label)}</button>`).join("")}</div></div>`; })() : ""}`;
-  const buyBox = (p, extra = "") => `${price(p, "price-lg")}${extra}${options(p.colors, p.sizes)}
+  const options = (colors) => `${colors && colors.length ? `<div class="opt"><div class="label">Colour · <b>${esc(colors[0].label)}</b></div><div class="swatches">${colors.map((c, i) => `<button class="swatch ${i === 0 ? "is-active" : ""}" style="--c:${esc(c.hex)};width:32px;height:32px"${A("Choose colour " + c.label)} aria-label="${esc(c.label)}" title="${esc(c.label)}"></button>`).join("")}</div></div>` : ""}`;
+  const buyBox = (p, extra = "") => `${price(p, "price-lg")}${extra}${options(p.colors)}
     <div><span class="stock">In stock · order by 14:00 for same-day dispatch</span></div>
     <div class="buy-actions"><div class="qty"><button${A("Decrease quantity")}>−</button><output>1</output><button${A("Increase quantity")}>+</button></div><button class="btn btn-primary btn-lg" style="flex:1"${A("Add to bag")}>Add to bag · ${money(p.price)}</button></div>
     <div class="express"><button class="btn btn-express"${A("Apple Pay")}> Pay</button><button class="btn btn-express"${A("Google Pay")}>G Pay</button><button class="btn btn-express"${A("PayPal")}>PayPal</button></div>${assure()}`;
@@ -80,82 +85,47 @@
     ${withQty ? `<div class="qty" style="margin-top:8px"><button${A("Decrease quantity")}>−</button><output>${l.qty}</output><button${A("Increase quantity")} ${l.qty >= l.max ? "disabled" : ""}>+</button></div>${l.qty >= l.max ? `<div class="hint" style="margin-top:4px">Only ${l.max} available</div>` : ""}` : ""}</div>
     <div style="text-align:right"><div class="price"><span class="now">${money(l.price)}</span></div>${withQty ? `<button class="btn btn-ghost btn-sm"${A("Remove line")}>Remove</button>` : ""}</div></div>`;
   const totals = (p, label = "Total") => `<div class="totals"><div><span>Subtotal</span><span class="num">${money(p.subtotal)}</span></div><div><span>Shipping</span><span class="num">${p.shipping ? money(p.shipping) : "Free"}</span></div>${p.vat != null ? `<div><span>Incl. VAT 25%</span><span class="num">${money(p.vat)}</span></div>` : ""}<div class="grand"><span>${label}</span><span class="num">${money(p.total)}</span></div></div>`;
+  // Hero: optional announcement bar above it (a link when it sends a data-prompt) and a brand row below the tiles
+  const annc = (a) => a && a.text ? `<div class="annc">${a["data-prompt"] ? `<a href="#"${P(a)} style="color:inherit">${esc(a.text)}</a>` : esc(a.text)}</div>` : "";
+  const brandRow = (bs) => (bs || []).length ? `<div class="brand-row" style="margin-top:var(--s-6)">${bs.map((b) => (b.logo ? `<img src="${img(b.logo, 240, 80)}" alt="${esc(b.name)}" height="24" loading="lazy">` : `<span>${esc(b.name)}</span>`)).join("")}</div>` : "";
+  // Product: optional trust row, and the sticky bar the frontend shows once the buy button scrolls out of view
+  const trustRow = (items) => (items || []).length ? `<section class="section"><div class="trust">${items.map((t) => `<div>${icon(t.icon)}<b>${esc(t.title)}</b><span>${esc(t.text)}</span></div>`).join("")}</div></section>` : "";
+  const stickyBar = (p) => p.sticky ? `<div class="sticky-atc is-static"><div class="container"><div class="sa-row"><div><b>${esc(p.product || p.title)}</b><div class="small muted">${esc([...(p.sticky.options || []), money(p.price)].join(" · "))}</div></div><button class="btn btn-primary"${A("Add to bag")}>Add to bag</button></div></div></div>` : "";
   const def = (name, render, extra = {}) => { R[name] = Object.assign({ theme: "webshop", fonts: FONTS, render }, extra); };
 
-  /* ---------- frame ---------- */
-  def("webshop-announcement-section", (p) => `<div class="annc">${esc(p.text)}</div>`);
+  /* ---------- landing heading: tiles · campaign · slider ---------- */
+  const headTiles = (p) => `<section class="section" style="padding-top:var(--s-4)"><div class="container"><div class="hero"><img src="${img(p.image, 1600, 900)}" alt=""><div class="copy"><div class="eyebrow" style="color:#fff;opacity:.85">${esc(p.eyebrow)}</div><h1 class="display">${esc(p.title)}</h1><p class="lead" style="color:#fff;opacity:.9;margin:0">${esc(p.text)}</p><div><a class="btn btn-primary btn-lg" href="#"${P(p.cta)}>${esc(p.cta?.label)}</a></div></div></div></div></section>
+    <section class="section" style="padding-top:0"><div class="container">${tiles(p.tiles)}${brandRow(p.brands)}</div></section>`;
 
-  def("webshop-header-section", (p) => `<header class="header is-static"><div class="container bar">
-      <div class="bar-left"><button class="icon-btn menu-btn"${A("Open menu")} aria-label="Menu">${ICON.menu}</button><a class="logo" href="#"${P("Show the homepage")}>${esc(p.logo)}</a></div>
-      <nav class="nav" aria-label="Main">${(p.nav || []).map((n) => `<div class="nav-item"><a href="#"${P(n)}>${esc(n.label)}</a>${n.children ? `<div class="mega"><div class="mega-cols"><div><div class="eyebrow">${esc(n.label)}</div><ul>${n.children.map((c) => `<li><a href="#"${P(c)}>${esc(c.label)}</a></li>`).join("")}<li><a href="#"${P(n)}><b>All ${esc(n.label.toLowerCase())}</b></a></li></ul></div>${n.promo ? `<div class="mega-promo"><a href="#"${P(n.promo)}><img src="${img(n.promo.image, 520, 340)}" alt=""><span>${esc(n.promo.label)}</span></a></div>` : ""}</div></div>` : ""}</div>`).join("")}</nav>
-      <div class="utils"><div class="search-wrap"><div class="search">${ICON.search}<input class="input" type="search" placeholder="Search" aria-label="Search products" data-local></div></div>
-        <button class="icon-btn search-btn"${A("Open search")} aria-label="Search">${ICON.search.replace("<svg", '<svg width="20" height="20"')}</button>
-        <button class="icon-btn"${A("Toggle dark mode")} aria-label="Toggle dark mode">${ICON.moon}</button>
-        <a class="icon-btn wish-btn" href="#"${A("Open wishlist")} aria-label="Wishlist">${ICON.heart}</a>
-        <button class="icon-btn"${A("Open bag")} aria-label="Bag">${ICON.bag}</button></div></div></header>`,
-    { css: ".header.is-static{position:relative}#wa-root>.header:only-child .nav:not(:hover) .nav-item:first-child .mega{opacity:1;pointer-events:auto;transform:translate(-50%,0)}#wa-root:has(>.header:only-child){min-height:380px}" });
+  const headCampaign = (p) => `<section class="campaign"><div class="campaign-media"><img src="${img(p.image, 1600, 980)}" alt="">${(p.hotspots || []).map((h, i) => `<div class="hotspot ${i === 0 ? "is-open" : ""}" style="left:${+h.x}%;top:${+h.y}%"><button class="hs-dot" data-local aria-label="Shop ${esc(h.title)}"></button><a class="hs-card" href="#"${P(h)}><img src="${img(h.image, 120, 150)}" alt=""><span><b>${esc(h.title)}</b><span class="price"><span class="now">${money(h.price)}</span></span></span></a></div>`).join("")}</div>
+    <div class="container campaign-copy"><div class="eyebrow">${esc(p.eyebrow)}</div><h1 class="display">${esc(p.title)}</h1><p class="lead">${esc(p.text)}</p><div class="sg-row"><a class="btn btn-secondary btn-lg" href="#"${P(p.cta)}>${esc(p.cta?.label)}</a><span class="small muted">Tap a dot on the image to shop the look</span></div>${brandRow(p.brands)}</div></section>`;
+  const campaignScript = "document.addEventListener('click',e=>{const d=e.target.closest('.hs-dot');if(!d)return;const h=d.parentElement,o=!h.classList.contains('is-open');document.querySelectorAll('.hotspot').forEach(x=>x.classList.remove('is-open'));h.classList.toggle('is-open',o)})";
 
-  def("webshop-search-suggest-section", (p) => {
-    const cats = p.categories || [], ps = p.products || [];
-    const body = !cats.length && !ps.length
-      ? `<div class="sug-empty">No matches for “${esc(p.query)}”. Press Enter to search anyway.</div>`
-      : `${cats.length ? `<div class="sug-cats">${cats.map((c) => `<a class="pill" href="#"${P(c)}>${esc(c.label)}</a>`).join("")}</div>` : ""}${ps.map((x) => `<a class="sug-item" href="#"${P(x)}><img src="${img(x.image, 80, 100)}" alt=""><div><b>${esc(x.title)}</b><div class="small muted">${esc(x.subtitle || "")}</div></div><span class="price"><span class="now">${money(x.price)}</span></span></a>`).join("")}<a class="sug-all" href="#"${P(p)}>All results for “${esc(p.query)}” →</a>`;
-    return `<div class="container"><div class="search-wrap" style="position:relative;max-width:420px"><div class="search">${ICON.search}<input class="input" value="${esc(p.query)}" aria-label="Search" readonly></div><div class="suggest is-static">${body}</div></div></div>`;
-  });
-
-  def("webshop-mobile-menu-section", (p) => `<div class="drawer from-left is-static"><aside class="panel"><header><b>Menu</b><button class="icon-btn"${A("Close menu")} aria-label="Close">✕</button></header>
-    <div class="body"><ul class="menu-list">${(p.nav || []).map((n) => `<li><a href="#"${P(n)}>${esc(n.label)}</a>${n.children ? `<ul>${n.children.map((c) => `<li><a href="#"${P(c)}>${esc(c.label)}</a></li>`).join("")}</ul>` : ""}</li>`).join("")}<li><a href="#"${A("Open wishlist")}>Wishlist</a></li></ul></div></aside></div>`,
-    { css: "#wa-root>.drawer.from-left:not(:only-child){display:none}" });
-
-  def("webshop-footer-section", (p) => `<footer class="footer"><div class="container"><div class="cols">
-      <div><div class="logo">${esc(p.logo)}</div><p class="small" style="max-width:36ch;margin:10px 0 14px">${esc(p.tagline)}</p>
-        <form class="field" style="max-width:340px" onsubmit="return false"><label>${esc(p.newsletter?.label)}</label><div class="nl-row"><input class="input" type="email" placeholder="Email" data-local><button class="btn btn-secondary"${A("Join newsletter")}>Join</button></div><span class="hint">${esc(p.newsletter?.hint)}</span></form></div>
-      ${(p.columns || []).map((c) => `<div><h4>${esc(c.title)}</h4><ul>${(c.links || []).map((l) => `<li><a href="#"${P(l)}>${esc(l.label)}</a></li>`).join("")}</ul></div>`).join("")}</div>
-    <div class="paylogos" style="margin-top:var(--s-6)">${(p.payments || []).map((x) => `<span>${esc(x)}</span>`).join("")}</div>
-    <div class="legal"><span>${esc(p.legal)}</span><span>Privacy · Terms · Cookies · Imprint</span></div></div></footer>`);
-
-  /* ---------- heroes ---------- */
-  def("webshop-hero-section", (p) => `<section class="section" style="padding-top:var(--s-4)"><div class="container"><div class="hero"><img src="${img(p.image, 1600, 900)}" alt=""><div class="copy"><div class="eyebrow" style="color:#fff;opacity:.85">${esc(p.eyebrow)}</div><h1 class="display">${esc(p.title)}</h1><p class="lead" style="color:#fff;opacity:.9;margin:0">${esc(p.text)}</p><div><a class="btn btn-primary btn-lg" href="#"${P(p.cta)}>${esc(p.cta?.label)}</a></div></div></div></div></section>
-    <section class="section" style="padding-top:0"><div class="container">${tiles(p.tiles)}</div></section>`);
-
-  def("webshop-hero-campaign-section", (p) => `<section class="campaign"><div class="campaign-media"><img src="${img(p.image, 1600, 980)}" alt="">${(p.hotspots || []).map((h, i) => `<div class="hotspot ${i === 0 ? "is-open" : ""}" style="left:${+h.x}%;top:${+h.y}%"><button class="hs-dot" data-local aria-label="Shop ${esc(h.title)}"></button><a class="hs-card" href="#"${P(h)}><img src="${img(h.image, 120, 150)}" alt=""><span><b>${esc(h.title)}</b><span class="price"><span class="now">${money(h.price)}</span></span></span></a></div>`).join("")}</div>
-    <div class="container campaign-copy"><div class="eyebrow">${esc(p.eyebrow)}</div><h1 class="display">${esc(p.title)}</h1><p class="lead">${esc(p.text)}</p><div class="sg-row"><a class="btn btn-secondary btn-lg" href="#"${P(p.cta)}>${esc(p.cta?.label)}</a><span class="small muted">Tap a dot on the image to shop the look</span></div></div></section>`,
-    { script: "document.addEventListener('click',e=>{const d=e.target.closest('.hs-dot');if(!d)return;const h=d.parentElement,o=!h.classList.contains('is-open');document.querySelectorAll('.hotspot').forEach(x=>x.classList.remove('is-open'));h.classList.toggle('is-open',o)})" });
-
-  def("webshop-hero-slider-section", (p) => { const s = p.slides || []; return `<section class="section" style="padding-top:var(--s-4)"><div class="container hybrid">
+  const headSlider = (p) => { const s = p.slides || []; return `<section class="section" style="padding-top:var(--s-4)"><div class="container hybrid">
     <div class="slider"><div class="slides">${s.map((x, i) => `<div class="slide ${i === 0 ? "is-active" : ""}"><img src="${img(x.image, 1200, 800)}" alt=""><div class="copy"><div class="eyebrow" style="color:#fff;opacity:.85">${esc(x.eyebrow)}</div><h2 class="h1">${esc(x.title)}</h2><p>${esc(x.text)}</p><a class="btn btn-primary" href="#"${P(x.cta)}>${esc(x.cta?.label)}</a></div></div>`).join("")}</div>
       <div class="slider-nav"><button class="icon-btn" data-local data-slide="-1" aria-label="Previous slide">‹</button><div class="dots">${s.map((_, i) => `<button class="${i === 0 ? "is-active" : ""}" data-local data-dot="${i}" aria-label="Slide ${i + 1}"></button>`).join("")}</div><button class="icon-btn" data-local data-slide="1" aria-label="Next slide">›</button></div></div>
-    <div class="hero-tiles">${(p.tiles || []).map((t) => `<a class="tile" href="#"${P(t)}><img src="${img(t.image, 500, 500)}" alt="" loading="lazy"><span>${esc(t.label)}</span></a>`).join("")}</div></div></section>`; },
-    { script: "document.querySelectorAll('.slider').forEach(sl=>{const sl2=[...sl.querySelectorAll('.slide')],ds=[...sl.querySelectorAll('[data-dot]')];let i=0;const go=k=>{i=(k+sl2.length)%sl2.length;sl2.forEach((s,j)=>s.classList.toggle('is-active',j===i));ds.forEach((d,j)=>d.classList.toggle('is-active',j===i))};sl.addEventListener('click',e=>{const b=e.target.closest('[data-slide]');if(b)go(i+ +b.dataset.slide);const d=e.target.closest('[data-dot]');if(d)go(+d.dataset.dot)})})" });
+    <div class="hero-tiles">${(p.tiles || []).map((t) => `<a class="tile" href="#"${P(t)}><img src="${img(t.image, 500, 500)}" alt="" loading="lazy"><span>${esc(t.label)}</span></a>`).join("")}</div></div>${brandRow(p.brands) ? `<div class="container">${brandRow(p.brands)}</div>` : ""}</section>`; };
+  const sliderScript = "document.querySelectorAll('.slider').forEach(sl=>{const sl2=[...sl.querySelectorAll('.slide')],ds=[...sl.querySelectorAll('[data-dot]')];let i=0;const go=k=>{i=(k+sl2.length)%sl2.length;sl2.forEach((s,j)=>s.classList.toggle('is-active',j===i));ds.forEach((d,j)=>d.classList.toggle('is-active',j===i))};sl.addEventListener('click',e=>{const b=e.target.closest('[data-slide]');if(b)go(i+ +b.dataset.slide);const d=e.target.closest('[data-dot]');if(d)go(+d.dataset.dot)})})";
+  def("webshop-landing-heading-section", (p) => annc(p.announcement) + (p.variant === "campaign" ? headCampaign(p) : p.variant === "slider" ? headSlider(p) : headTiles(p)),
+    { script: campaignScript + ";" + sliderScript });
 
-  def("webshop-hero-product-section", (p) => `<div class="single pdp"><section class="s-hero container">
+  const pageFlagship = (p) => `<div class="single pdp"><section class="s-hero container">
     <div class="s-hero-copy"><div class="eyebrow">${esc(p.eyebrow)}</div><h1 class="display">${esc(p.title)}</h1><p class="lead">${esc(p.text)}</p><div class="sg-row">${rating(p.rating, true)}</div></div>
     <div class="gallery s-gallery">${gallery(p.images, p.product, badges(p))}</div>
-    <div class="buy s-buy">${buyBox(p)}${(p["key-specs"] || []).length ? `<dl class="keyspecs">${p["key-specs"].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}</div></section></div>`,
-    { script: galleryScript });
+    <div class="buy s-buy">${buyBox(p)}${(p["key-specs"] || []).length ? `<dl class="keyspecs">${p["key-specs"].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}</div></section>${trustRow(p.trust)}</div>${stickyBar(p)}`;
 
-  def("webshop-chapter-nav-section", (p) => `<nav class="chapter-nav is-static" aria-label="Sections"><div class="container"><div class="cn-row">${(p.links || []).map((l, i) => `<a href="#" class="${i === 0 ? "is-active" : ""}">${esc(l.label)}</a>`).join("")}<a class="btn btn-primary btn-sm cn-buy" href="#">Buy · ${money(p.price)}</a></div></div></nav>`);
-
-  /* ---------- tiles ---------- */
-  def("webshop-category-tiles-section", (p) => `<section class="section"><div class="container">${p.title ? head(p.title) : ""}${tiles(p.tiles, p.variant === "8-up" ? "tiles-8" : "")}</div></section>`);
-
-  def("webshop-split-tiles-section", (p) => `<section class="section" style="padding-top:var(--s-4)"><div class="container"><div class="split">${(p.tiles || []).map((s) => `<a class="split-tile" href="#"${P(s)}><img src="${img(s.image, 900, 1100)}" alt="" loading="lazy"><span class="display">${esc(s.label)}</span><span class="btn btn-outline btn-sm" style="border-color:#fff;color:#fff">Shop ${esc(s.label.toLowerCase())}</span></a>`).join("")}</div></div></section>`);
-
-  def("webshop-size-section", (p) => `<section class="section size-strip"><div class="container"><div class="section-head"><div><h2 class="h2">${esc(p.title)}</h2>${p.text ? `<p class="muted" style="margin:4px 0 0">${esc(p.text)}</p>` : ""}</div></div><div class="chips">${(p.sizes || []).map((s) => `<a class="pill" href="#"${P("Show what's in stock in EU " + s)}>EU ${esc(s)}</a>`).join("")}</div></div></section>`);
+  /* ---------- categories: 4-up · 8-up · split ---------- */
+  def("webshop-categories-section", (p) => p.variant === "split" ? `<section class="section" style="padding-top:var(--s-4)"><div class="container"><div class="split">${(p.tiles || []).map((s) => `<a class="split-tile" href="#"${P(s)}><img src="${img(s.image, 900, 1100)}" alt="" loading="lazy"><span class="display">${esc(s.label)}</span><span class="btn btn-outline btn-sm" style="border-color:#fff;color:#fff">Shop ${esc(s.label.toLowerCase())}</span></a>`).join("")}</div></div></section>`
+    : `<section class="section"><div class="container">${p.title ? head(p.title) : ""}${tiles(p.tiles, p.variant === "8-up" ? "tiles-8" : "")}</div></section>`);
 
   /* ---------- products ---------- */
-  def("webshop-product-grid-section", (p) => {
+  def("webshop-products-section", (p) => {
     const v = p.variant || "grid";
     const note = p.text ? `<p class="small muted" style="margin:-12px 0 16px">${esc(p.text)}</p>` : "";
     if (v === "rail") return `<section class="section"><div class="container">${head(p.title, p["action-label"], p["data-prompt"])}${note}</div><div class="rail-wrap"><div class="rail container">${(p.products || []).map((x) => `<div class="rail-item">${card(x)}</div>`).join("")}</div></div></section>`;
     return `<section class="section"><div class="container">${head(p.title, p["action-label"], p["data-prompt"])}${note}${grid(p.products, v === "grid-large" ? "grid-2" : "")}</div></section>`;
-  });
+  }, { script: qvScript });
 
-  def("webshop-product-card-section", (p) => `<section class="section"><div class="container" style="max-width:360px;margin:0"><div class="grid" style="grid-template-columns:1fr">${card(p)}</div></div></section>`);
-
-  def("webshop-quick-view-section", (p) => `<div class="modal is-static"><div class="modal-box" role="dialog" aria-label="Quick view"><button class="icon-btn modal-x"${A("Close quick view")} aria-label="Close">✕</button><div class="qv"><div class="card-media" style="--card-ratio:4/5"><img src="${img(p.image, 600, 750)}" alt=""></div>
-    <div class="buy"><div class="eyebrow">${esc(p.eyebrow)}</div><h2 class="h2">${esc(p.title)}</h2>${rating(p.rating)}${price(p, "price-lg")}<p class="small" style="margin:0">${esc(p.summary)}</p>${options(p.colors, p.sizes)}
-    <button class="btn btn-primary btn-lg btn-block"${A("Add to bag")}>Add to bag · ${money(p.price)}</button><a class="btn btn-ghost btn-block" href="#"${P(p)}>Full details</a></div></div></div></div>`);
 
   def("webshop-recently-viewed-section", (p) => `<section class="section"><div class="container">${head(p.title || "Recently viewed")}${grid(p.products)}</div></section>`);
 
@@ -190,13 +160,13 @@
   });
 
   /* ---------- product page ---------- */
-  def("webshop-product-section", (p) => {
+  def("webshop-product-page-section", (p) => {
+    if (p.variant === "flagship") return pageFlagship(p);
     const crumbs = p.breadcrumbs || [];
-    const guide = p["size-guide"];
     const acc = `<div class="acc">
       <details open><summary>Details</summary><div class="acc-body">${String(p.description || "").split("\n\n").map((t) => `<p>${esc(t)}</p>`).join("")}<ul>${(p.highlights || []).map((h) => `<li>${esc(h)}</li>`).join("")}</ul></div></details>
       ${(p.specs || []).length ? `<details><summary>Specifications</summary><div class="acc-body">${specTables(p.specs)}</div></details>` : ""}
-      ${p.fit || guide ? `<details><summary>Fit &amp; sizing</summary><div class="acc-body">${p.fit?.note ? `<p><b>${esc(p.fit.note)}</b></p>` : ""}${guide ? `<div class="tablewrap"><table class="spec guide"><thead><tr>${guide.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead>${guide.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>` : ""}${(p.fit?.testimonials || []).length ? `<div class="fit-tests">${p.fit.testimonials.map((t) => `<div><span class="badge badge-soft">${esc(t.width)} foot</span><p>“${esc(t.text)}”</p><cite>${esc(t.name)}</cite></div>`).join("")}</div>` : ""}</div></details>` : ""}
+      ${p.fit ? `<details><summary>Fit</summary><div class="acc-body">${p.fit?.note ? `<p><b>${esc(p.fit.note)}</b></p>` : ""}${(p.fit?.testimonials || []).length ? `<div class="fit-tests">${p.fit.testimonials.map((t) => `<div><span class="badge badge-soft">${esc(t.width)} foot</span><p>“${esc(t.text)}”</p><cite>${esc(t.name)}</cite></div>`).join("")}</div>` : ""}</div></details>` : ""}
       <details><summary>Shipping &amp; returns</summary><div class="acc-body"><p>${esc(p.shipping)}</p><p>${esc(p.returns)}</p></div></details>
       ${(p.qa || []).length ? `<details><summary>Questions &amp; answers</summary><div class="acc-body">${p.qa.map((q) => `<p><b>Q: ${esc(q.q)}</b><br>A: ${esc(q.a)}</p>`).join("")}</div></details>` : ""}</div>`;
     return `<div class="container pdp">
@@ -204,7 +174,7 @@
      <div class="pdp-top"><div class="gallery">${gallery(p.images, p.title, badges(p))}</div>
       <div class="buy"><div><div class="eyebrow">${esc(p.eyebrow)}</div><h1 class="h1" style="margin-top:6px">${esc(p.title)}</h1><div class="small muted">${esc(p.brand || "")}</div></div>
        <div class="sg-row">${rating(p.rating, true)}</div><p class="small" style="margin:0">${esc(p.summary)}</p>${buyBox(p)}${acc}</div></div>
-     ${reviewsBlock(p.rating || { avg: 0, count: 0 }, null, p.reviews)}</div>`;
+     ${trustRow(p.trust)}${reviewsBlock(p.rating || { avg: 0, count: 0 }, null, p.reviews)}</div>${stickyBar(p)}`;
   }, { script: galleryScript });
 
   def("webshop-bundle-section", (p) => { const items = p.items || []; const sum = items.reduce((a, x) => a + x.price, 0); return `<div class="container" style="max-width:520px;margin:0"><div class="bundle"><div class="bundle-head"><b>Buy together, save ${money(p.save)}</b><span class="small muted">${items.length} items</span></div><div class="bundle-items">${items.map((x) => `<a href="#"${P(x)}><img src="${img(x.image, 96, 96)}" alt=""><span>${esc(x.title)}</span></a>`).join('<span class="plus">+</span>')}</div><div class="bundle-foot"><span class="price"><span class="now">${money(sum - p.save)}</span><span class="was">${money(sum)}</span></span><button class="btn btn-secondary btn-sm"${A("Add all to bag")}>Add all ${items.length}</button></div></div></div>`; });
@@ -213,17 +183,13 @@
 
   def("webshop-reviews-section", (p) => `<div class="container">${reviewsBlock(p.rating, p.dist, p.reviews)}</div>`);
 
-  def("webshop-sticky-add-to-bag-section", (p) => `<div class="sticky-atc is-static"><div class="container"><div class="sa-row"><div><b>${esc(p.title)}</b><div class="small muted">${esc((p.options || []).join(" · "))} · ${money(p.price)}</div></div><button class="btn btn-primary"${A("Add to bag")}>Add to bag</button></div></div></div>`);
-
-  /* ---------- story & trust ---------- */
+  /* ---------- story ---------- */
   def("webshop-editorial-section", (p) => `<section class="section"><div class="container"><div class="editorial ${p.reverse ? "is-reverse" : ""}"><img src="${img(p.image, 1200, 800)}" alt="" loading="lazy"><div class="ed-copy"><div class="eyebrow">${esc(p.eyebrow)}</div><h2 class="h1">${esc(p.title)}</h2><p class="lead">${esc(p.text)}</p><a class="btn btn-secondary" href="#"${P(p.cta)}>${esc(p.cta?.label)}</a></div></div></div></section>`,
     { css: "@media (min-width:720px){.editorial.is-reverse{grid-template-columns:1fr 1.1fr}.editorial.is-reverse img{order:2}}" });
 
   def("webshop-edit-section", (p) => `<section class="section"><div class="container"><div class="edit"><div class="edit-media card-media" style="--card-ratio:4/5"><img src="${img(p.image, 1000, 1250)}" alt="" loading="lazy"></div><div class="edit-copy"><div class="eyebrow">${esc(p.eyebrow)}</div><h2 class="h1">${esc(p.title)}</h2><p class="lead">${esc(p.text)}</p><div class="edit-list">${(p.products || []).map((x) => `<a class="edit-item" href="#"${P(x)}><img src="${img(x.image, 120, 150)}" alt=""><span><b>${esc(x.title)}</b><span class="small muted">${esc(x.subtitle || "")}</span></span><span class="price"><span class="now">${money(x.price)}</span></span></a>`).join("")}</div></div></div></div></section>`);
 
   def("webshop-journal-section", (p) => `<section class="section"><div class="container">${head(p.title || "Journal")}<div class="journal">${(p.articles || []).map((j) => `<article class="j-card"><img src="${img(j.image, 800, 600)}" alt="" loading="lazy"><h3 class="h3">${esc(j.title)}</h3><p class="small muted">${esc(j.text)}</p><a href="#" class="small"${P(j)}>Read →</a></article>`).join("")}</div></div></section>`);
-
-  def("webshop-ugc-section", (p) => `<section class="section"><div class="container"><div class="section-head"><div><h2 class="h2">${esc(p.title)}</h2><p class="muted" style="margin:4px 0 0">${esc(p.text)}</p></div></div><div class="ugc">${(p.items || []).map((u) => `<a class="ugc-item" href="#"${P(u)}><img src="${img(u.image, 500, 625)}" alt="" loading="lazy"><span class="ugc-tag"><b>${esc(u.handle)}</b> wears ${esc(u.product)}</span></a>`).join("")}</div></div></section>`);
 
   def("webshop-chapter-section", (p) => {
     const t = p.tiles || [];
@@ -239,12 +205,6 @@
   def("webshop-faq-section", (p) => `<section class="chapter"><div class="container"><div class="ch-head"><div class="eyebrow">${esc(p.eyebrow || "Questions")}</div><h2 class="display">${esc(p.title)}</h2></div><div class="acc faq">${(p.items || []).map((q, i) => `<details ${i === 0 ? "open" : ""}><summary>${esc(q.q)}</summary><div class="acc-body"><p>${esc(q.a)}</p></div></details>`).join("")}</div></div></section>`);
 
   def("webshop-final-cta-section", (p) => `<section class="chapter s-final"><div class="container"><div class="ch-head"><div class="eyebrow">${esc(p.eyebrow)}</div><h2 class="display">${esc(p.title)}</h2><p class="lead">${esc(p.text)}</p><div class="sg-row"><a class="btn btn-primary btn-lg" href="#">${esc(p.cta?.label)}</a><span class="small muted">${esc(p.note || "")}</span></div></div></div></section>`);
-
-  def("webshop-press-section", (p) => `<section class="section press"><div class="container"><div class="press-row">${(p.quotes || []).map((q) => `<blockquote><p>“${esc(q.quote)}”</p><cite>${esc(q.source)}</cite></blockquote>`).join("")}</div></div></section>`);
-
-  def("webshop-brand-strip-section", (p) => `<section class="section brands"><div class="container"><div class="brand-row">${(p.brands || []).map((b) => `<span>${esc(b)}</span>`).join("")}</div></div></section>`);
-
-  def("webshop-trust-section", (p) => `<section class="section"><div class="container"><div class="trust">${(p.items || []).map((t) => `<div>${icon(t.icon)}<b>${esc(t.title)}</b><span>${esc(t.text)}</span></div>`).join("")}</div></div></section>`);
 
   /* ---------- cart & checkout ---------- */
   def("webshop-cart-section", (p) => {
@@ -276,7 +236,6 @@
     <div class="order-box">${(p.lines || []).map((l) => lineItem(l, false)).join("")}<div style="margin-top:12px">${totals({ ...p, vat: null }, p.method === "express" ? "Paid with express checkout" : "Paid")}</div></div>
     <div class="order-next"><div><b>Create an account?</b><p class="small muted" style="margin:4px 0 10px">Track this order and reorder in one tap. Optional.</p><button class="btn btn-outline btn-sm"${A("Create account")}>Create account</button></div><div><b>Changed your mind?</b><p class="small muted" style="margin:4px 0 10px">30-day free returns, prepaid label in the box.</p><a class="btn btn-ghost btn-sm" href="#"${P(p)}>Continue shopping</a></div></div></div></div>`; });
 
-  def("webshop-toast-section", (p) => `<div style="padding:var(--s-5) 0"><div class="toast is-static"><span>${esc(p.message)}</span>${p.action ? `<button class="btn btn-sm" style="background:var(--bg);color:var(--fg)"${P(p.action)}>${esc(p.action.label)}</button>` : ""}</div></div>`);
   /* ---------- design page: live UI kit ---------- */
   def("webshop-kit", () => {
     const h = (eyebrow, title) => `<div class="kit-h"><div class="eyebrow">${eyebrow}</div><h3 class="h2">${title}</h3></div>`;

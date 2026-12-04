@@ -1,141 +1,26 @@
 # First visit to checkout
 
-A new shopper lands on the empty page, browses running shoes, opens one, adds it to the bag and checks out. Shows the frame, the homepage order from the Shared rules, and how cart steps use only CART INFO.
+A new shopper lands on the empty page, browses running shoes, opens one, adds it to the bag and checks out. Shows the homepage order from the Shared rules, and how cart steps use only CART INFO.
 
 ## Step 1 · First visit
 
 **User:** _Opens the site. The page is empty._
 
-**Why:** First response: the frame (announcement, header, mobile menu, footer) plus the homepage in the Shared rules order.
+**Why:** First response: the homepage in the Shared rules order. The landing heading (`tiles` variant) carries the announcement bar, since this is the first response.
 
 ```json
 [
   {
     "components": [
       {
-        "category": "announcement-section",
-        "name": "webshop-announcement-section",
+        "category": "landing-heading-section",
+        "name": "webshop-landing-heading-section",
         "unique": true,
         "props": {
-          "text": "Free shipping over €75 · 30-day free returns · VAT included"
-        }
-      }
-    ]
-  },
-  {
-    "components": [
-      {
-        "category": "header-section",
-        "name": "webshop-header-section",
-        "unique": true,
-        "props": {
-          "logo": "Stride",
-          "nav": [
-            {
-              "label": "Running",
-              "data-prompt": "Show category Running",
-              "children": [
-                {
-                  "label": "Road",
-                  "data-prompt": "Show category Road"
-                },
-                {
-                  "label": "Trail",
-                  "data-prompt": "Show category Trail"
-                },
-                {
-                  "label": "Track",
-                  "data-prompt": "Show category Track"
-                }
-              ],
-              "promo": {
-                "label": "Trail",
-                "image": "photo-1718248028293-934f04a578db",
-                "data-prompt": "Show category Trail"
-              }
-            },
-            {
-              "label": "Training",
-              "data-prompt": "Show category Training"
-            },
-            {
-              "label": "Football",
-              "data-prompt": "Show category Football"
-            },
-            {
-              "label": "Outdoor",
-              "data-prompt": "Show category Outdoor"
-            },
-            {
-              "label": "Fan gear",
-              "data-prompt": "Show category Fan gear"
-            },
-            {
-              "label": "Sale",
-              "data-prompt": "Show category Sale"
-            }
-          ]
-        }
-      }
-    ]
-  },
-  {
-    "components": [
-      {
-        "category": "menu-section",
-        "name": "webshop-mobile-menu-section",
-        "props": {
-          "nav": [
-            {
-              "label": "Running",
-              "data-prompt": "Show category Running",
-              "children": [
-                {
-                  "label": "Road",
-                  "data-prompt": "Show category Road"
-                },
-                {
-                  "label": "Trail",
-                  "data-prompt": "Show category Trail"
-                },
-                {
-                  "label": "Track",
-                  "data-prompt": "Show category Track"
-                }
-              ]
-            },
-            {
-              "label": "Training",
-              "data-prompt": "Show category Training"
-            },
-            {
-              "label": "Football",
-              "data-prompt": "Show category Football"
-            },
-            {
-              "label": "Outdoor",
-              "data-prompt": "Show category Outdoor"
-            },
-            {
-              "label": "Fan gear",
-              "data-prompt": "Show category Fan gear"
-            },
-            {
-              "label": "Sale",
-              "data-prompt": "Show category Sale"
-            }
-          ]
-        }
-      }
-    ]
-  },
-  {
-    "components": [
-      {
-        "category": "hero-section",
-        "name": "webshop-hero-section",
-        "unique": true,
-        "props": {
+          "variant": "tiles",
+          "announcement": {
+            "text": "Free shipping over €75 · 30-day free returns · VAT included"
+          },
           "eyebrow": "Trail season",
           "title": "Built for the long way round",
           "text": "Waterproof trail shoes, merino socks and gaiters, in stock and shipping today.",
@@ -173,8 +58,8 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
   {
     "components": [
       {
-        "category": "product-grid-section",
-        "name": "webshop-product-grid-section",
+        "category": "products-section",
+        "name": "webshop-products-section",
         "props": {
           "title": "Best sellers",
           "action-label": "View all",
@@ -265,28 +150,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
   {
     "components": [
       {
-        "category": "size-section",
-        "name": "webshop-size-section",
-        "props": {
-          "title": "Shop by size",
-          "text": "Only shows what's in stock in your size.",
-          "sizes": [
-            "39",
-            "40",
-            "41",
-            "42",
-            "43",
-            "44",
-            "45",
-            "46"
-          ]
-        }
-      }
-    ]
-  },
-  {
-    "components": [
-      {
         "category": "editorial-section",
         "name": "webshop-editorial-section",
         "props": {
@@ -299,155 +162,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
             "data-prompt": "How do I choose a trail shoe?"
           },
           "reverse": false
-        }
-      }
-    ]
-  },
-  {
-    "components": [
-      {
-        "category": "press-section",
-        "name": "webshop-press-section",
-        "props": {
-          "quotes": [
-            {
-              "quote": "The best value road shoe of the year.",
-              "source": "Runner's World"
-            },
-            {
-              "quote": "Zagreb's answer to the big sports chains.",
-              "source": "Jutarnji list"
-            },
-            {
-              "quote": "Trail Max GTX: dry feet, finally.",
-              "source": "Outside"
-            }
-          ]
-        }
-      }
-    ]
-  },
-  {
-    "components": [
-      {
-        "category": "trust-section",
-        "name": "webshop-trust-section",
-        "unique": true,
-        "props": {
-          "items": [
-            {
-              "icon": "truck",
-              "title": "Free shipping over €75",
-              "text": "2–4 working days, EU-wide"
-            },
-            {
-              "icon": "arrow-back-up",
-              "title": "30-day returns",
-              "text": "Prepaid label in the box"
-            },
-            {
-              "icon": "shield-check",
-              "title": "2-year warranty",
-              "text": "On every pair of shoes"
-            },
-            {
-              "icon": "map-pin",
-              "title": "Shipped from Zagreb",
-              "text": "Same-day dispatch if ordered by 14:00"
-            }
-          ]
-        }
-      }
-    ]
-  },
-  {
-    "components": [
-      {
-        "category": "footer-section",
-        "name": "webshop-footer-section",
-        "unique": true,
-        "props": {
-          "logo": "Stride",
-          "tagline": "Footwear and sport gear, shipped from Zagreb to the whole EU.",
-          "newsletter": {
-            "label": "Get 10% off your first order",
-            "hint": "One email a week at most. Unsubscribe any time."
-          },
-          "columns": [
-            {
-              "title": "Shop",
-              "links": [
-                {
-                  "label": "Running",
-                  "data-prompt": "Show category Running"
-                },
-                {
-                  "label": "Training",
-                  "data-prompt": "Show category Training"
-                },
-                {
-                  "label": "Football",
-                  "data-prompt": "Show category Football"
-                },
-                {
-                  "label": "Outdoor",
-                  "data-prompt": "Show category Outdoor"
-                },
-                {
-                  "label": "Fan gear",
-                  "data-prompt": "Show category Fan gear"
-                }
-              ]
-            },
-            {
-              "title": "Help",
-              "links": [
-                {
-                  "label": "Shipping & returns",
-                  "data-prompt": "Show shipping and returns"
-                },
-                {
-                  "label": "Size guide",
-                  "data-prompt": "Show the size guide"
-                },
-                {
-                  "label": "Track order",
-                  "data-prompt": "How do I track my order?"
-                },
-                {
-                  "label": "Contact",
-                  "data-prompt": "How can I contact you?"
-                }
-              ]
-            },
-            {
-              "title": "Company",
-              "links": [
-                {
-                  "label": "About",
-                  "data-prompt": "Tell me about Stride"
-                },
-                {
-                  "label": "Sustainability",
-                  "data-prompt": "What do you do for sustainability?"
-                },
-                {
-                  "label": "Press",
-                  "data-prompt": "What does the press say about you?"
-                }
-              ]
-            }
-          ],
-          "payments": [
-            "VISA",
-            "MASTERCARD",
-            "APPLE PAY",
-            "GOOGLE PAY",
-            "PAYPAL",
-            "KLARNA",
-            "SEPA"
-          ],
-          "legal": "© 2026 Stride d.o.o. · Zagreb · Prototype, no real orders"
         }
       }
     ]
@@ -683,16 +397,17 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
 
 **User:** Show product Aero Run 2
 
-**Why:** `webshop-product-section`, then its cross-sell list from STORE INFO, then the sticky add-to-bag bar as the last component.
+**Why:** `webshop-product-page-section` (`standard`) with its sticky add-to-bag bar and trust row, then its cross-sell list from STORE INFO.
 
 ```json
 [
   {
     "components": [
       {
-        "category": "product-section",
-        "name": "webshop-product-section",
+        "category": "product-page-section",
+        "name": "webshop-product-page-section",
         "props": {
+          "variant": "standard",
           "breadcrumbs": [
             "Home",
             "Running",
@@ -728,28 +443,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
             {
               "label": "Storm Grey",
               "hex": "#7c7f86"
-            }
-          ],
-          "sizes": [
-            {
-              "label": "41",
-              "available": true
-            },
-            {
-              "label": "42",
-              "available": true
-            },
-            {
-              "label": "43",
-              "available": false
-            },
-            {
-              "label": "44",
-              "available": true
-            },
-            {
-              "label": "45",
-              "available": true
             }
           ],
           "summary": "A light daily trainer with a roomy toe box and an 8 mm drop.",
@@ -806,45 +499,6 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
               }
             ]
           },
-          "size-guide": {
-            "columns": [
-              "EU",
-              "UK",
-              "US M",
-              "US W",
-              "Foot cm"
-            ],
-            "rows": [
-              [
-                41,
-                7,
-                7.5,
-                9,
-                25.5
-              ],
-              [
-                42,
-                8,
-                8.5,
-                10,
-                26.5
-              ],
-              [
-                43,
-                8.5,
-                9,
-                10.5,
-                27.0
-              ],
-              [
-                44,
-                9.5,
-                10,
-                11.5,
-                28.0
-              ]
-            ]
-          },
           "qa": [
             {
               "q": "Is it waterproof?",
@@ -873,6 +527,33 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
                 "by": "Stride",
                 "text": "Sorry about the fit, Tomislav. The Aero Run 2 is a medium last; our Trail Max comes in a wide fit."
               }
+            }
+          ],
+          "sticky": {
+            "options": [
+              "Signal Red / White"
+            ]
+          },
+          "trust": [
+            {
+              "icon": "truck",
+              "title": "Free shipping over €75",
+              "text": "2–4 working days, EU-wide"
+            },
+            {
+              "icon": "arrow-back-up",
+              "title": "30-day returns",
+              "text": "Prepaid label in the box"
+            },
+            {
+              "icon": "shield-check",
+              "title": "2-year warranty",
+              "text": "On every pair of shoes"
+            },
+            {
+              "icon": "map-pin",
+              "title": "Shipped from Zagreb",
+              "text": "Same-day dispatch if ordered by 14:00"
             }
           ]
         }
@@ -962,57 +643,15 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
         }
       }
     ]
-  },
-  {
-    "components": [
-      {
-        "category": "sticky-section",
-        "name": "webshop-sticky-add-to-bag-section",
-        "props": {
-          "title": "Aero Run 2",
-          "options": [
-            "Signal Red / White",
-            "EU 42"
-          ],
-          "price": 139
-        }
-      }
-    ]
   }
 ]
 ```
 
-## Step 4 · Adds to bag
-
-**User:** _Frontend reports: Aero Run 2, Signal Red / White, EU 42 added to the bag._
-
-**Why:** Adding is a frontend action. The agent only confirms it with a toast; it never changes the bag.
-
-```json
-[
-  {
-    "components": [
-      {
-        "category": "toast-section",
-        "name": "webshop-toast-section",
-        "props": {
-          "message": "Added to bag · Aero Run 2",
-          "action": {
-            "label": "View bag",
-            "data-prompt": "Show my bag"
-          }
-        }
-      }
-    ]
-  }
-]
-```
-
-## Step 5 · Opens the bag
+## Step 4 · Opens the bag
 
 **User:** Show my bag
 
-**Why:** Lines and totals come straight from CART INFO. €139 is over the €75 threshold, so shipping is free.
+**Why:** Adding to the bag is a frontend action; the agent never changes the bag. Lines and totals come straight from CART INFO. €139 is over the €75 threshold, so shipping is free.
 
 ```json
 [
@@ -1050,7 +689,7 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
 ]
 ```
 
-## Step 6 · Checks out
+## Step 5 · Checks out
 
 **User:** Checkout
 

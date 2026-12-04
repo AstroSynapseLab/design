@@ -70,7 +70,7 @@ Light is the default; dark follows the system setting or the theme toggle. Text 
 
 - Photography only, no illustrations. Every image is an Unsplash photo id from the store info
 - Product images: the first is a packshot on a light ground, the rest are in context (on foot, on the trail). Cards crop to 4:5 and swap to the second photo on hover
-- Heroes and editorial blocks use one landscape photo (16:9 or 3:2); category tiles are square with a dark gradient at the bottom and the label in white display type
+- Landing headings and editorial blocks use one landscape photo (16:9 or 3:2); category tiles are square with a dark gradient at the bottom and the label in white display type
 - Icons are 24 px line icons with a 2 px stroke (Tabler style), in the text colour; the accent is used only on trust icons
 - No patterns, textures or gradients except the dark scrim under text on photos
 

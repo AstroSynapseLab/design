@@ -1,53 +1,8 @@
 # Search miss to a full kit
 
-A shopper misspells a search, hits a size that's sold out, recovers with a neighbouring size and then asks what else to bring. Shows the search dropdown, the empty state's way out, a filtered category and a kit.
+A shopper filters to a size that's sold out, recovers with a neighbouring size and then asks what else to bring. Shows the empty state's way out, a filtered category and a kit.
 
-## Step 1 · Misspelled search
-
-**User:** trial shoe
-
-**Why:** A short, misspelled query gets `webshop-search-suggest-section`. The spelling is corrected silently in the matches and in the data-prompt; the query stays as typed.
-
-```json
-[
-  {
-    "components": [
-      {
-        "category": "search-section",
-        "name": "webshop-search-suggest-section",
-        "props": {
-          "query": "trial shoe",
-          "data-prompt": "Search trail shoe",
-          "categories": [
-            {
-              "label": "Trail",
-              "data-prompt": "Show category Trail"
-            }
-          ],
-          "products": [
-            {
-              "title": "Trail Max GTX",
-              "subtitle": "Waterproof trail running shoe",
-              "price": 179,
-              "image": "photo-1617179395455-101d786b4b7d",
-              "data-prompt": "Show product Trail Max GTX"
-            },
-            {
-              "title": "Trail gaiter",
-              "subtitle": "Low debris gaiter",
-              "price": 29,
-              "image": "photo-1655976795374-6b519928f1e1",
-              "data-prompt": "Show product Trail gaiter"
-            }
-          ]
-        }
-      }
-    ]
-  }
-]
-```
-
-## Step 2 · Filters to a sold-out size
+## Step 1 · Filters to a sold-out size
 
 **User:** Show Trail filtered by EU 41
 
@@ -81,7 +36,7 @@ A shopper misspells a search, hits a size that's sold out, recovers with a neigh
 ]
 ```
 
-## Step 3 · Takes the way out
+## Step 2 · Takes the way out
 
 **User:** Show Trail filtered by EU 42
 
@@ -194,7 +149,7 @@ A shopper misspells a search, hits a size that's sold out, recovers with a neigh
 ]
 ```
 
-## Step 4 · Asks what else to bring
+## Step 3 · Asks what else to bring
 
 **User:** What else do I need for my first trail race?
 

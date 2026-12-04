@@ -7,7 +7,7 @@ Rules for the agent that builds webAgen pages from a template's components (`web
 - A component's `category` says what kind of section it is: `<thing>-section`, for example `hero-section` or `faq-section`. Several components can share a category.
 - A component's `name` is the template prefix plus the specific component, always ending in `-section`:
   - website template: `website-<thing>-section`, for example `website-faq-section`;
-  - webshop template: `webshop-<thing>-section`, for example `webshop-hero-campaign-section`.
+  - webshop template: `webshop-<thing>-section`, for example `webshop-landing-heading-section`.
 - Send the `category` and `name` exactly as the template's JSON example shows them.
 - The stream section (`category: "stream-section"`, `website-stream-section` / `webshop-stream-section`) answers a query no other component can. Send its heading only; leave `text` empty, it is filled by streaming.
 
@@ -40,4 +40,4 @@ Some components appear on a page only once. Their JSON examples carry `"unique":
 | Template | Unique components |
 |---|---|
 | website | `website-landing-heading-section`, `website-products-section`, `website-contact-section`, `website-faq-section`, `website-team-section` |
-| webshop | `webshop-announcement-section`, `webshop-header-section`, `webshop-footer-section`, `webshop-hero-section`, `webshop-category-tiles-section`, `webshop-faq-section`, `webshop-trust-section`, `webshop-cart-section`, `webshop-checkout-section`, `webshop-order-confirmation-section` |
+| webshop | `webshop-landing-heading-section`, `webshop-categories-section` (`4-up` and `8-up`), `webshop-faq-section`, `webshop-cart-section`, `webshop-checkout-section`, `webshop-order-confirmation-section` |

@@ -116,6 +116,12 @@ pre { margin: 0; background: hsl(var(--code-bg)); border: 1px solid hsl(var(--bo
 .part--layout .part-head, .part--layout .note { padding-left: 28px; padding-right: 28px; }
 .part--layout .note { padding-bottom: 16px; }
 .part--layout .stage { border-radius: 0; border-width: 1px 0 0; }
+/* JSON: collapsible, closed by default */
+.part--json > summary { list-style: none; cursor: pointer; margin-bottom: 0; }
+.part--json > summary::-webkit-details-marker { display: none; }
+.part--json > summary .label::before { content: "▸"; display: inline-block; width: 1.2em; transition: transform .15s; }
+.part--json[open] > summary .label::before { transform: rotate(90deg); }
+.part--json[open] > summary { margin-bottom: 12px; }
 .shared { border-left: 2px solid hsl(var(--brand-cyan)); padding: 4px 0 4px 20px; margin-bottom: 32px; }
 .shared h2 { font: 800 20px Satoshi, Inter, sans-serif; margin: 0 0 8px; }
 .empty { color: hsl(var(--muted-foreground)); border: 1px dashed hsl(var(--border)); border-radius: 16px; padding: 40px 28px; text-align: center; }
@@ -368,10 +374,10 @@ function compCard(t, c) {
   const layout = `<div class="stage" data-stage data-items='${esc(JSON.stringify([{ name: c.id, props: v[0].props }]))}'></div>${c.layout.kind === "wire" ? `<p class="note">Wireframe from the JSON example. Add a renderer for <code>${esc(c.id)}</code> to the project's <code>renderers/</code> and list it in <code>build.json</code>.</p>` : ""}`;
   return `<section class="card" id="${c.id}" data-c="${c.id}">
     <div class="card-head"><h2>${esc(c.title)}</h2><span class="chip">${esc(c.id)}</span>${c.unique ? `<span class="chip chip--unique" title="Sent with &quot;unique&quot;: true: the page holds it once">unique</span>` : ""}${v.length > 1 ? `<span class="chip">${v.length} variants</span>` : ""}${c.layout.kind === "wire" ? `<span class="chip chip--wire">wireframe</span>` : ""}${c.problems.length ? `<span class="chip chip--warn" title="${esc(c.problems.join("\n"))}">Invalid JSON</span>` : ""}</div>
+    <div class="part part--layout"><div class="part-head"><span class="label">Layout</span><div class="tools">${v.length > 1 ? `<div class="seg" data-variants>${v.map((x, i) => `<button aria-pressed="${i === 0}" data-v="${i}">${esc(x.label)}</button>`).join("")}</div>` : ""}${viewportSeg()}</div></div>${layout}</div>
     <div class="part"><div class="part-head"><span class="label">Ruleset</span><button class="copy" data-copy="${esc(rulesMd)}">${COPY}Copy</button></div><ul class="rules">${c.rules.map(r => `<li>${r}</li>`).join("")}</ul></div>
-    <div class="part"><div class="part-head"><span class="label">JSON</span><div class="tools">${v.length > 1 ? `<div class="seg" data-variants>${v.map((x, i) => `<button aria-pressed="${i === 0}" data-v="${i}">${esc(x.label)}</button>`).join("")}</div>` : ""}<button class="copy" data-copy-json>${COPY}Copy</button></div></div>
-      <pre data-code>${hl(v[0].code)}</pre>${v[0].error ? `<p class="err">Invalid JSON, ${esc(v[0].error)}</p>` : ""}</div>
-    <div class="part part--layout"><div class="part-head"><span class="label">Layout</span>${viewportSeg()}</div>${layout}</div></section>`;
+    <details class="part part--json"><summary class="part-head"><span class="label">JSON${v.length > 1 ? ` · <span data-v-label>${esc(v[0].label)}</span>` : ""}</span><button class="copy" data-copy-json>${COPY}Copy</button></summary>
+      <pre data-code>${hl(v[0].code)}</pre>${v[0].error ? `<p class="err">Invalid JSON, ${esc(v[0].error)}</p>` : ""}</details></section>`;
 }
 function pageComponents(t) {
   const c = t.components;
@@ -506,6 +512,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("#proto-home")) { protoStart(I()); protoPaint(I()); return; }
   const pv = e.target.closest("[data-proto-vp] button"); if (pv) { pv.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === pv)); $("#proto-stage").classList.toggle("mobile", pv.dataset.w === "mobile"); return; }
   const cb = e.target.closest(".copy"); if (cb) {
+    if (cb.closest("summary")) e.preventDefault();
     const card = cb.closest(".card[data-c]");
     if (cb.hasAttribute("data-copy-json") && card) { const c = T().components.components.find(x => x.id === card.dataset.c); const i = +(card.querySelector("[data-variants] [aria-pressed=true]")?.dataset.v || 0); return copy(cb, c.variants[i].code); }
     if (cb.hasAttribute("data-copy-content")) return copy(cb, T().content.source);
@@ -516,7 +523,7 @@ document.addEventListener("click", e => {
   const vb = e.target.closest("[data-variants] button"); if (vb) {
     const card = vb.closest(".card[data-c]"); const c = T().components.components.find(x => x.id === card.dataset.c); const v = c.variants[+vb.dataset.v];
     vb.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === vb));
-    card.querySelector("[data-code]").innerHTML = hl(v.code);
+    card.querySelector("[data-code]").innerHTML = hl(v.code); const vl = card.querySelector("[data-v-label]"); if (vl) vl.textContent = v.label;
     const st = card.querySelector("[data-stage]"); if (st) mountStage(st, [{ name: c.id, props: v.props }]); return;
   }
   const wb = e.target.closest("[data-viewport] button"); if (wb) {

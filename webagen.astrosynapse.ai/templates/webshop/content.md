@@ -11,7 +11,7 @@
 - **Name:** Stride
 - **Tagline:** Footwear and sport gear, shipped from Zagreb to the whole EU.
 - **Announcement:** Free shipping over €75 · 30-day free returns · VAT included
-- **Layout:** classic (hero + grid)
+- **Layout:** classic (landing heading + products)
 - **Shipped from:** Zagreb
 
 ## 2. Shipping, returns and payment
@@ -38,10 +38,9 @@
 
 ## 4. Homepage defaults
 
-- **Hero:** eyebrow "Trail season" · title "Built for the long way round" · text "Waterproof trail shoes, merino socks and gaiters, in stock and shipping today." · button "Shop trail" → Trail · image `photo-1718248028293-934f04a578db`
-- **Category tiles:** Running (`photo-1590333748338-d629e4564ad9`), Training (`photo-1517836357463-d25dfeac3438`), Football (`photo-1689785280879-98b0fb52084d`), Outdoor (`photo-1600100315778-850119b19220`)
+- **Landing heading:** eyebrow "Trail season" · title "Built for the long way round" · text "Waterproof trail shoes, merino socks and gaiters, in stock and shipping today." · button "Shop trail" → Trail · image `photo-1718248028293-934f04a578db`
+- **Categories:** Running (`photo-1590333748338-d629e4564ad9`), Training (`photo-1517836357463-d25dfeac3438`), Football (`photo-1689785280879-98b0fb52084d`), Outdoor (`photo-1600100315778-850119b19220`)
 - **Editorial:** eyebrow "Journal" · title "How to choose a trail shoe" · text "Lugs, drop, rock plates and membranes explained in five minutes." · button "Read the guide" · image `photo-1530143311094-34d807799e8f`
-- **Shop by size strip:** EU 39, 40, 41, 42, 43, 44, 45, 46
 
 ## 5. Press
 
@@ -663,4 +662,4 @@ Vegetable-tanned leather, 10 cm wide all the way round, single-prong steel buckl
 
 ## 9. Not in this store yet
 
-No bundles and no customer photos (UGC) are listed yet. `webshop-bundle-section` and `webshop-ugc-section` must not be generated until this file lists that content; their examples in `components.md` only show the format.
+No bundles are listed yet. `webshop-bundle-section` must not be generated until this file lists that content; its example in `components.md` only shows the format.

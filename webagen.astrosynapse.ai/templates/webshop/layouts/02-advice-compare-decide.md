@@ -1,38 +1,57 @@
 # Advice, compare, decide
 
-A shopper asks for advice instead of browsing, compares two shoes and opens the one that fits. Shows a short card answer, a comparison built only from STORE INFO specs, and a full product page.
+A shopper asks for advice instead of browsing, compares two shoes and opens the one that fits. Shows a quick-view answer, a comparison built only from STORE INFO specs, and a full product page.
 
 ## Step 1 · Asks for advice
 
 **User:** I overpronate. Which road shoe should I buy?
 
-**Why:** A quick answer about one product is a `webshop-product-card-section`, not a full page. STORE INFO says the Aero Stable is the shoe for overpronation.
+**Why:** A quick answer about one product is `webshop-products-section` (`grid-large`) with that one product and its `quick-view` popup, not a full page. STORE INFO says the Aero Stable is the shoe for overpronation.
 
 ```json
 [
   {
     "components": [
       {
-        "category": "product-card-section",
-        "name": "webshop-product-card-section",
+        "category": "products-section",
+        "name": "webshop-products-section",
         "props": {
-          "title": "Aero Stable",
-          "subtitle": "Supportive road shoe for overpronators",
-          "price": 149,
-          "image": "photo-1571008887538-b36bb32f4571",
-          "hover-image": "photo-1590333748338-d629e4564ad9",
-          "badges": [
-            "new"
-          ],
-          "rating": {
-            "avg": 4.5,
-            "count": 64
-          },
-          "swatches": [
-            "#2f54c9",
-            "#1b1b1b"
-          ],
-          "data-prompt": "Show product Aero Stable"
+          "variant": "grid-large",
+          "title": "For overpronation",
+          "products": [
+            {
+              "title": "Aero Stable",
+              "subtitle": "Supportive road shoe for overpronators",
+              "price": 149,
+              "image": "photo-1571008887538-b36bb32f4571",
+              "hover-image": "photo-1590333748338-d629e4564ad9",
+              "badges": [
+                "new"
+              ],
+              "rating": {
+                "avg": 4.5,
+                "count": 64
+              },
+              "swatches": [
+                "#2f54c9",
+                "#1b1b1b"
+              ],
+              "data-prompt": "Show product Aero Stable",
+              "quick-view": {
+                "summary": "Same Aero platform with a firmer medial post for runners who roll inward.",
+                "colors": [
+                  {
+                    "label": "Cobalt / White",
+                    "hex": "#2f54c9"
+                  },
+                  {
+                    "label": "Black / Volt",
+                    "hex": "#1b1b1b"
+                  }
+                ]
+              }
+            }
+          ]
         }
       }
     ]
@@ -129,16 +148,17 @@ A shopper asks for advice instead of browsing, compares two shoes and opens the 
 
 **User:** Show product Aero Stable
 
-**Why:** Full product page from STORE INFO, its cross-sell list, then the sticky bar.
+**Why:** `webshop-product-page-section` (`standard`) from STORE INFO with its sticky bar, then its cross-sell list.
 
 ```json
 [
   {
     "components": [
       {
-        "category": "product-section",
-        "name": "webshop-product-section",
+        "category": "product-page-section",
+        "name": "webshop-product-page-section",
         "props": {
+          "variant": "standard",
           "breadcrumbs": [
             "Home",
             "Running",
@@ -168,40 +188,6 @@ A shopper asks for advice instead of browsing, compares two shoes and opens the 
             {
               "label": "Black / Volt",
               "hex": "#1b1b1b"
-            }
-          ],
-          "sizes": [
-            {
-              "label": "39",
-              "available": true
-            },
-            {
-              "label": "40",
-              "available": true
-            },
-            {
-              "label": "41",
-              "available": true
-            },
-            {
-              "label": "42",
-              "available": true
-            },
-            {
-              "label": "43",
-              "available": true
-            },
-            {
-              "label": "44",
-              "available": true
-            },
-            {
-              "label": "45",
-              "available": true
-            },
-            {
-              "label": "46",
-              "available": true
             }
           ],
           "summary": "Same Aero platform with a firmer medial post for runners who roll inward.",
@@ -247,45 +233,6 @@ A shopper asks for advice instead of browsing, compares two shoes and opens the 
             "note": "True to size, same last as the Aero Run 2.",
             "testimonials": []
           },
-          "size-guide": {
-            "columns": [
-              "EU",
-              "UK",
-              "US M",
-              "US W",
-              "Foot cm"
-            ],
-            "rows": [
-              [
-                41,
-                7,
-                7.5,
-                9,
-                25.5
-              ],
-              [
-                42,
-                8,
-                8.5,
-                10,
-                26.5
-              ],
-              [
-                43,
-                8.5,
-                9,
-                10.5,
-                27.0
-              ],
-              [
-                44,
-                9.5,
-                10,
-                11.5,
-                28.0
-              ]
-            ]
-          },
           "qa": [],
           "shipping": "Order by 14:00 for same-day dispatch from Zagreb. Delivery in 2–4 working days, free over €75, otherwise €4,90.",
           "returns": "30-day returns, prepaid label in the box. Refund within 5 days of receipt.",
@@ -298,7 +245,12 @@ A shopper asks for advice instead of browsing, compares two shoes and opens the 
               "date": "2026-09-28",
               "verified": true
             }
-          ]
+          ],
+          "sticky": {
+            "options": [
+              "Cobalt / White"
+            ]
+          }
         }
       }
     ]
@@ -350,22 +302,6 @@ A shopper asks for advice instead of browsing, compares two shoes and opens the 
               "data-prompt": "Show product Merino run sock 3-pack"
             }
           ]
-        }
-      }
-    ]
-  },
-  {
-    "components": [
-      {
-        "category": "sticky-section",
-        "name": "webshop-sticky-add-to-bag-section",
-        "props": {
-          "title": "Aero Stable",
-          "options": [
-            "Cobalt / White",
-            "EU 42"
-          ],
-          "price": 149
         }
       }
     ]

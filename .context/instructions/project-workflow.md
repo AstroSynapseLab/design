@@ -80,7 +80,7 @@ Write `<item>/components.md`. The JSON structures must follow the same conventio
 
 **Naming**
 - `category`: what kind of section it is, `<thing>-section` (e.g. `hero-section`, `faq-section`). Several components may share a category.
-- `name`: the item prefix plus the specific component, always ending in `-section`. For example `website-faq-section` or `webshop-hero-campaign-section`. Every name is unique within the item.
+- `name`: the item prefix plus the specific component, always ending in `-section`. For example `website-faq-section` or `webshop-landing-heading-section`. Every name is unique within the item.
 - The heading title matches the name: `website-faq-section` → `### Website FAQ Section`.
 
 **JSON structure**
