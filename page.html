@@ -28,7 +28,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-padding-top: 128px; }
+html { scroll-padding-top: 140px; }
 body { margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); font: 15px/1.6 Inter, system-ui, sans-serif; }
 a { color: inherit; }
 code { font: 13px "IBM Plex Mono", ui-monospace, monospace; background: hsl(var(--muted)); padding: 1px 5px; border-radius: 4px; }
@@ -36,8 +36,8 @@ button { font: inherit; color: inherit; }
 
 /* Top bar + sub-nav */
 .top { position: sticky; top: 0; z-index: 30; background: hsl(var(--background) / .88); backdrop-filter: blur(12px); border-bottom: 1px solid hsl(var(--border)); }
-.bar { display: flex; align-items: center; gap: 20px; height: 60px; padding: 0 24px; }
-.brand { font: 800 18px Satoshi, Inter, sans-serif; letter-spacing: -.01em; white-space: nowrap; text-decoration: none;
+.bar { display: flex; align-items: center; gap: 24px; height: 72px; padding: 0 24px; }
+.brand { font: 800 20px Satoshi, Inter, sans-serif; letter-spacing: -.01em; white-space: nowrap; text-decoration: none;
   background: linear-gradient(90deg, hsl(var(--brand-cyan)), hsl(var(--brand-violet)), hsl(var(--brand-magenta))); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .tab { border: 0; background: none; color: hsl(var(--muted-foreground)); font: 600 14px Satoshi, Inter, sans-serif; padding: 7px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; display: inline-flex; gap: 6px; align-items: baseline; }
@@ -46,13 +46,38 @@ button { font: inherit; color: inherit; }
 a.tab { text-decoration: none; }
 .tab[aria-selected="true"] { background: hsl(var(--muted)); color: hsl(var(--foreground)); }
 .search { margin-left: auto; position: relative; width: min(320px, 34vw); }
-.search input { width: 100%; height: 36px; border-radius: 999px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); color: inherit; font: 14px Inter, sans-serif; padding: 0 38px 0 36px; outline: none; }
+.search input { width: 100%; height: 40px; border-radius: 999px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); color: inherit; font: 14px Inter, sans-serif; padding: 0 38px 0 36px; outline: none; }
 .search input:focus { border-color: hsl(var(--brand-cyan)); }
-.search svg { position: absolute; left: 12px; top: 10px; width: 16px; height: 16px; stroke: hsl(var(--muted-foreground)); fill: none; stroke-width: 2; }
-.search kbd { position: absolute; right: 11px; top: 8px; font: 11px "IBM Plex Mono", monospace; color: hsl(var(--muted-foreground)); border: 1px solid hsl(var(--border)); border-radius: 4px; padding: 1px 6px; }
-.icon-btn { width: 36px; height: 36px; flex: none; border-radius: 999px; border: 1px solid hsl(var(--border)); background: none; cursor: pointer; display: grid; place-items: center; }
+.search svg { position: absolute; left: 12px; top: 12px; width: 16px; height: 16px; stroke: hsl(var(--muted-foreground)); fill: none; stroke-width: 2; }
+.search kbd { position: absolute; right: 11px; top: 10px; font: 11px "IBM Plex Mono", monospace; color: hsl(var(--muted-foreground)); border: 1px solid hsl(var(--border)); border-radius: 4px; padding: 1px 6px; }
+.icon-btn { width: 40px; height: 40px; flex: none; border-radius: 999px; border: 1px solid hsl(var(--border)); background: none; cursor: pointer; display: grid; place-items: center; }
 .icon-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
-.subnav { display: flex; gap: 2px; padding: 0 24px; height: 44px; align-items: stretch; overflow-x: auto; scrollbar-width: none; }
+/* Project dropdowns in the top bar */
+.bar .divider { flex: none; width: 1px; height: 28px; background: hsl(var(--border)); margin: 0 -6px; }
+.dd { position: relative; flex: none; }
+.dd > .tab { align-items: center; padding: 10px 14px 10px 16px; font-size: 15px; gap: 8px; }
+.tabs { gap: 6px; }
+.dd > .tab svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; opacity: .6; transition: transform .15s; }
+.dd.open > .tab svg { transform: rotate(180deg); }
+.dd.open > .tab { color: hsl(var(--foreground)); background: hsl(var(--muted)); }
+.dd > .tab[aria-selected="true"] { background: hsl(var(--brand-cyan) / .14); color: hsl(var(--foreground)); box-shadow: inset 0 0 0 1px hsl(var(--brand-cyan) / .45); }
+.dd > .tab[aria-selected="true"]::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: hsl(var(--brand-cyan)); align-self: center; }
+.dd-menu { position: fixed; z-index: 40; min-width: 280px; padding: 6px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 14px; box-shadow: 0 16px 40px hsl(0 0% 0% / .22); }
+.dd-menu .dd-head { padding: 8px 10px 6px; font: 500 10px "IBM Plex Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
+.dd-menu a { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 9px 10px; border-radius: 9px; text-decoration: none; color: hsl(var(--muted-foreground)); }
+.dd-menu a b { font: 600 14px Satoshi, Inter, sans-serif; color: hsl(var(--foreground)); }
+.dd-menu a code { grid-column: 1; background: none; padding: 0; font-size: 11px; color: hsl(var(--muted-foreground)); }
+.dd-menu a small { grid-column: 2; grid-row: 1; align-self: center; font: 500 10px "IBM Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase; border: 1px solid hsl(var(--border)); border-radius: 999px; padding: 1px 7px; }
+.dd-menu a:hover, .dd-menu a:focus-visible { background: hsl(var(--muted)); outline: none; }
+.dd-menu a[aria-current="true"] { background: hsl(var(--brand-cyan) / .12); }
+.dd-menu a[aria-current="true"] small { border-color: hsl(var(--brand-cyan) / .6); color: hsl(var(--brand-cyan)); }
+/* Where you are: the item, as the heading of the sub-nav */
+.crumb { display: flex; align-items: center; gap: 10px; padding: 0 4px 0 0; white-space: nowrap; }
+.crumb span { font: 500 13px Satoshi, Inter, sans-serif; color: hsl(var(--muted-foreground)); }
+.crumb i { font-style: normal; color: hsl(var(--border)); font-size: 18px; font-weight: 300; }
+.crumb b { font: 700 16px Satoshi, Inter, sans-serif; letter-spacing: -.01em; color: hsl(var(--foreground)); }
+.crumb small { font: 500 10px "IBM Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: hsl(var(--brand-cyan)); border: 1px solid hsl(var(--brand-cyan) / .5); border-radius: 999px; padding: 1px 8px; }
+.subnav { display: flex; gap: 2px; padding: 0 24px; height: 48px; background: hsl(var(--card) / .6); border-top: 1px solid hsl(var(--border)); align-items: stretch; overflow-x: auto; scrollbar-width: none; }
 .subnav a { display: flex; align-items: center; gap: 8px; padding: 0 14px; text-decoration: none; font: 600 14px Satoshi, Inter, sans-serif; color: hsl(var(--muted-foreground)); border-bottom: 2px solid transparent; white-space: nowrap; }
 .subnav a:hover { color: hsl(var(--foreground)); }
 .subnav a[aria-current="page"] { color: hsl(var(--foreground)); border-bottom-color: hsl(var(--brand-cyan)); }
@@ -65,7 +90,7 @@ a.tab { text-decoration: none; }
 
 /* Shell */
 .shell { display: grid; grid-template-columns: 260px minmax(0, 1fr); }
-.side { position: sticky; top: 105px; height: calc(100vh - 105px); overflow: auto; padding: 24px 12px 48px 24px; border-right: 1px solid hsl(var(--border)); }
+.side { position: sticky; top: 122px; height: calc(100vh - 122px); overflow: auto; padding: 24px 12px 48px 24px; border-right: 1px solid hsl(var(--border)); }
 .side h4 { font: 500 11px "IBM Plex Mono", monospace; letter-spacing: .12em; text-transform: uppercase; color: hsl(var(--muted-foreground)); margin: 20px 10px 8px; }
 .side h4:first-child { margin-top: 0; }
 .side a { display: block; text-decoration: none; padding: 5px 10px; border-radius: 8px; color: hsl(var(--muted-foreground)); font-size: 14px; line-height: 1.4; }
@@ -215,7 +240,7 @@ a.icon-btn { color: inherit; text-decoration: none; }
   .part--layout .part-head, .part--layout .note { padding-left: 16px; padding-right: 16px; }
   .part, .card-head, .step .part, .step-head, .chat, .why, .comp-chips { padding-left: 16px; padding-right: 16px; }
   .type-row { grid-template-columns: 1fr; gap: 6px; }
-  html { scroll-padding-top: 116px; } .side { top: 105px; }
+  html { scroll-padding-top: 130px; } .side { top: 122px; }
 }
 </style>
 </head>
@@ -223,6 +248,7 @@ a.icon-btn { color: inherit; text-decoration: none; }
 <header class="top">
   <div class="bar">
     <a class="brand" href="#/">/*__TITLE__*/</a>
+    <span class="divider" aria-hidden="true"></span>
     <nav class="tabs" role="tablist" id="tabs"></nav>
     <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Search everything…" autocomplete="off"><kbd>/</kbd></label>
@@ -320,13 +346,29 @@ const viewportSeg = () => `<div class="seg" data-viewport><button aria-pressed="
 
 /* ---------------- chrome: projects in the top bar; the project's items, then the template's pages, in the sub-nav ---------------- */
 function renderChrome() {
-  $("#tabs").innerHTML = PROJECTS.map(p => `<a class="tab" role="tab" href="${href(p.id, p.items[0]?.id || "")}" aria-selected="${!S.q && p.id === S.proj}">${esc(p.title)}</a>`).join("");
+  const chev = `<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>`;
+  $("#tabs").innerHTML = PROJECTS.map(p => `<div class="dd" data-dd="${esc(p.id)}"><button class="tab" type="button" aria-haspopup="menu" aria-expanded="false" aria-selected="${!S.q && p.id === S.proj}">${esc(p.title)}${chev}</button>
+    <div class="dd-menu" role="menu" hidden><div class="dd-head">${esc(p.title)} · ${p.items.length} item${p.items.length > 1 ? "s" : ""}</div>${p.items.map(i => `<a role="menuitem" href="${href(p.id, i.id)}" aria-current="${!S.q && p.id === S.proj && i.id === S.item}"><b>${esc(i.title)}</b><small>${i.type}</small><code>${esc(i.path)}</code></a>`).join("")}</div></div>`).join("");
   if (S.q) { $("#subnav").innerHTML = `<a aria-current="page">Search results</a>`; return; }
   const p = P(), it = I(); if (!p) { $("#subnav").innerHTML = ""; return; }
-  const items = p.items.map(i => `<a class="item" href="${href(p.id, i.id)}" aria-current="${i.id === S.item}">${esc(i.title)}<small>${i.type}</small></a>`).join("");
+  const items = `<span class="crumb" aria-label="You are on"><span>${esc(p.title)}</span>${it ? `<i>/</i><b>${esc(it.title)}</b><small>${it.type}</small>` : ""}</span>`;
   const pages = it ? `<span class="sep"></span>` + PAGES.map(([id, label]) => { const n = count(it, id); return `<a href="${here(id)}" ${S.page === id ? 'aria-current="page"' : ""} class="${n ? "" : "is-empty"}">${label}${!["content", "prototype"].includes(id) && n ? `<span class="count">${n}</span>` : ""}</a>`; }).join("") : "";
   $("#subnav").innerHTML = items + pages;
 }
+
+/* Dropdowns: one open at a time; fixed-positioned so the scrolling tab row can't clip them */
+function closeDD() { document.querySelectorAll(".dd.open").forEach(d => { d.classList.remove("open"); d.querySelector(".dd-menu").hidden = true; d.querySelector(".tab").setAttribute("aria-expanded", "false"); }); }
+document.addEventListener("click", e => {
+  const btn = e.target.closest(".dd > .tab");
+  if (!btn) { closeDD(); return; }
+  const dd = btn.parentElement, wasOpen = dd.classList.contains("open"); closeDD(); if (wasOpen) return;
+  const m = dd.querySelector(".dd-menu"), r = btn.getBoundingClientRect();
+  dd.classList.add("open"); btn.setAttribute("aria-expanded", "true"); m.hidden = false;
+  m.style.top = (r.bottom + 6) + "px"; m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + "px";
+  m.querySelector("a")?.focus();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDD(); });
+addEventListener("resize", closeDD); addEventListener("scroll", closeDD, true);
 
 function sideFor(it) {
   if (!it) return "";

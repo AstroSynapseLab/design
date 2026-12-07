@@ -12,6 +12,7 @@
   const money = (n) => "€" + Number(n || 0).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   const num1 = (n) => Number(n).toFixed(1).replace(".", ",");
   // A link object or a plain prompt; a link with "clear": true starts a new page (data-clear), other values are ignored
+  const N = (s) => P({ "data-prompt": s, clear: true }); // a move to another shop page: Replace
   const P = (s) => { const o = s && typeof s === "object" ? s : { "data-prompt": s }; return o["data-prompt"] ? ` data-prompt="${esc(o["data-prompt"])}"${o.clear === true ? ' data-clear="true"' : ""}` : ""; };
   const A = (s) => ` data-action="${esc(s)}"`;
   const stars = (avg) => { let h = '<span class="s">'; for (let i = 1; i <= 5; i++) h += avg >= i ? "<i></i>" : avg >= i - 0.5 ? '<i class="half"></i>' : '<i class="off"></i>'; return h + "</span>"; };
@@ -122,8 +123,8 @@
   def("webshop-products-section", (p) => {
     const v = p.variant || "grid";
     const note = p.text ? `<p class="small muted" style="margin:-12px 0 16px">${esc(p.text)}</p>` : "";
-    if (v === "rail") return `<section class="section"><div class="container">${head(p.title, p["action-label"], p["data-prompt"])}${note}</div><div class="rail-wrap"><div class="rail container">${(p.products || []).map((x) => `<div class="rail-item">${card(x)}</div>`).join("")}</div></div></section>`;
-    return `<section class="section"><div class="container">${head(p.title, p["action-label"], p["data-prompt"])}${note}${grid(p.products, v === "grid-large" ? "grid-2" : "")}</div></section>`;
+    if (v === "rail") return `<section class="section"><div class="container">${head(p.title, p["action-label"], p)}${note}</div><div class="rail-wrap"><div class="rail container">${(p.products || []).map((x) => `<div class="rail-item">${card(x)}</div>`).join("")}</div></div></section>`;
+    return `<section class="section"><div class="container">${head(p.title, p["action-label"], p)}${note}${grid(p.products, v === "grid-large" ? "grid-2" : "")}</div></section>`;
   }, { script: qvScript });
 
 
@@ -136,11 +137,11 @@
     const isOn = (g, o) => applied.some((a) => a.group === g && a.label === o);
     const facets = (p.filters || []).map((f) => `<details class="facet" open><summary>${esc(f.label)}${applied.some((a) => a.group === f.label) ? ` <span class="badge badge-soft">${applied.filter((a) => a.group === f.label).length}</span>` : ""}</summary><div class="list">${(f.options || []).map((o) => `<label class="check"><input type="checkbox" data-local ${isOn(f.label, o.label) ? "checked" : ""}>${esc(o.label)}${o.count != null ? `<span class="cnt">${o.count}</span>` : ""}</label>`).join("")}</div></details>`).join("");
     return `<div class="container plp">
-     <nav class="crumbs" aria-label="Breadcrumb">${crumbs.map((c, i) => (i < crumbs.length - 1 ? `<a href="#"${P(i === 0 ? "Show the homepage" : "Show category " + c)}>${esc(c)}</a> › ` : `<span>${esc(c)}</span>`)).join("")}</nav>
+     <nav class="crumbs" aria-label="Breadcrumb">${crumbs.map((c, i) => (i < crumbs.length - 1 ? `<a href="#"${N(i === 0 ? "Show the homepage" : "Show category " + c)}>${esc(c)}</a> › ` : `<span>${esc(c)}</span>`)).join("")}</nav>
      <header class="plp-head"><div><h1 class="h1">${esc(p.title)}</h1><p class="lead">${esc(p.intro)}</p></div></header>
      <div class="chips subcats">${(p.subcategories || []).map((s) => `<a class="pill ${s.active ? "is-active" : ""}" href="#"${P(s)}>${esc(s.label)}</a>`).join("")}</div>
      <div class="plp-bar"><div class="small muted"><b>${p.total}</b> product${p.total === 1 ? "" : "s"}</div><div class="plp-tools"><button class="btn btn-outline btn-sm filters-btn"${A("Open filters drawer")}>Filters${applied.length ? ` (${applied.length})` : ""}</button><label class="sort"><span class="sr-only">Sort</span><select class="select" data-local>${(p["sort-options"] || []).map((o) => `<option>${esc(o)}</option>`).join("")}</select></label></div></div>
-     ${applied.length ? `<div class="applied">${applied.map((a) => `<button class="pill is-active"${A("Remove filter " + a.label)}>${esc(a.label)} <span class="x">×</span></button>`).join("")}<a class="btn btn-ghost btn-sm" href="#"${P("Show category " + p.title)}>Clear all</a></div>` : ""}
+     ${applied.length ? `<div class="applied">${applied.map((a) => `<button class="pill is-active"${A("Remove filter " + a.label)}>${esc(a.label)} <span class="x">×</span></button>`).join("")}<a class="btn btn-ghost btn-sm" href="#"${N("Show category " + p.title)}>Clear all</a></div>` : ""}
      <div class="plp-body"><aside class="facets-col"><div class="facets">${facets}</div></aside><div class="plp-grid">${grid(p.products)}</div></div></div>`;
   });
 
@@ -170,7 +171,7 @@
       <details><summary>Shipping &amp; returns</summary><div class="acc-body"><p>${esc(p.shipping)}</p><p>${esc(p.returns)}</p></div></details>
       ${(p.qa || []).length ? `<details><summary>Questions &amp; answers</summary><div class="acc-body">${p.qa.map((q) => `<p><b>Q: ${esc(q.q)}</b><br>A: ${esc(q.a)}</p>`).join("")}</div></details>` : ""}</div>`;
     return `<div class="container pdp">
-     <nav class="crumbs" aria-label="Breadcrumb">${crumbs.map((c, i) => (i < crumbs.length - 1 ? `<a href="#"${P(i === 0 ? "Show the homepage" : "Show category " + c)}>${esc(c)}</a> › ` : `<a href="#"${P("Show category " + c)}>${esc(c)}</a> › `)).join("")}<span>${esc(p.title)}</span></nav>
+     <nav class="crumbs" aria-label="Breadcrumb">${crumbs.map((c, i) => (i < crumbs.length - 1 ? `<a href="#"${N(i === 0 ? "Show the homepage" : "Show category " + c)}>${esc(c)}</a> › ` : `<a href="#"${N("Show category " + c)}>${esc(c)}</a> › `)).join("")}<span>${esc(p.title)}</span></nav>
      <div class="pdp-top"><div class="gallery">${gallery(p.images, p.title, badges(p))}</div>
       <div class="buy"><div><div class="eyebrow">${esc(p.eyebrow)}</div><h1 class="h1" style="margin-top:6px">${esc(p.title)}</h1><div class="small muted">${esc(p.brand || "")}</div></div>
        <div class="sg-row">${rating(p.rating, true)}</div><p class="small" style="margin:0">${esc(p.summary)}</p>${buyBox(p)}${acc}</div></div>
@@ -218,7 +219,7 @@
       <footer>${totals(p)}<button class="btn btn-primary btn-lg btn-block"${A("Checkout")}>Checkout</button><button class="btn btn-express btn-block"${A("Apple Pay")}> Pay</button><div class="small muted" style="text-align:center">Guest checkout · no account needed</div></footer></aside></div>`;
   });
 
-  def("webshop-checkout-section", (p) => { const d = p.delivery || []; return `<div class="container checkout"><div class="co-head"><a class="logo" href="#"${P("Show the homepage")}>${esc(p.store || "Stride")}</a><div class="steps"><div class="is-active">Information</div><div>Shipping</div><div>Payment</div></div></div>
+  def("webshop-checkout-section", (p) => { const d = p.delivery || []; return `<div class="container checkout"><div class="co-head"><a class="logo" href="#"${N("Show the homepage")}>${esc(p.store || "Stride")}</a><div class="steps"><div class="is-active">Information</div><div>Shipping</div><div>Payment</div></div></div>
     <div class="co-body"><form class="co-form" onsubmit="return false">
      <section class="co-sec"><h2 class="h3">Express checkout</h2><div class="express"><button type="button" class="btn btn-express"${A("Apple Pay")}> Pay</button><button type="button" class="btn btn-express"${A("Google Pay")}>G Pay</button><button type="button" class="btn btn-express"${A("PayPal")}>PayPal</button></div><div class="or"><span>or continue as guest</span></div></section>
      <section class="co-sec"><h2 class="h3">Contact</h2><div class="field"><label>Email</label><input class="input" type="email" placeholder="you@example.com" data-local><span class="hint">Order updates only. No account needed; you can create one after paying.</span></div></section>
@@ -239,8 +240,8 @@
   /* ---------- design page: live UI kit ---------- */
   def("webshop-kit", () => {
     const h = (eyebrow, title) => `<div class="kit-h"><div class="eyebrow">${eyebrow}</div><h3 class="h2">${title}</h3></div>`;
-    const sample = { title: "Aero Run 2", subtitle: "Neutral road running shoe", price: 139, "compare-at": 169, image: "photo-1542291026-7eec264c27ff", "hover-image": "photo-1597892657493-6847b9640bac", badges: ["sale", "bestseller"], rating: { avg: 4.7, count: 183 }, swatches: ["#d6341f", "#f1efe9", "#7c7f86"], "data-prompt": "Show product Aero Run 2" };
-    const sample2 = { title: "Merino run sock 3-pack", subtitle: "Cushioned ankle sock", price: 29, image: "photo-1773665230184-5fd8cb4fc928", badges: ["bestseller", "low-stock"], rating: { avg: 4.8, count: 530 }, swatches: [], "data-prompt": "Show product Merino run sock 3-pack" };
+    const sample = { title: "Aero Run 2", subtitle: "Neutral road running shoe", price: 139, "compare-at": 169, image: "photo-1542291026-7eec264c27ff", "hover-image": "photo-1597892657493-6847b9640bac", badges: ["sale", "bestseller"], rating: { avg: 4.7, count: 183 }, swatches: ["#d6341f", "#f1efe9", "#7c7f86"], "data-prompt": "Show product Aero Run 2", clear: true };
+    const sample2 = { title: "Merino run sock 3-pack", subtitle: "Cushioned ankle sock", price: 29, image: "photo-1773665230184-5fd8cb4fc928", badges: ["bestseller", "low-stock"], rating: { avg: 4.8, count: 530 }, swatches: [], "data-prompt": "Show product Merino run sock 3-pack", clear: true };
     return `<div class="annc">Free shipping over €75 · 30-day free returns · VAT included</div>
     <div class="container kit">
       <section>${h("01 · Actions", "Buttons")}
@@ -255,11 +256,11 @@
         <div class="kit-row"><div class="price price-lg"><span class="now is-sale">€139,00</span><span class="was">€169,00</span></div><div class="swatches"><button class="swatch is-active" style="--c:#d6341f" data-local></button><button class="swatch" style="--c:#f1efe9" data-local></button><button class="swatch is-out" style="--c:#7c7f86" data-local></button></div></div>
         <div class="variants"><button class="variant" data-local>40</button><button class="variant" data-local>41</button><button class="variant is-active" data-local>42</button><button class="variant is-low" data-local>43</button><button class="variant is-out" data-local>44</button><button class="variant" data-local>45</button></div></section>
       <section>${h("04 · Navigation", "Chips, breadcrumbs and section heads")}
-        <nav class="crumbs"><a href="#"${P("Show the homepage")}>Home</a> › <a href="#"${P("Show category Running")}>Running</a> › <span>Road</span></nav>
-        <div class="chips subcats" style="margin:12px 0"><a class="pill is-active" href="#">All</a><a class="pill" href="#"${P("Show category Road")}>Road</a><a class="pill" href="#"${P("Show category Trail")}>Trail</a><a class="pill" href="#"${P("Show category Track")}>Track</a></div>
+        <nav class="crumbs"><a href="#"${N("Show the homepage")}>Home</a> › <a href="#"${N("Show category Running")}>Running</a> › <span>Road</span></nav>
+        <div class="chips subcats" style="margin:12px 0"><a class="pill is-active" href="#">All</a><a class="pill" href="#"${N("Show category Road")}>Road</a><a class="pill" href="#"${N("Show category Trail")}>Trail</a><a class="pill" href="#"${N("Show category Track")}>Track</a></div>
         ${head("Best sellers", "View all", "Show all best sellers")}</section>
       <section>${h("05 · Graphics", "Cards, tiles and photo treatment")}
-        <div class="kit-cards"><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">${card(sample)}${card(sample2)}</div>${tiles([{ label: "Running", image: "photo-1590333748338-d629e4564ad9", "data-prompt": "Show category Running" }, { label: "Outdoor", image: "photo-1600100315778-850119b19220", "data-prompt": "Show category Outdoor" }])}</div>
+        <div class="kit-cards"><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">${card(sample)}${card(sample2)}</div>${tiles([{ label: "Running", image: "photo-1590333748338-d629e4564ad9", "data-prompt": "Show category Running", clear: true }, { label: "Outdoor", image: "photo-1600100315778-850119b19220", "data-prompt": "Show category Outdoor", clear: true }])}</div>
         <div class="trust" style="margin-top:24px">${[["truck", "Free shipping over €75", "2–4 working days, EU-wide"], ["arrow-back-up", "30-day returns", "Prepaid label in the box"], ["shield-check", "2-year warranty", "On every pair of shoes"], ["map-pin", "Shipped from Zagreb", "Same-day dispatch by 14:00"]].map(([i, t, x]) => `<div>${icon(i)}<b>${t}</b><span>${x}</span></div>`).join("")}</div></section>
     </div>`;
   }, { css: `.kit{display:grid;gap:40px;padding-block:28px 40px}.kit-h{margin-bottom:14px}.kit-h .h2{margin:4px 0 0}.kit-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}

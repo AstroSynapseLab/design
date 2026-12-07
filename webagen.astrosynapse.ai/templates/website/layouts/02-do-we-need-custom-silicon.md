@@ -51,7 +51,12 @@ A product manager isn't sure a custom chip is worth it. The agent answers honest
             ]
           },
           "pills": [],
-          "cta": "Contact us"
+          "cta": {
+            "label": "Contact us",
+            "href": "#",
+            "data-prompt": "I'd like to start a project",
+            "clear": true
+          }
         }
       }
     ]
@@ -121,7 +126,12 @@ A product manager isn't sure a custom chip is worth it. The agent answers honest
               "label": "Gate reviews"
             }
           ],
-          "cta": "Book a discovery call"
+          "cta": {
+            "label": "Book a discovery call",
+            "href": "#",
+            "data-prompt": "I'd like to book a discovery call",
+            "clear": true
+          }
         }
       }
     ]
@@ -176,7 +186,15 @@ A product manager isn't sure a custom chip is worth it. The agent answers honest
         "props": {
           "heading": "Tape out with us.",
           "sur-heading": "Collaborate",
-          "sub-heading": "Tell us what you're building; we'll tell you honestly whether you need custom silicon at all."
+          "sub-heading": "Tell us what you're building; we'll tell you honestly whether you need custom silicon at all.",
+          "ctas": [
+            {
+              "label": "Start a project",
+              "href": "#",
+              "data-prompt": "I'd like to start a project",
+              "clear": true
+            }
+          ]
         }
       }
     ]

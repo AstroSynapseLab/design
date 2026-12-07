@@ -49,7 +49,8 @@ A shopper asks for advice instead of browsing, compares two shoes and opens the 
                     "hex": "#1b1b1b"
                   }
                 ]
-              }
+              },
+              "clear": true
             }
           ]
         }
@@ -85,7 +86,8 @@ A shopper asks for advice instead of browsing, compares two shoes and opens the 
                 "count": 183
               },
               "availability": "in-stock",
-              "data-prompt": "Show product Aero Run 2"
+              "data-prompt": "Show product Aero Run 2",
+              "clear": true
             },
             {
               "title": "Aero Stable",
@@ -97,7 +99,8 @@ A shopper asks for advice instead of browsing, compares two shoes and opens the 
                 "count": 64
               },
               "availability": "in-stock",
-              "data-prompt": "Show product Aero Stable"
+              "data-prompt": "Show product Aero Stable",
+              "clear": true
             }
           ],
           "rows": [
@@ -283,7 +286,8 @@ A shopper asks for advice instead of browsing, compares two shoes and opens the 
                 "#f1efe9",
                 "#7c7f86"
               ],
-              "data-prompt": "Show product Aero Run 2"
+              "data-prompt": "Show product Aero Run 2",
+              "clear": true
             },
             {
               "title": "Merino run sock 3-pack",
@@ -299,7 +303,8 @@ A shopper asks for advice instead of browsing, compares two shoes and opens the 
                 "count": 530
               },
               "swatches": [],
-              "data-prompt": "Show product Merino run sock 3-pack"
+              "data-prompt": "Show product Merino run sock 3-pack",
+              "clear": true
             }
           ]
         }

@@ -27,28 +27,33 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
           "image": "photo-1718248028293-934f04a578db",
           "cta": {
             "label": "Shop trail",
-            "data-prompt": "Show category Trail"
+            "data-prompt": "Show category Trail",
+            "clear": true
           },
           "tiles": [
             {
               "label": "Running",
               "image": "photo-1590333748338-d629e4564ad9",
-              "data-prompt": "Show category Running"
+              "data-prompt": "Show category Running",
+              "clear": true
             },
             {
               "label": "Training",
               "image": "photo-1517836357463-d25dfeac3438",
-              "data-prompt": "Show category Training"
+              "data-prompt": "Show category Training",
+              "clear": true
             },
             {
               "label": "Football",
               "image": "photo-1689785280879-98b0fb52084d",
-              "data-prompt": "Show category Football"
+              "data-prompt": "Show category Football",
+              "clear": true
             },
             {
               "label": "Outdoor",
               "image": "photo-1600100315778-850119b19220",
-              "data-prompt": "Show category Outdoor"
+              "data-prompt": "Show category Outdoor",
+              "clear": true
             }
           ]
         }
@@ -86,7 +91,8 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
                 "#f1efe9",
                 "#7c7f86"
               ],
-              "data-prompt": "Show product Aero Run 2"
+              "data-prompt": "Show product Aero Run 2",
+              "clear": true
             },
             {
               "title": "Trail Max GTX",
@@ -105,7 +111,8 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
                 "#f26a21",
                 "#5e6b3f"
               ],
-              "data-prompt": "Show product Trail Max GTX"
+              "data-prompt": "Show product Trail Max GTX",
+              "clear": true
             },
             {
               "title": "Ridge Mid",
@@ -124,7 +131,8 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
                 "#7a4b25",
                 "#1b1b1b"
               ],
-              "data-prompt": "Show product Ridge Mid"
+              "data-prompt": "Show product Ridge Mid",
+              "clear": true
             },
             {
               "title": "Merino run sock 3-pack",
@@ -140,9 +148,11 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
                 "count": 530
               },
               "swatches": [],
-              "data-prompt": "Show product Merino run sock 3-pack"
+              "data-prompt": "Show product Merino run sock 3-pack",
+              "clear": true
             }
-          ]
+          ],
+          "clear": true
         }
       }
     ]
@@ -196,15 +206,18 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
             },
             {
               "label": "Road",
-              "data-prompt": "Show category Road"
+              "data-prompt": "Show category Road",
+              "clear": true
             },
             {
               "label": "Trail",
-              "data-prompt": "Show category Trail"
+              "data-prompt": "Show category Trail",
+              "clear": true
             },
             {
               "label": "Track",
-              "data-prompt": "Show category Track"
+              "data-prompt": "Show category Track",
+              "clear": true
             }
           ],
           "filters": [
@@ -296,7 +309,8 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
                 "#f1efe9",
                 "#7c7f86"
               ],
-              "data-prompt": "Show product Aero Run 2"
+              "data-prompt": "Show product Aero Run 2",
+              "clear": true
             },
             {
               "title": "Aero Stable",
@@ -315,7 +329,8 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
                 "#2f54c9",
                 "#1b1b1b"
               ],
-              "data-prompt": "Show product Aero Stable"
+              "data-prompt": "Show product Aero Stable",
+              "clear": true
             },
             {
               "title": "Trail Max GTX",
@@ -334,7 +349,8 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
                 "#f26a21",
                 "#5e6b3f"
               ],
-              "data-prompt": "Show product Trail Max GTX"
+              "data-prompt": "Show product Trail Max GTX",
+              "clear": true
             },
             {
               "title": "Velocity Spike",
@@ -350,7 +366,8 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
               "swatches": [
                 "#d6341f"
               ],
-              "data-prompt": "Show product Velocity Spike"
+              "data-prompt": "Show product Velocity Spike",
+              "clear": true
             },
             {
               "title": "Merino run sock 3-pack",
@@ -366,7 +383,8 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
                 "count": 530
               },
               "swatches": [],
-              "data-prompt": "Show product Merino run sock 3-pack"
+              "data-prompt": "Show product Merino run sock 3-pack",
+              "clear": true
             },
             {
               "title": "Run cap",
@@ -383,7 +401,8 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
                 "#1b1b1b",
                 "#f26a21"
               ],
-              "data-prompt": "Show product Run cap"
+              "data-prompt": "Show product Run cap",
+              "clear": true
             }
           ]
         }
@@ -582,7 +601,8 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
                 "count": 530
               },
               "swatches": [],
-              "data-prompt": "Show product Merino run sock 3-pack"
+              "data-prompt": "Show product Merino run sock 3-pack",
+              "clear": true
             },
             {
               "title": "Trail Max GTX",
@@ -601,7 +621,8 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
                 "#f26a21",
                 "#5e6b3f"
               ],
-              "data-prompt": "Show product Trail Max GTX"
+              "data-prompt": "Show product Trail Max GTX",
+              "clear": true
             },
             {
               "title": "Aero Stable",
@@ -620,7 +641,8 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
                 "#2f54c9",
                 "#1b1b1b"
               ],
-              "data-prompt": "Show product Aero Stable"
+              "data-prompt": "Show product Aero Stable",
+              "clear": true
             },
             {
               "title": "Run cap",
@@ -637,7 +659,8 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
                 "#1b1b1b",
                 "#f26a21"
               ],
-              "data-prompt": "Show product Run cap"
+              "data-prompt": "Show product Run cap",
+              "clear": true
             }
           ]
         }
@@ -674,7 +697,8 @@ A new shopper lands on the empty page, browses running shoes, opens one, adds it
               "max": 10,
               "price": 139,
               "image": "photo-1542291026-7eec264c27ff",
-              "data-prompt": "Show product Aero Run 2"
+              "data-prompt": "Show product Aero Run 2",
+              "clear": true
             }
           ],
           "free-shipping-over": 75,

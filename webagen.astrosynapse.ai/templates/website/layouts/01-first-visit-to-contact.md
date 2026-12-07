@@ -33,13 +33,14 @@ A visitor lands on the empty page, asks what Korvane makes, reads about one chip
           "ctas": [
             {
               "label": "Start a project",
-              "href": "/contact",
-              "data-prompt": ""
+              "href": "#",
+              "data-prompt": "I'd like to start a project",
+              "clear": true
             },
             {
               "label": "Explore our chips",
               "href": "#",
-              "data-prompt": "What chips do you make? Show me your products."
+              "data-prompt": "What chips do you make?"
             }
           ],
           "marquee": [
@@ -76,7 +77,12 @@ A visitor lands on the empty page, asks what Korvane makes, reads about one chip
               "title": "Nerva N1",
               "sub-title": "Edge AI inference accelerator, 8 TOPS at under one watt",
               "badge": "In production",
-              "cta": "View the datasheet",
+              "cta": {
+                "label": "View the datasheet",
+                "href": "#",
+                "data-prompt": "Tell me about Nerva N1",
+                "clear": true
+              },
               "pills": [
                 {
                   "label": "8 TOPS"
@@ -99,7 +105,12 @@ A visitor lands on the empty page, asks what Korvane makes, reads about one chip
               "title": "Ostra P8",
               "sub-title": "Eight-rail power management IC for battery-powered industrial and medical devices",
               "badge": "In production",
-              "cta": "Request samples",
+              "cta": {
+                "label": "Request samples",
+                "href": "#",
+                "data-prompt": "Tell me about Ostra P8",
+                "clear": true
+              },
               "pills": [
                 {
                   "label": "8 rails"
@@ -119,7 +130,12 @@ A visitor lands on the empty page, asks what Korvane makes, reads about one chip
               "title": "Lumen R60",
               "sub-title": "60 GHz radar sensor SoC for presence, gesture and vital-sign detection",
               "badge": "Engineering samples",
-              "cta": "Apply for samples",
+              "cta": {
+                "label": "Apply for samples",
+                "href": "#",
+                "data-prompt": "Tell me about Lumen R60",
+                "clear": true
+              },
               "pills": [
                 {
                   "label": "60 GHz radar"
@@ -139,7 +155,12 @@ A visitor lands on the empty page, asks what Korvane makes, reads about one chip
               "title": "Vault M4",
               "sub-title": "Secure microcontroller with post-quantum cryptography and hardware root of trust",
               "badge": "Waitlist",
-              "cta": "Join the waitlist",
+              "cta": {
+                "label": "Join the waitlist",
+                "href": "#",
+                "data-prompt": "Tell me about Vault M4",
+                "clear": true
+              },
               "pills": [
                 {
                   "label": "Post-quantum crypto"
@@ -159,7 +180,12 @@ A visitor lands on the empty page, asks what Korvane makes, reads about one chip
               "title": "Tessel Kit",
               "sub-title": "Modular evaluation platform for prototyping with every Korvane chip",
               "badge": "Live",
-              "cta": "Order a kit",
+              "cta": {
+                "label": "Order a kit",
+                "href": "#",
+                "data-prompt": "Tell me about Tessel Kit",
+                "clear": true
+              },
               "pills": [
                 {
                   "label": "Plug-in modules"
@@ -184,7 +210,7 @@ A visitor lands on the empty page, asks what Korvane makes, reads about one chip
 
 **User:** Tell me about Nerva N1
 
-**Why:** One product in detail: `website-product-section`, then a CTA to turn interest into action.
+**Why:** The visitor clicked the Nerva N1 card, which clears the page: one product in detail, `website-product-section` with its CTAs, then a CTA section to turn interest into action.
 
 ```json
 [
@@ -242,7 +268,19 @@ A visitor lands on the empty page, asks what Korvane makes, reads about one chip
               "label": "22nm FD-SOI"
             }
           ],
-          "cta": "View the datasheet"
+          "ctas": [
+            {
+              "label": "Request samples",
+              "href": "#",
+              "data-prompt": "I'd like to request samples of Nerva N1",
+              "clear": true
+            },
+            {
+              "label": "View the datasheet",
+              "href": "#",
+              "data-prompt": "What are the full Nerva N1 specifications?"
+            }
+          ]
         }
       }
     ]
@@ -255,7 +293,15 @@ A visitor lands on the empty page, asks what Korvane makes, reads about one chip
         "props": {
           "heading": "Tape out with us.",
           "sur-heading": "Collaborate",
-          "sub-heading": "Tell us what you're building; we'll tell you honestly whether you need custom silicon at all."
+          "sub-heading": "Tell us what you're building; we'll tell you honestly whether you need custom silicon at all.",
+          "ctas": [
+            {
+              "label": "Start a project",
+              "href": "#",
+              "data-prompt": "I'd like to start a project",
+              "clear": true
+            }
+          ]
         }
       }
     ]
