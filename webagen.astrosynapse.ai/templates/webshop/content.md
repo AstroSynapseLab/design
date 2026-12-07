@@ -662,4 +662,4 @@ Vegetable-tanned leather, 10 cm wide all the way round, single-prong steel buckl
 
 ## 9. Not in this store yet
 
-No bundles are listed yet. `webshop-bundle-section` must not be generated until this file lists that content; its example in `components.md` only shows the format.
+No bundles are listed yet. Neither `webshop-bundle-section` nor the `bundle` prop of `webshop-product-page-section` may be generated until this file lists that content; send `bundle` as `{}`. Their examples in `components.md` only show the format.

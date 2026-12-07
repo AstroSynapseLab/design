@@ -716,8 +716,8 @@
 
 - Use `variant` `standard` when the user asks about one specific product; default is `standard`
 - Use `variant` `flagship` when the user wants everything about one flagship product on a single long page, for example `Tell me everything about the Trail Max GTX`
-- `standard`: send it alone, optionally followed by `webshop-bundle-section`, then one `webshop-cross-sell-section` or one `webshop-products-section` with `variant` `rail` for related products
-- `flagship`: send it first; after it send any of `webshop-chapter-section`, `webshop-specs-section`, `webshop-reviews-section`, `webshop-faq-section` and `webshop-final-cta-section`, in that order
+- `standard`: send it alone, optionally followed by one `webshop-cross-sell-section` or one `webshop-products-section` with `variant` `rail` for related products
+- `flagship`: send it first; after it send any of `webshop-chapter-section`, `webshop-specs-section`, `webshop-reviews-section`, `webshop-bundle-section`, `webshop-faq-section` and `webshop-final-cta-section`, in that order
 - Keep the images between min 1 - max 5 items (`flagship`: min 2); the first one is the main image
 - Keep the colors between min 1 - max 6 items, each with a label and a hex value
 - `standard`: keep the eyebrow as the product's short type, min 2 - max 6 words, the title as the product name and the brand as the STORE INFO brand
@@ -735,6 +735,7 @@
 - `standard`: keep the reviewer name as first name and last initial, the review text between min 5 - max 40 words, and `verified` as `true` only when STORE INFO says so
 - `standard`: keep the review rating as a whole number from 1 to 5 and the date as `YYYY-MM-DD`
 - `standard`: send a review `reply` only when STORE INFO has one, with `by` as the store name and a text of min 8 - max 40 words
+- `standard`: send `bundle` only when STORE INFO lists a bundle for the product: a compact "Buy together" card under Add to bag, with `save` and min 2 - max 3 `items` in the same format as `webshop-bundle-section` (subtitle not needed); otherwise send `{}`
 - Send `sticky` to show a bar with the product name, the selected options, the price and Add to bag once the buy button scrolls out of view; optional
 - Keep the sticky options as the default selected option labels, min 1 - max 2 items
 - Send `trust` only to show a row of store promises under the buy box; build every item from STORE INFO shipping, returns and warranty facts; optional
@@ -810,6 +811,13 @@
             "reply": { "by": "Stride", "text": "Sorry about the fit, Tomislav. The Aero Run 2 is a medium last; our Trail Max comes in a wide fit." }
           }
         ],
+        "bundle": {
+          "save": 8,
+          "items": [
+            { "title": "Aero Run 2", "image": "photo-1542291026-7eec264c27ff", "price": 139, "data-prompt": "Show product Aero Run 2", "clear": true },
+            { "title": "Merino run sock 3-pack", "image": "photo-1773665230184-5fd8cb4fc928", "price": 29, "data-prompt": "Show product Merino run sock 3-pack", "clear": true }
+          ]
+        },
         "sticky": { "options": ["Signal Red / White"] },
         "trust": [
           { "icon": "truck", "title": "Free shipping over €75", "text": "2–4 working days, EU-wide" },
@@ -857,12 +865,15 @@
 
 **Ruleset:**
 
-- Use right after `webshop-product-page-section` when STORE INFO lists a bundle for that product, or when the user asks what to buy with it for less
+- Use as a full-width section of its own when the user asks what to buy with a product for less, or after `webshop-product-page-section` with `variant` `flagship`, before `webshop-faq-section`
+- On a `standard` product page send the bundle as the product page's own `bundle` prop instead (a compact card in the buy box), never as this section as well
 - Never send a bundle STORE INFO doesn't list
-- Keep the items between min 2 - max 3; the first one is the product the page is about
-- Keep each item's title as the product name, with its image, price and data-prompt `Show product <title>` with `"clear": true`
+- Keep the title between min 2 - max 4 words; default is `Buy together`
+- Keep the text between min 6 - max 16 words: why these products go together; optional, send `""` when there is nothing to add
+- Keep the items between min 2 - max 4; the first one is the product the bundle is built around, and the frontend marks it as "This item"
+- Keep each item's title as the product name and its subtitle as the product's short type, min 2 - max 5 words, with its image, price and data-prompt `Show product <title>` with `"clear": true`
 - Keep `save` as the STORE INFO saving, a number in EUR; the frontend works out the bundle price
-- The "Add all" button is static
+- The "Add all to bag" button is static
 
 **JSON:**
 
@@ -873,11 +884,13 @@
       "category": "bundle-section",
       "name": "webshop-bundle-section",
       "props": {
+        "title": "Buy together",
+        "text": "The shoe, a gaiter against grit and socks that don't rub.",
         "save": 15,
         "items": [
-          { "title": "Trail Max GTX", "image": "photo-1617179395455-101d786b4b7d", "price": 179, "data-prompt": "Show product Trail Max GTX", "clear": true },
-          { "title": "Trail gaiter", "image": "photo-1655976795374-6b519928f1e1", "price": 29, "data-prompt": "Show product Trail gaiter", "clear": true },
-          { "title": "Merino run sock 3-pack", "image": "photo-1773665230184-5fd8cb4fc928", "price": 29, "data-prompt": "Show product Merino run sock 3-pack", "clear": true }
+          { "title": "Trail Max GTX", "subtitle": "Waterproof trail running shoe", "image": "photo-1617179395455-101d786b4b7d", "price": 179, "data-prompt": "Show product Trail Max GTX", "clear": true },
+          { "title": "Trail gaiter", "subtitle": "Low debris gaiter", "image": "photo-1655976795374-6b519928f1e1", "price": 29, "data-prompt": "Show product Trail gaiter", "clear": true },
+          { "title": "Merino run sock 3-pack", "subtitle": "Cushioned ankle sock", "image": "photo-1773665230184-5fd8cb4fc928", "price": 29, "data-prompt": "Show product Merino run sock 3-pack", "clear": true }
         ]
       }
     }
@@ -1303,16 +1316,18 @@
 
 **Ruleset:**
 
-- Use when the user asks to see their bag or what is in it; the frontend opens it as a drawer over the current page
-- Send it alone
+- Use when the user asks to see their bag or what is in it, for example `Show my bag`; it is a page of its own and the first step of the buy flow: Bag → Information → Shipping → Payment (`webshop-checkout-section`) → `webshop-order-confirmation-section`
+- Send it alone, on a new page
+- The bag icon in the store header opens a quick bag drawer; that drawer is the frontend's own and is never sent by you
 - Use only CART INFO; never add, remove or change a line yourself
 - Use `variant` `empty` when CART INFO has no lines, and `filled` otherwise; default is `filled`
 - For `filled`, keep the lines between min 1 - max 10 items, in CART INFO order
 - Keep the line title as the product name, the options as the chosen option labels (min 1 - max 3 items, sizes written as `EU <size>`), `qty` and `max` (the stock cap) as whole numbers, and `price` as the line total
-- Keep the line data-prompt as `Show product <title>` with `"clear": true`; it closes the drawer and opens the product page
+- Keep the line data-prompt as `Show product <title>` with `"clear": true`; it opens the product page
 - Keep `subtotal`, `shipping`, `vat` and `total` as CART INFO numbers in EUR, and `free-shipping-over` as the STORE INFO threshold; the frontend draws the free-shipping progress bar
 - For `empty`, keep the title between min 2 - max 5 words, the text between min 3 - max 10 words, the cta label between min 1 - max 3 words and the cta data-prompt as `Show category <category>`
-- Quantity buttons, Remove, Checkout and express pay are static frontend actions
+- The frontend adds two **Replace** links to `filled`: Checkout sends `Checkout` and Continue shopping sends `Show the homepage`, both with `"clear": true`
+- Quantity buttons, Remove and express pay are static frontend actions
 - Unique: always send `"unique": true` on the component; the page holds it once, and sending it again fills in its missing props and scrolls to it instead of adding a copy
 
 **JSON Variant 1:**
@@ -1365,7 +1380,8 @@
 
 **Ruleset:**
 
-- Use only when the user asks to check out or pay and CART INFO has at least one line; otherwise send `webshop-cart-section` with `variant` `empty`
+- Use only when the user asks to check out or pay (the bag's Checkout button sends `Checkout`) and CART INFO has at least one line; otherwise send `webshop-cart-section` with `variant` `empty`
+- It is the second step of the buy flow; the frontend shows the steps Bag → Information → Shipping → Payment with Bag done
 - Send it alone; the frontend shows it as a page of its own
 - The steps, contact, address and payment fields, validation, express pay and the Pay button are static; never ask for, repeat or store card details
 - Keep the delivery methods to exactly 3 items with `id` `standard`, `pickup` and `express`, from STORE INFO shipping
