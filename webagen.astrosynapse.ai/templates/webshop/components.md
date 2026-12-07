@@ -40,13 +40,16 @@
 - `rating.avg` is a number from 0 to 5 with one decimal, `rating.count` is the number of reviews
 - `swatches` are hex colours, one per colour the product comes in
 - `data-prompt` is the follow-up query the element sends when clicked; write it as a short user request
-- Product `data-prompt` is always `Show product <title>`
-- Category and subcategory `data-prompt` is always `Show category <category>`
+- Product `data-prompt` is always `Show product <title>`, with `"clear": true`
+- Category and subcategory `data-prompt` is always `Show category <category>`, with `"clear": true`
 - Add to bag, quantity, remove, wishlist hearts, compare checkboxes, sort and filter controls, forms and Pay buttons are frontend actions: send no `data-prompt` for them
 - Homepage order: Landing Heading → Products → Editorial; add or drop sections only when the user's query asks for it
-- Every link and button sends either `href` (navigates) or `data-prompt` (sends a new message; the answer is added below the page)
+- Every clickable element does one of three things:
+  - **Replace** (`data-prompt` + `"clear": true`): sends the prompt and starts a new page; the current page moves to history. Use it for every move to another shop page: `Show product <title>`, `Show category <category>`, `Show all <list>` and `Show the homepage`. Product cards, category tiles, subcategories, breadcrumbs, hotspots, bundle and cart lines are all Replace links
+  - **Continue** (`data-prompt`, no `clear`): sends the prompt; the answer is added below the current page and the page scrolls to it. Use it for a question or more information on the same topic: a guide, a journal article, shipping and returns
+  - **Navigate** (`href`, empty `data-prompt`): opens another page or an external link
 - A link or button that sends a `data-prompt` keeps `href` as `#`; send a real `href` only when it opens another page, and never invent one
-- Add `"clear": true` next to a `data-prompt` when the answer should start a new page; the current page moves to history
+- Filters, sort and removed filter pills are frontend actions; the query the frontend builds from them is always a Replace
 - A non-empty `data-prompt` wins over `href`; send `clear` only as `true`, and only with a non-empty `data-prompt`
 
 ### Webshop Landing Heading Section
@@ -65,18 +68,18 @@
 - Keep the text between min 8 - max 20 words
 - Keep the image as one landscape photo id from STORE INFO; for `campaign` it shows the tagged products
 - Keep the cta label between min 1 - max 3 words (`campaign`: max 4)
-- Keep the cta data-prompt as `Show category <category>` or `Show product <title>`; for `campaign` always `Show category <category>`
+- Keep the cta data-prompt as `Show category <category>` or `Show product <title>`, with `"clear": true`; for `campaign` always `Show category <category>`
 - Keep the tiles between min 2 - max 6 items for `tiles` and exactly 4 items for `slider`, one per top-level category
 - Keep the tiles label to the category name, min 1 - max 2 words
 - `campaign`: keep the hotspots between min 2 - max 4 items, one per STORE INFO product visible in the image
 - `campaign`: keep the hotspot `x` and `y` as whole numbers from 5 to 95: the dot's position in percent from the image's left and top edge
-- `campaign`: each hotspot opens a small card with the product's title, price and image; keep its data-prompt as `Show product <title>`; the "Tap a dot" hint is static
+- `campaign`: each hotspot opens a small card with the product's title, price and image; keep its data-prompt as `Show product <title>` with `"clear": true`; the "Tap a dot" hint is static
 - `slider`: keep the slides between min 2 - max 3 items, the most important first; slides never auto-advance, the frontend adds arrows, dots and swipe
 - `slider`: keep the slide eyebrow between min 1 - max 2 words, title min 3 - max 6 words, text min 5 - max 12 words, image one landscape photo id from STORE INFO
 - `slider`: keep the slide cta label between min 2 - max 4 words and its data-prompt as `Show product <title>` or `Show category <category>`
 - Send `announcement` only on the first response, on any variant; the frontend shows it as a bar above the landing heading
 - Build the announcement text only from STORE INFO shipping, returns and VAT facts, min 4 - max 14 words, with min 1 - max 3 promises separated by ` · `
-- Send an announcement `data-prompt` only when the bar should open a page, for example `Show shipping and returns`; optional
+- Send an announcement `data-prompt` only when the bar should open more information, for example `Show shipping and returns`: a **Continue** link, the answer is added below; optional
 - Send `brands` only when STORE INFO names materials, technologies or partner brands; the frontend shows them as a quiet row at the bottom of the landing heading
 - Keep the brands between min 4 - max 8 items, each with a `name` of min 1 - max 3 words that appears in STORE INFO
 - Send a brand `logo` only when STORE INFO has one, as an image id or `https://` URL; without it the frontend shows the name as text
@@ -98,12 +101,12 @@
         "title": "Built for the long way round",
         "text": "Waterproof trail shoes, merino socks and gaiters, in stock and shipping today.",
         "image": "photo-1718248028293-934f04a578db",
-        "cta": { "label": "Shop trail", "data-prompt": "Show category Trail" },
+        "cta": { "label": "Shop trail", "data-prompt": "Show category Trail", "clear": true },
         "tiles": [
-          { "label": "Running", "image": "photo-1590333748338-d629e4564ad9", "data-prompt": "Show category Running" },
-          { "label": "Training", "image": "photo-1517836357463-d25dfeac3438", "data-prompt": "Show category Training" },
-          { "label": "Football", "image": "photo-1689785280879-98b0fb52084d", "data-prompt": "Show category Football" },
-          { "label": "Outdoor", "image": "photo-1600100315778-850119b19220", "data-prompt": "Show category Outdoor" }
+          { "label": "Running", "image": "photo-1590333748338-d629e4564ad9", "data-prompt": "Show category Running", "clear": true },
+          { "label": "Training", "image": "photo-1517836357463-d25dfeac3438", "data-prompt": "Show category Training", "clear": true },
+          { "label": "Football", "image": "photo-1689785280879-98b0fb52084d", "data-prompt": "Show category Football", "clear": true },
+          { "label": "Outdoor", "image": "photo-1600100315778-850119b19220", "data-prompt": "Show category Outdoor", "clear": true }
         ],
         "brands": [
           { "name": "Vibram" },
@@ -134,11 +137,11 @@
         "title": "Rain is just more trail",
         "text": "A waterproof shoe, a gaiter that keeps the grit out and a cap that packs away.",
         "image": "photo-1718248028293-934f04a578db",
-        "cta": { "label": "Shop the kit", "data-prompt": "Show category Trail" },
+        "cta": { "label": "Shop the kit", "data-prompt": "Show category Trail", "clear": true },
         "hotspots": [
-          { "x": 34, "y": 72, "title": "Trail Max GTX", "price": 179, "image": "photo-1617179395455-101d786b4b7d", "data-prompt": "Show product Trail Max GTX" },
-          { "x": 46, "y": 58, "title": "Trail gaiter", "price": 29, "image": "photo-1655976795374-6b519928f1e1", "data-prompt": "Show product Trail gaiter" },
-          { "x": 62, "y": 22, "title": "Run cap", "price": 25, "image": "photo-1758922769578-68c5ba000d87", "data-prompt": "Show product Run cap" }
+          { "x": 34, "y": 72, "title": "Trail Max GTX", "price": 179, "image": "photo-1617179395455-101d786b4b7d", "data-prompt": "Show product Trail Max GTX", "clear": true },
+          { "x": 46, "y": 58, "title": "Trail gaiter", "price": 29, "image": "photo-1655976795374-6b519928f1e1", "data-prompt": "Show product Trail gaiter", "clear": true },
+          { "x": 62, "y": 22, "title": "Run cap", "price": 25, "image": "photo-1758922769578-68c5ba000d87", "data-prompt": "Show product Run cap", "clear": true }
         ]
       }
     }
@@ -163,28 +166,28 @@
             "title": "Built for the long way",
             "text": "Waterproof shoes, merino socks and gaiters, shipping today.",
             "image": "photo-1718248028293-934f04a578db",
-            "cta": { "label": "Shop trail shoes", "data-prompt": "Show category Trail" }
+            "cta": { "label": "Shop trail shoes", "data-prompt": "Show category Trail", "clear": true }
           },
           {
             "eyebrow": "Price drop",
             "title": "Strike FG, now €119",
             "text": "Our firm-ground boot, down from €149 while stock lasts.",
             "image": "photo-1529900748604-07564a03e7a6",
-            "cta": { "label": "Shop Strike FG", "data-prompt": "Show product Strike FG" }
+            "cta": { "label": "Shop Strike FG", "data-prompt": "Show product Strike FG", "clear": true }
           },
           {
             "eyebrow": "New",
             "title": "One shoe for the gym",
             "text": "Flux Trainer: flat, stable and grippy for lifts and circuits.",
             "image": "photo-1606107557195-0e29a4b5b4aa",
-            "cta": { "label": "See Flux Trainer", "data-prompt": "Show product Flux Trainer" }
+            "cta": { "label": "See Flux Trainer", "data-prompt": "Show product Flux Trainer", "clear": true }
           }
         ],
         "tiles": [
-          { "label": "Running", "image": "photo-1590333748338-d629e4564ad9", "data-prompt": "Show category Running" },
-          { "label": "Training", "image": "photo-1517836357463-d25dfeac3438", "data-prompt": "Show category Training" },
-          { "label": "Football", "image": "photo-1689785280879-98b0fb52084d", "data-prompt": "Show category Football" },
-          { "label": "Sale", "image": "photo-1542291026-7eec264c27ff", "data-prompt": "Show category Sale" }
+          { "label": "Running", "image": "photo-1590333748338-d629e4564ad9", "data-prompt": "Show category Running", "clear": true },
+          { "label": "Training", "image": "photo-1517836357463-d25dfeac3438", "data-prompt": "Show category Training", "clear": true },
+          { "label": "Football", "image": "photo-1689785280879-98b0fb52084d", "data-prompt": "Show category Football", "clear": true },
+          { "label": "Sale", "image": "photo-1542291026-7eec264c27ff", "data-prompt": "Show category Sale", "clear": true }
         ]
       }
     }
@@ -218,10 +221,10 @@
       "props": {
         "variant": "4-up",
         "tiles": [
-          { "label": "Running", "image": "photo-1590333748338-d629e4564ad9", "data-prompt": "Show category Running" },
-          { "label": "Training", "image": "photo-1517836357463-d25dfeac3438", "data-prompt": "Show category Training" },
-          { "label": "Football", "image": "photo-1689785280879-98b0fb52084d", "data-prompt": "Show category Football" },
-          { "label": "Outdoor", "image": "photo-1600100315778-850119b19220", "data-prompt": "Show category Outdoor" }
+          { "label": "Running", "image": "photo-1590333748338-d629e4564ad9", "data-prompt": "Show category Running", "clear": true },
+          { "label": "Training", "image": "photo-1517836357463-d25dfeac3438", "data-prompt": "Show category Training", "clear": true },
+          { "label": "Football", "image": "photo-1689785280879-98b0fb52084d", "data-prompt": "Show category Football", "clear": true },
+          { "label": "Outdoor", "image": "photo-1600100315778-850119b19220", "data-prompt": "Show category Outdoor", "clear": true }
         ]
       }
     }
@@ -242,14 +245,14 @@
         "variant": "8-up",
         "title": "Shop by category",
         "tiles": [
-          { "label": "Running", "image": "photo-1590333748338-d629e4564ad9", "data-prompt": "Show category Running" },
-          { "label": "Training", "image": "photo-1517836357463-d25dfeac3438", "data-prompt": "Show category Training" },
-          { "label": "Football", "image": "photo-1689785280879-98b0fb52084d", "data-prompt": "Show category Football" },
-          { "label": "Outdoor", "image": "photo-1600100315778-850119b19220", "data-prompt": "Show category Outdoor" },
-          { "label": "Lifestyle", "image": "photo-1629892679977-4a60230d1aab", "data-prompt": "Show category Lifestyle" },
-          { "label": "Fan gear", "image": "photo-1585925452553-03549ee41dc9", "data-prompt": "Show category Fan gear" },
-          { "label": "Socks", "image": "photo-1773665230184-5fd8cb4fc928", "data-prompt": "Show category Socks" },
-          { "label": "Accessories", "image": "photo-1758922769578-68c5ba000d87", "data-prompt": "Show category Accessories" }
+          { "label": "Running", "image": "photo-1590333748338-d629e4564ad9", "data-prompt": "Show category Running", "clear": true },
+          { "label": "Training", "image": "photo-1517836357463-d25dfeac3438", "data-prompt": "Show category Training", "clear": true },
+          { "label": "Football", "image": "photo-1689785280879-98b0fb52084d", "data-prompt": "Show category Football", "clear": true },
+          { "label": "Outdoor", "image": "photo-1600100315778-850119b19220", "data-prompt": "Show category Outdoor", "clear": true },
+          { "label": "Lifestyle", "image": "photo-1629892679977-4a60230d1aab", "data-prompt": "Show category Lifestyle", "clear": true },
+          { "label": "Fan gear", "image": "photo-1585925452553-03549ee41dc9", "data-prompt": "Show category Fan gear", "clear": true },
+          { "label": "Socks", "image": "photo-1773665230184-5fd8cb4fc928", "data-prompt": "Show category Socks", "clear": true },
+          { "label": "Accessories", "image": "photo-1758922769578-68c5ba000d87", "data-prompt": "Show category Accessories", "clear": true }
         ]
       }
     }
@@ -268,8 +271,8 @@
       "props": {
         "variant": "split",
         "tiles": [
-          { "label": "Road", "image": "photo-1590333748338-d629e4564ad9", "data-prompt": "Show category Road" },
-          { "label": "Trail", "image": "photo-1718248028293-934f04a578db", "data-prompt": "Show category Trail" }
+          { "label": "Road", "image": "photo-1590333748338-d629e4564ad9", "data-prompt": "Show category Road", "clear": true },
+          { "label": "Trail", "image": "photo-1718248028293-934f04a578db", "data-prompt": "Show category Trail", "clear": true }
         ]
       }
     }
@@ -288,11 +291,11 @@
 - Keep the title between min 1 - max 4 words
 - Keep the text between min 5 - max 15 words, optional
 - Keep the action-label between min 1 - max 3 words, optional
-- Send `data-prompt` together with `action-label`: it is the query the action button sends
+- Send `data-prompt` together with `action-label`: it is the query the action button sends, a **Replace** link such as `Show all best sellers` with `"clear": true`
 - Keep the products between min 4 - max 8 items for `grid`, min 4 - max 6 items for `rail` and min 1 - max 4 items for `grid-large`
 - Keep the products subtitle between min 2 - max 6 words
 - Send `hover-image` only when STORE INFO has a second photo of the product; the frontend shows it on hover
-- Send `quick-view` on a product to give its card a Quick view button that opens a popup over the page, with the photo, title, rating, price, summary, colour picker, Add to bag and a "Full details" link that sends `Show product <title>`; optional
+- Send `quick-view` on a product to give its card a Quick view button that opens a popup over the page, with the photo, title, rating, price, summary, colour picker, Add to bag and a "Full details" link that sends the product's `Show product <title>` (Replace); optional
 - Keep the quick-view summary between min 8 - max 20 words and its colors between min 0 - max 6 items, each with a label and a hex value
 - Wishlist hearts, the colour picker and Add to bag in the popup are static
 
@@ -307,7 +310,7 @@
       "props": {
         "title": "Best sellers",
         "action-label": "View all",
-        "data-prompt": "Show all best sellers",
+        "data-prompt": "Show all best sellers", "clear": true,
         "variant": "grid",
         "products": [
           {
@@ -320,7 +323,7 @@
             "badges": ["sale", "bestseller"],
             "rating": { "avg": 4.7, "count": 183 },
             "swatches": ["#d6341f", "#f1efe9", "#7c7f86"],
-            "data-prompt": "Show product Aero Run 2",
+            "data-prompt": "Show product Aero Run 2", "clear": true,
             "quick-view": {
               "summary": "A light daily trainer with a roomy toe box and an 8 mm drop.",
               "colors": [
@@ -339,7 +342,7 @@
             "badges": ["bestseller"],
             "rating": { "avg": 4.6, "count": 97 },
             "swatches": ["#f26a21", "#5e6b3f"],
-            "data-prompt": "Show product Trail Max GTX"
+            "data-prompt": "Show product Trail Max GTX", "clear": true
           },
           {
             "title": "Ridge Mid",
@@ -350,7 +353,7 @@
             "badges": ["bestseller"],
             "rating": { "avg": 4.7, "count": 201 },
             "swatches": ["#7a4b25", "#1b1b1b"],
-            "data-prompt": "Show product Ridge Mid"
+            "data-prompt": "Show product Ridge Mid", "clear": true
           },
           {
             "title": "Merino run sock 3-pack",
@@ -361,7 +364,7 @@
             "badges": ["bestseller"],
             "rating": { "avg": 4.8, "count": 530 },
             "swatches": [],
-            "data-prompt": "Show product Merino run sock 3-pack"
+            "data-prompt": "Show product Merino run sock 3-pack", "clear": true
           }
         ]
       }
@@ -393,7 +396,7 @@
             "badges": ["new"],
             "rating": { "avg": 4.5, "count": 64 },
             "swatches": ["#2f54c9", "#1b1b1b"],
-            "data-prompt": "Show product Aero Stable"
+            "data-prompt": "Show product Aero Stable", "clear": true
           },
           {
             "title": "City Knit",
@@ -404,7 +407,7 @@
             "badges": ["new"],
             "rating": { "avg": 4.4, "count": 29 },
             "swatches": ["#8a8c91", "#d6341f"],
-            "data-prompt": "Show product City Knit"
+            "data-prompt": "Show product City Knit", "clear": true
           },
           {
             "title": "Flux Trainer",
@@ -415,7 +418,7 @@
             "badges": ["new"],
             "rating": { "avg": 4.4, "count": 38 },
             "swatches": ["#1b1b1b", "#8a8c91"],
-            "data-prompt": "Show product Flux Trainer"
+            "data-prompt": "Show product Flux Trainer", "clear": true
           },
           {
             "title": "Club home jersey 26/27",
@@ -426,7 +429,7 @@
             "badges": ["new"],
             "rating": { "avg": 4.7, "count": 312 },
             "swatches": [],
-            "data-prompt": "Show product Club home jersey 26/27"
+            "data-prompt": "Show product Club home jersey 26/27", "clear": true
           }
         ]
       }
@@ -457,7 +460,7 @@
             "badges": ["bestseller"],
             "rating": { "avg": 4.7, "count": 201 },
             "swatches": ["#7a4b25", "#1b1b1b"],
-            "data-prompt": "Show product Ridge Mid"
+            "data-prompt": "Show product Ridge Mid", "clear": true
           },
           {
             "title": "Trail Max GTX",
@@ -468,7 +471,7 @@
             "badges": ["bestseller"],
             "rating": { "avg": 4.6, "count": 97 },
             "swatches": ["#f26a21", "#5e6b3f"],
-            "data-prompt": "Show product Trail Max GTX"
+            "data-prompt": "Show product Trail Max GTX", "clear": true
           }
         ]
       }
@@ -506,7 +509,7 @@
             "badges": ["bestseller"],
             "rating": { "avg": 4.6, "count": 97 },
             "swatches": ["#f26a21", "#5e6b3f"],
-            "data-prompt": "Show product Trail Max GTX"
+            "data-prompt": "Show product Trail Max GTX", "clear": true
           },
           {
             "title": "Ridge Mid",
@@ -516,7 +519,7 @@
             "badges": ["bestseller"],
             "rating": { "avg": 4.7, "count": 201 },
             "swatches": ["#7a4b25", "#1b1b1b"],
-            "data-prompt": "Show product Ridge Mid"
+            "data-prompt": "Show product Ridge Mid", "clear": true
           },
           {
             "title": "Aero Stable",
@@ -526,7 +529,7 @@
             "badges": ["new"],
             "rating": { "avg": 4.5, "count": 64 },
             "swatches": ["#2f54c9", "#1b1b1b"],
-            "data-prompt": "Show product Aero Stable"
+            "data-prompt": "Show product Aero Stable", "clear": true
           }
         ]
       }
@@ -570,9 +573,9 @@
         "intro": "Road, trail and track shoes. If you don't know your pronation, start with a neutral road shoe and our fit guide.",
         "subcategories": [
           { "label": "All", "active": true },
-          { "label": "Road", "data-prompt": "Show category Road" },
-          { "label": "Trail", "data-prompt": "Show category Trail" },
-          { "label": "Track", "data-prompt": "Show category Track" }
+          { "label": "Road", "data-prompt": "Show category Road", "clear": true },
+          { "label": "Trail", "data-prompt": "Show category Trail", "clear": true },
+          { "label": "Track", "data-prompt": "Show category Track", "clear": true }
         ],
         "filters": [
           {
@@ -604,7 +607,7 @@
             "badges": ["sale", "bestseller"],
             "rating": { "avg": 4.7, "count": 183 },
             "swatches": ["#d6341f", "#f1efe9", "#7c7f86"],
-            "data-prompt": "Show product Aero Run 2"
+            "data-prompt": "Show product Aero Run 2", "clear": true
           },
           {
             "title": "Aero Stable",
@@ -615,7 +618,7 @@
             "badges": ["new"],
             "rating": { "avg": 4.5, "count": 64 },
             "swatches": ["#2f54c9", "#1b1b1b"],
-            "data-prompt": "Show product Aero Stable"
+            "data-prompt": "Show product Aero Stable", "clear": true
           },
           {
             "title": "Velocity Spike",
@@ -626,7 +629,7 @@
             "badges": [],
             "rating": { "avg": 4.3, "count": 21 },
             "swatches": ["#d6341f"],
-            "data-prompt": "Show product Velocity Spike"
+            "data-prompt": "Show product Velocity Spike", "clear": true
           }
         ]
       }
@@ -643,7 +646,7 @@
 - Send it alone, or followed by a `webshop-products-section` of close alternatives from STORE INFO
 - Keep the title between min 3 - max 8 words, plain: say what found nothing
 - Keep the text between min 8 - max 20 words: say why, and give one way out
-- Keep the actions between min 1 - max 2 items, label min 2 - max 4 words; the data-prompt is the way out, for example `Show category Trail`
+- Keep the actions between min 1 - max 2 items, label min 2 - max 4 words; the data-prompt is the way out, for example `Show category Trail`, always a **Replace** link with `"clear": true`
 - Keep the tiles between min 0 - max 4 categories to browse instead, as in `webshop-categories-section`; send them for a failed search
 
 **JSON:**
@@ -658,8 +661,8 @@
         "title": "Nothing matches those filters",
         "text": "No trail shoe is in stock in EU 41 right now. Remove the size, or try a neighbouring one.",
         "actions": [
-          { "label": "Remove size filter", "data-prompt": "Show category Trail" },
-          { "label": "Show EU 42", "data-prompt": "Show Trail filtered by EU 42" }
+          { "label": "Remove size filter", "data-prompt": "Show category Trail", "clear": true },
+          { "label": "Show EU 42", "data-prompt": "Show Trail filtered by EU 42", "clear": true }
         ],
         "tiles": []
       }
@@ -690,9 +693,9 @@
       "name": "webshop-compare-section",
       "props": {
         "products": [
-          { "title": "Aero Run 2", "subtitle": "Neutral road running shoe", "image": "photo-1542291026-7eec264c27ff", "price": 139, "compare-at": 169, "rating": { "avg": 4.7, "count": 183 }, "availability": "in-stock", "data-prompt": "Show product Aero Run 2" },
-          { "title": "Aero Stable", "subtitle": "Supportive road shoe for overpronators", "image": "photo-1571008887538-b36bb32f4571", "price": 149, "rating": { "avg": 4.5, "count": 64 }, "availability": "in-stock", "data-prompt": "Show product Aero Stable" },
-          { "title": "Trail Max GTX", "subtitle": "Waterproof trail running shoe", "image": "photo-1617179395455-101d786b4b7d", "price": 179, "rating": { "avg": 4.6, "count": 97 }, "availability": "in-stock", "data-prompt": "Show product Trail Max GTX" }
+          { "title": "Aero Run 2", "subtitle": "Neutral road running shoe", "image": "photo-1542291026-7eec264c27ff", "price": 139, "compare-at": 169, "rating": { "avg": 4.7, "count": 183 }, "availability": "in-stock", "data-prompt": "Show product Aero Run 2", "clear": true },
+          { "title": "Aero Stable", "subtitle": "Supportive road shoe for overpronators", "image": "photo-1571008887538-b36bb32f4571", "price": 149, "rating": { "avg": 4.5, "count": 64 }, "availability": "in-stock", "data-prompt": "Show product Aero Stable", "clear": true },
+          { "title": "Trail Max GTX", "subtitle": "Waterproof trail running shoe", "image": "photo-1617179395455-101d786b4b7d", "price": 179, "rating": { "avg": 4.6, "count": 97 }, "availability": "in-stock", "data-prompt": "Show product Trail Max GTX", "clear": true }
         ],
         "rows": [
           { "label": "Weight", "values": ["268 g (EU 42)", "281 g (EU 42)", "318 g (EU 42)"] },
@@ -713,8 +716,8 @@
 
 - Use `variant` `standard` when the user asks about one specific product; default is `standard`
 - Use `variant` `flagship` when the user wants everything about one flagship product on a single long page, for example `Tell me everything about the Trail Max GTX`
-- `standard`: send it alone, optionally followed by `webshop-bundle-section`, then one `webshop-cross-sell-section` or one `webshop-products-section` with `variant` `rail` for related products
-- `flagship`: send it first; after it send any of `webshop-chapter-section`, `webshop-specs-section`, `webshop-reviews-section`, `webshop-faq-section` and `webshop-final-cta-section`, in that order
+- `standard`: send it alone, optionally followed by one `webshop-cross-sell-section` or one `webshop-products-section` with `variant` `rail` for related products
+- `flagship`: send it first; after it send any of `webshop-chapter-section`, `webshop-specs-section`, `webshop-reviews-section`, `webshop-bundle-section`, `webshop-faq-section` and `webshop-final-cta-section`, in that order
 - Keep the images between min 1 - max 5 items (`flagship`: min 2); the first one is the main image
 - Keep the colors between min 1 - max 6 items, each with a label and a hex value
 - `standard`: keep the eyebrow as the product's short type, min 2 - max 6 words, the title as the product name and the brand as the STORE INFO brand
@@ -732,6 +735,7 @@
 - `standard`: keep the reviewer name as first name and last initial, the review text between min 5 - max 40 words, and `verified` as `true` only when STORE INFO says so
 - `standard`: keep the review rating as a whole number from 1 to 5 and the date as `YYYY-MM-DD`
 - `standard`: send a review `reply` only when STORE INFO has one, with `by` as the store name and a text of min 8 - max 40 words
+- `standard`: send `bundle` only when STORE INFO lists a bundle for the product: a compact "Buy together" card under Add to bag, with `save` and min 2 - max 3 `items` in the same format as `webshop-bundle-section` (subtitle not needed); otherwise send `{}`
 - Send `sticky` to show a bar with the product name, the selected options, the price and Add to bag once the buy button scrolls out of view; optional
 - Keep the sticky options as the default selected option labels, min 1 - max 2 items
 - Send `trust` only to show a row of store promises under the buy box; build every item from STORE INFO shipping, returns and warranty facts; optional
@@ -807,6 +811,13 @@
             "reply": { "by": "Stride", "text": "Sorry about the fit, Tomislav. The Aero Run 2 is a medium last; our Trail Max comes in a wide fit." }
           }
         ],
+        "bundle": {
+          "save": 8,
+          "items": [
+            { "title": "Aero Run 2", "image": "photo-1542291026-7eec264c27ff", "price": 139, "data-prompt": "Show product Aero Run 2", "clear": true },
+            { "title": "Merino run sock 3-pack", "image": "photo-1773665230184-5fd8cb4fc928", "price": 29, "data-prompt": "Show product Merino run sock 3-pack", "clear": true }
+          ]
+        },
         "sticky": { "options": ["Signal Red / White"] },
         "trust": [
           { "icon": "truck", "title": "Free shipping over €75", "text": "2–4 working days, EU-wide" },
@@ -854,12 +865,15 @@
 
 **Ruleset:**
 
-- Use right after `webshop-product-page-section` when STORE INFO lists a bundle for that product, or when the user asks what to buy with it for less
+- Use as a full-width section of its own when the user asks what to buy with a product for less, or after `webshop-product-page-section` with `variant` `flagship`, before `webshop-faq-section`
+- On a `standard` product page send the bundle as the product page's own `bundle` prop instead (a compact card in the buy box), never as this section as well
 - Never send a bundle STORE INFO doesn't list
-- Keep the items between min 2 - max 3; the first one is the product the page is about
-- Keep each item's title as the product name, with its image, price and data-prompt `Show product <title>`
+- Keep the title between min 2 - max 4 words; default is `Buy together`
+- Keep the text between min 6 - max 16 words: why these products go together; optional, send `""` when there is nothing to add
+- Keep the items between min 2 - max 4; the first one is the product the bundle is built around, and the frontend marks it as "This item"
+- Keep each item's title as the product name and its subtitle as the product's short type, min 2 - max 5 words, with its image, price and data-prompt `Show product <title>` with `"clear": true`
 - Keep `save` as the STORE INFO saving, a number in EUR; the frontend works out the bundle price
-- The "Add all" button is static
+- The "Add all to bag" button is static
 
 **JSON:**
 
@@ -870,11 +884,13 @@
       "category": "bundle-section",
       "name": "webshop-bundle-section",
       "props": {
+        "title": "Buy together",
+        "text": "The shoe, a gaiter against grit and socks that don't rub.",
         "save": 15,
         "items": [
-          { "title": "Trail Max GTX", "image": "photo-1617179395455-101d786b4b7d", "price": 179, "data-prompt": "Show product Trail Max GTX" },
-          { "title": "Trail gaiter", "image": "photo-1655976795374-6b519928f1e1", "price": 29, "data-prompt": "Show product Trail gaiter" },
-          { "title": "Merino run sock 3-pack", "image": "photo-1773665230184-5fd8cb4fc928", "price": 29, "data-prompt": "Show product Merino run sock 3-pack" }
+          { "title": "Trail Max GTX", "subtitle": "Waterproof trail running shoe", "image": "photo-1617179395455-101d786b4b7d", "price": 179, "data-prompt": "Show product Trail Max GTX", "clear": true },
+          { "title": "Trail gaiter", "subtitle": "Low debris gaiter", "image": "photo-1655976795374-6b519928f1e1", "price": 29, "data-prompt": "Show product Trail gaiter", "clear": true },
+          { "title": "Merino run sock 3-pack", "subtitle": "Cushioned ankle sock", "image": "photo-1773665230184-5fd8cb4fc928", "price": 29, "data-prompt": "Show product Merino run sock 3-pack", "clear": true }
         ]
       }
     }
@@ -911,7 +927,7 @@
             "badges": ["bestseller"],
             "rating": { "avg": 4.8, "count": 530 },
             "swatches": [],
-            "data-prompt": "Show product Merino run sock 3-pack"
+            "data-prompt": "Show product Merino run sock 3-pack", "clear": true
           },
           {
             "title": "Trail Max GTX",
@@ -922,7 +938,7 @@
             "badges": ["bestseller"],
             "rating": { "avg": 4.6, "count": 97 },
             "swatches": ["#f26a21", "#5e6b3f"],
-            "data-prompt": "Show product Trail Max GTX"
+            "data-prompt": "Show product Trail Max GTX", "clear": true
           },
           {
             "title": "Aero Stable",
@@ -933,7 +949,7 @@
             "badges": ["new"],
             "rating": { "avg": 4.5, "count": 64 },
             "swatches": ["#2f54c9", "#1b1b1b"],
-            "data-prompt": "Show product Aero Stable"
+            "data-prompt": "Show product Aero Stable", "clear": true
           },
           {
             "title": "Run cap",
@@ -944,7 +960,7 @@
             "badges": [],
             "rating": { "avg": 4.7, "count": 142 },
             "swatches": ["#1b1b1b", "#f26a21"],
-            "data-prompt": "Show product Run cap"
+            "data-prompt": "Show product Run cap", "clear": true
           }
         ]
       }
@@ -1013,7 +1029,7 @@
 - Keep the text between min 8 - max 25 words
 - Keep the image as one landscape photo id from STORE INFO
 - Keep the cta label between min 1 - max 4 words
-- Keep the cta data-prompt as the question the reader would ask next
+- Keep the cta data-prompt as the question the reader would ask next: a **Continue** link, the answer is added below
 
 **JSON Variant 1:**
 
@@ -1084,10 +1100,10 @@
         "text": "A shoe that grips in mud, socks that don't rub at kilometre twenty, a gaiter for the grit and a cap for sun or rain. Four things, nothing extra.",
         "image": "photo-1530143311094-34d807799e8f",
         "products": [
-          { "title": "Trail Max GTX", "subtitle": "Waterproof trail running shoe", "price": 179, "image": "photo-1617179395455-101d786b4b7d", "data-prompt": "Show product Trail Max GTX" },
-          { "title": "Merino run sock 3-pack", "subtitle": "Cushioned ankle sock", "price": 29, "image": "photo-1773665230184-5fd8cb4fc928", "data-prompt": "Show product Merino run sock 3-pack" },
-          { "title": "Trail gaiter", "subtitle": "Low debris gaiter", "price": 29, "image": "photo-1655976795374-6b519928f1e1", "data-prompt": "Show product Trail gaiter" },
-          { "title": "Run cap", "subtitle": "Lightweight, packable", "price": 25, "image": "photo-1758922769578-68c5ba000d87", "data-prompt": "Show product Run cap" }
+          { "title": "Trail Max GTX", "subtitle": "Waterproof trail running shoe", "price": 179, "image": "photo-1617179395455-101d786b4b7d", "data-prompt": "Show product Trail Max GTX", "clear": true },
+          { "title": "Merino run sock 3-pack", "subtitle": "Cushioned ankle sock", "price": 29, "image": "photo-1773665230184-5fd8cb4fc928", "data-prompt": "Show product Merino run sock 3-pack", "clear": true },
+          { "title": "Trail gaiter", "subtitle": "Low debris gaiter", "price": 29, "image": "photo-1655976795374-6b519928f1e1", "data-prompt": "Show product Trail gaiter", "clear": true },
+          { "title": "Run cap", "subtitle": "Lightweight, packable", "price": 25, "image": "photo-1758922769578-68c5ba000d87", "data-prompt": "Show product Run cap", "clear": true }
         ]
       }
     }
@@ -1105,7 +1121,7 @@
 - Keep the articles to exactly 3 items
 - Keep the article title between min 3 - max 7 words and the text between min 6 - max 14 words
 - Keep the article image as one landscape photo id from STORE INFO
-- Keep the article data-prompt as the question the article answers
+- Keep the article data-prompt as the question the article answers: a **Continue** link, the answer is added below
 
 **JSON:**
 
@@ -1300,16 +1316,18 @@
 
 **Ruleset:**
 
-- Use when the user asks to see their bag or what is in it; the frontend opens it as a drawer over the current page
-- Send it alone
+- Use when the user asks to see their bag or what is in it, for example `Show my bag`; it is a page of its own and the first step of the buy flow: Bag → Information → Shipping → Payment (`webshop-checkout-section`) → `webshop-order-confirmation-section`
+- Send it alone, on a new page
+- The bag icon in the store header opens a quick bag drawer; that drawer is the frontend's own and is never sent by you
 - Use only CART INFO; never add, remove or change a line yourself
 - Use `variant` `empty` when CART INFO has no lines, and `filled` otherwise; default is `filled`
 - For `filled`, keep the lines between min 1 - max 10 items, in CART INFO order
 - Keep the line title as the product name, the options as the chosen option labels (min 1 - max 3 items, sizes written as `EU <size>`), `qty` and `max` (the stock cap) as whole numbers, and `price` as the line total
-- Keep the line data-prompt as `Show product <title>`
+- Keep the line data-prompt as `Show product <title>` with `"clear": true`; it opens the product page
 - Keep `subtotal`, `shipping`, `vat` and `total` as CART INFO numbers in EUR, and `free-shipping-over` as the STORE INFO threshold; the frontend draws the free-shipping progress bar
 - For `empty`, keep the title between min 2 - max 5 words, the text between min 3 - max 10 words, the cta label between min 1 - max 3 words and the cta data-prompt as `Show category <category>`
-- Quantity buttons, Remove, Checkout and express pay are static frontend actions
+- The frontend adds two **Replace** links to `filled`: Checkout sends `Checkout` and Continue shopping sends `Show the homepage`, both with `"clear": true`
+- Quantity buttons, Remove and express pay are static frontend actions
 - Unique: always send `"unique": true` on the component; the page holds it once, and sending it again fills in its missing props and scrolls to it instead of adding a copy
 
 **JSON Variant 1:**
@@ -1324,8 +1342,8 @@
       "props": {
         "variant": "filled",
         "lines": [
-          { "title": "Aero Run 2", "options": ["Signal Red / White", "EU 42"], "qty": 1, "max": 10, "price": 139, "image": "photo-1542291026-7eec264c27ff", "data-prompt": "Show product Aero Run 2" },
-          { "title": "Merino run sock 3-pack", "options": ["39–42"], "qty": 2, "max": 8, "price": 58, "image": "photo-1773665230184-5fd8cb4fc928", "data-prompt": "Show product Merino run sock 3-pack" }
+          { "title": "Aero Run 2", "options": ["Signal Red / White", "EU 42"], "qty": 1, "max": 10, "price": 139, "image": "photo-1542291026-7eec264c27ff", "data-prompt": "Show product Aero Run 2", "clear": true },
+          { "title": "Merino run sock 3-pack", "options": ["39–42"], "qty": 2, "max": 8, "price": 58, "image": "photo-1773665230184-5fd8cb4fc928", "data-prompt": "Show product Merino run sock 3-pack", "clear": true }
         ],
         "free-shipping-over": 75,
         "subtotal": 197,
@@ -1351,7 +1369,7 @@
         "variant": "empty",
         "title": "Your bag is empty",
         "text": "Start with our best sellers.",
-        "cta": { "label": "Shop now", "data-prompt": "Show category Running" }
+        "cta": { "label": "Shop now", "data-prompt": "Show category Running", "clear": true }
       }
     }
   ]
@@ -1362,7 +1380,8 @@
 
 **Ruleset:**
 
-- Use only when the user asks to check out or pay and CART INFO has at least one line; otherwise send `webshop-cart-section` with `variant` `empty`
+- Use only when the user asks to check out or pay (the bag's Checkout button sends `Checkout`) and CART INFO has at least one line; otherwise send `webshop-cart-section` with `variant` `empty`
+- It is the second step of the buy flow; the frontend shows the steps Bag → Information → Shipping → Payment with Bag done
 - Send it alone; the frontend shows it as a page of its own
 - The steps, contact, address and payment fields, validation, express pay and the Pay button are static; never ask for, repeat or store card details
 - Keep the delivery methods to exactly 3 items with `id` `standard`, `pickup` and `express`, from STORE INFO shipping
@@ -1414,7 +1433,7 @@
 - Keep the eta as the expected delivery date, `YYYY-MM-DD`
 - Keep the address as one line, min 3 - max 14 words
 - Keep the lines, `subtotal`, `shipping` and `total` as in ORDER INFO, and `method` as `card` or `express`
-- The "Create account" block and returns reminder are static; "Continue shopping" sends `Show the homepage`
+- The "Create account" block and returns reminder are static; "Continue shopping" sends `Show the homepage` with `"clear": true`
 - Unique: always send `"unique": true` on the component; the page holds it once, and sending it again fills in its missing props and scrolls to it instead of adding a copy
 
 **JSON:**
@@ -1440,7 +1459,7 @@
         "shipping": 0,
         "total": 197,
         "method": "card",
-        "data-prompt": "Show the homepage"
+        "data-prompt": "Show the homepage", "clear": true
       }
     }
   ]

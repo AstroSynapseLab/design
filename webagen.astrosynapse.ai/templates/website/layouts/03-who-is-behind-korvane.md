@@ -139,7 +139,15 @@ A visitor wants to know the people before the product: who leads the company, wh
         "props": {
           "heading": "Work on real silicon.",
           "sur-heading": "Careers",
-          "sub-heading": "Small senior teams, honest recommendations and chips that ship. Open roles are published on our website."
+          "sub-heading": "Small senior teams, honest recommendations and chips that ship. Open roles are published on our website.",
+          "ctas": [
+            {
+              "label": "Apply for a role",
+              "href": "#",
+              "data-prompt": "I'd like to apply for a role",
+              "clear": true
+            }
+          ]
         }
       }
     ]
@@ -191,7 +199,12 @@ A visitor wants to know the people before the product: who leads the company, wh
             "paragraph": []
           },
           "pills": [],
-          "cta": "Book a discovery call"
+          "cta": {
+            "label": "Book a discovery call",
+            "href": "#",
+            "data-prompt": "I'd like to book a discovery call",
+            "clear": true
+          }
         }
       }
     ]

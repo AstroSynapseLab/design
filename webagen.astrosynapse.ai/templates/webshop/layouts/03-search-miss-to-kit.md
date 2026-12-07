@@ -21,11 +21,13 @@ A shopper filters to a size that's sold out, recovers with a neighbouring size a
           "actions": [
             {
               "label": "Remove size filter",
-              "data-prompt": "Show category Trail"
+              "data-prompt": "Show category Trail",
+              "clear": true
             },
             {
               "label": "Show EU 42",
-              "data-prompt": "Show Trail filtered by EU 42"
+              "data-prompt": "Show Trail filtered by EU 42",
+              "clear": true
             }
           ],
           "tiles": []
@@ -60,11 +62,13 @@ A shopper filters to a size that's sold out, recovers with a neighbouring size a
           "subcategories": [
             {
               "label": "All",
-              "data-prompt": "Show category Running"
+              "data-prompt": "Show category Running",
+              "clear": true
             },
             {
               "label": "Road",
-              "data-prompt": "Show category Road"
+              "data-prompt": "Show category Road",
+              "clear": true
             },
             {
               "label": "Trail",
@@ -72,7 +76,8 @@ A shopper filters to a size that's sold out, recovers with a neighbouring size a
             },
             {
               "label": "Track",
-              "data-prompt": "Show category Track"
+              "data-prompt": "Show category Track",
+              "clear": true
             }
           ],
           "filters": [
@@ -139,7 +144,8 @@ A shopper filters to a size that's sold out, recovers with a neighbouring size a
                 "#f26a21",
                 "#5e6b3f"
               ],
-              "data-prompt": "Show product Trail Max GTX"
+              "data-prompt": "Show product Trail Max GTX",
+              "clear": true
             }
           ]
         }
@@ -173,28 +179,32 @@ A shopper filters to a size that's sold out, recovers with a neighbouring size a
               "subtitle": "Waterproof trail running shoe",
               "price": 179,
               "image": "photo-1617179395455-101d786b4b7d",
-              "data-prompt": "Show product Trail Max GTX"
+              "data-prompt": "Show product Trail Max GTX",
+              "clear": true
             },
             {
               "title": "Merino run sock 3-pack",
               "subtitle": "Cushioned ankle sock",
               "price": 29,
               "image": "photo-1773665230184-5fd8cb4fc928",
-              "data-prompt": "Show product Merino run sock 3-pack"
+              "data-prompt": "Show product Merino run sock 3-pack",
+              "clear": true
             },
             {
               "title": "Trail gaiter",
               "subtitle": "Low debris gaiter",
               "price": 29,
               "image": "photo-1655976795374-6b519928f1e1",
-              "data-prompt": "Show product Trail gaiter"
+              "data-prompt": "Show product Trail gaiter",
+              "clear": true
             },
             {
               "title": "Run cap",
               "subtitle": "Lightweight, packable",
               "price": 25,
               "image": "photo-1758922769578-68c5ba000d87",
-              "data-prompt": "Show product Run cap"
+              "data-prompt": "Show product Run cap",
+              "clear": true
             }
           ]
         }

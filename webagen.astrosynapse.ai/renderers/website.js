@@ -13,6 +13,7 @@
   const list = (v) => (Array.isArray(v) ? v : typeof v === "string" && v ? v.split(",").map((x) => x.trim()).filter(Boolean) : []);
   // A link object or a plain prompt; a link with "clear": true starts a new page (data-clear), other values are ignored
   const P = (s) => { const o = s && typeof s === "object" ? s : { "data-prompt": s }; return o["data-prompt"] ? ` data-prompt="${esc(o["data-prompt"])}"${o.clear === true ? ' data-clear="true"' : ""}` : ""; };
+  const CTA = (c, fallback) => (c && typeof c === "object" ? c : { label: c, "data-prompt": fallback }); // a cta: link object, or a legacy label string
   const H = (s) => (s && s !== "#" ? ` data-href="${esc(s)}"` : ""); // "#" = no link
 
   /* Tabler icons (paths inline; the live site uses @tabler/icons-react) */
@@ -78,11 +79,11 @@
   const CARD_BG = [tw`website-card-2`, tw`website-card-1`, tw`website-card-3`, tw`website-card-mesh`];
   def("website-products-section", (p) => { const cards = p["product-cards"] || []; return `<div class="${CONTAINER} flex flex-col py-16">
     <div class="mb-8 flex flex-col gap-4 md:mb-10 md:flex-row md:items-end md:justify-between md:gap-8"><div class="flex min-w-0 flex-1 flex-col items-start">${p["sur-heading"] ? `<span class="mb-3 font-plex-mono text-xs font-medium uppercase tracking-widest text-brand-cyan md:mb-4">${esc(p["sur-heading"])}</span>` : ""}<h2 class="text-foreground max-w-3xl break-words font-inter text-4xl font-semibold leading-tight tracking-tighter sm:text-5xl md:text-6xl">${esc(p["main-heading"])}</h2></div><span class="website-st-code shrink-0 font-plex-mono text-xs uppercase tracking-widest text-muted-foreground md:mb-1.5"></span></div>
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">${cards.map((c, i) => `<div class="flex ${i === cards.length - 1 && cards.length % 2 ? "md:col-span-2" : ""}"><article class="hover:website-card-glow group relative flex min-h-80 w-full flex-col overflow-hidden rounded-3xl border border-foreground/10 bg-card p-6 text-foreground transition-all duration-300 ease-out hover:border-brand-cyan/40 md:min-h-96 md:p-7 ${CARD_BG[i % CARD_BG.length]}">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">${cards.map((c, i) => `<div class="flex ${i === cards.length - 1 && cards.length % 2 ? "md:col-span-2" : ""}">${(k => `<a href="#"${P(k)}${H(k.href)} aria-label="${esc(c.title)}" class="flex w-full" style="text-decoration:none">`)(CTA(c.cta, `Tell me about ${c.title}`))}<article class="cursor-pointer hover:website-card-glow group relative flex min-h-80 w-full flex-col overflow-hidden rounded-3xl border border-foreground/10 bg-card p-6 text-foreground transition-all duration-300 ease-out hover:border-brand-cyan/40 md:min-h-96 md:p-7 ${CARD_BG[i % CARD_BG.length]}">
       <span class="pointer-events-none absolute inset-0 bg-gradient-to-br from-brand-cyan/15 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></span><span class="absolute right-5 top-4 font-plex-mono text-xs tracking-widest text-muted-foreground">${pad(i + 1, 3)}</span>
       <div class="relative mt-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-2"><h3 class="text-foreground min-w-0 break-words font-inter text-3xl font-semibold tracking-tighter lg:text-4xl">${esc(c.title)}</h3>${c.badge ? `<span class="${STATUS}">${esc(c.badge)}</span>` : ""}</div>
       <p class="relative mb-5 mt-4 max-w-md text-sm text-foreground/70 sm:text-base">${esc(c["sub-title"])}</p>
-      ${c.cta ? `<span class="relative inline-flex items-center gap-2 font-plex-mono text-xs uppercase tracking-widest text-brand-cyan mt-auto pt-8">${esc(c.cta)}${I.right("tabler-icon h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1")}</span>` : ""}</article></div>`).join("")}</div></div>`; });
+      ${c.cta ? `<span class="relative inline-flex self-start items-center gap-2 font-plex-mono text-xs uppercase tracking-widest text-brand-cyan mt-auto pt-8">${esc(CTA(c.cta).label)}${I.right("tabler-icon h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1")}</span>` : ""}</article></a></div>`).join("")}</div></div>`; });
 
   /* ---------- 4. Heading ---------- */
   def("website-heading-section", (p) => `<div class="${CONTAINER} flex flex-col items-start py-16">${p["sur-heading"] ? `<span class="website-st-code mb-3 font-plex-mono text-xs uppercase tracking-widest text-muted-foreground md:mb-4">${esc(p["sur-heading"])}</span>` : ""}
@@ -116,7 +117,7 @@
       ${(L.numbered || []).length ? `<h3 class="${H3}">How it works</h3>${numbered(L.numbered)}` : ""}
       ${(L.bullet || []).length ? bullets(L.bullet) : ""}${labeled([...(L.labeled || []), ...(L.rich || [])])}
       ${bot.title ? `<h3 class="${H3}">${esc(bot.title)}</h3>` : ""}${bot.text ? `<p class="${PARA}">${esc(bot.text)}</p>` : ""}
-      ${pills(p.pills)}${p.cta ? button(p.cta, `${p["main-heading"]}: ${p.cta}`, "", "mt-6") : ""}</div></article>`; });
+      ${pills(p.pills)}${(() => { const cs = (p.ctas || (p.cta ? [p.cta] : [])).map(c => CTA(c, `${p["main-heading"]}: ${c}`)); return cs.length ? `<div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">${cs.map((c, i) => i === 0 ? button(c.label, c, c.href) : `<a href="#"${P(c)}${H(c.href)} class="inline-flex items-center gap-2 font-plex-mono text-xs uppercase tracking-widest text-brand-cyan hover:underline">${esc(c.label)}${I.right("tabler-icon h-3.5 w-3.5")}</a>`).join("")}</div>` : ""; })()}</div></article>`; });
 
   /* ---------- 8. List (card-items = grid of cards, list-items = text rows) ---------- */
   // Grid (card-items) and List (list-items) share one drawing: card-items draw the grid.
@@ -137,7 +138,7 @@
     ${p["sub-heading"] ? `<p class="mb-6 max-w-2xl break-words text-base leading-normal text-foreground/70 sm:text-lg md:mb-8 md:text-xl">${esc(p["sub-heading"])}</p>` : ""}
     ${(L.paragraph || []).map((x) => `${x.title ? `<h3 class="${H3}">${esc(x.title)}</h3>` : ""}<p class="${PARA}">${esc(x.text)}</p>`).join("")}
     ${(L.numbered || []).length ? numbered(L.numbered) : ""}${(L.bullet || []).length ? bullets(L.bullet) : ""}${labeled(L.rich || [])}
-    ${pills(p.pills)}${p.cta ? button(p.cta, `${sur || p["main-heading"]}: ${p.cta}`, "", "mt-6") : ""}</div></article>`; });
+    ${pills(p.pills)}${p.cta ? (c => button(c.label, c, c.href, "mt-6"))(CTA(p.cta, `${sur || p["main-heading"]}: ${p.cta}`)) : ""}</div></article>`; });
 
   /* ---------- 10. FAQ ---------- */
   def("website-faq-section", (p) => `<div class="website-void"><div class="${CONTAINER} flex flex-col py-12 sm:py-16 md:py-20"><div class="flex flex-col"><h2 class="${H2}">${esc(p.heading)}</h2>${p["sub-heading"] ? `<p class="mt-4 ${LEAD}">${esc(p["sub-heading"])}</p>` : ""}</div>

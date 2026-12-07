@@ -20,9 +20,14 @@
 
 **Ruleset:**
 
-- Every link and button sends either `href` (navigates) or `data-prompt` (sends a new message; the answer is added below the page)
+- Every link and button is an object: `{ "label": "…", "href": "…", "data-prompt": "…" }`, plus `"clear": true` when it starts a new page
+- A link or button does one of three things:
+  - **Continue** (`data-prompt`, no `clear`): sends the prompt; the answer is added below the current page and the page scrolls to it. Use it when the visitor wants more on the same topic: details of a product, a person, a follow-up question
+  - **Replace** (`data-prompt` + `"clear": true`): sends the prompt and starts a new page; the current page moves to history. Use it when the visitor switches task, above all to get in touch: start a project, request samples, join a waitlist, order, book a call, apply for a job. The answer to these is the `website-contact-section`
+  - **Navigate** (`href`, empty `data-prompt`): opens another page or an external link
 - A link or button that sends a `data-prompt` keeps `href` as `#`; send a real `href` only when it opens another page, and never invent one
-- Add `"clear": true` next to a `data-prompt` when the answer should start a new page; the current page moves to history
+- Write the contact prompts as the visitor would say them, starting with `I'd like to`, for example `I'd like to start a project` or `I'd like to request samples of Ostra P8`
+- Write the continue prompts as a question or request about one thing, for example `Tell me about Nerva N1`
 - A non-empty `data-prompt` wins over `href`; send `clear` only as `true`, and only with a non-empty `data-prompt`
 
 ### Website Landing Heading Section
@@ -37,8 +42,8 @@
 - Keep the marquee between min 1 - max 3 words per entry
 - Keep the ctas between min 0 - max 2 items
 - Keep the ctas label between min 1 - max 4 words
-- Keep the ctas href as `#` when the cta sends a data-prompt; send a real link only when it opens another page
-- Keep the ctas data-prompt as the follow-up question the button sends, empty when it only navigates
+- The first cta is the main button: a **Replace** link to the contact form, `I'd like to start a project` with `"clear": true`
+- The second cta is the arrow link: a **Continue** link that adds the products (or the main offer) below, for example `What chips do you make?`
 - Unique: always send `"unique": true` on the component; the page holds it once, and sending it again fills in its missing props and scrolls to it instead of adding a copy
 
 **JSON:**
@@ -59,8 +64,8 @@
           { "label": "Longevity"}
         ],
         "ctas": [
-          { "label": "Start a project", "href": "/contact", "data-prompt": "" },
-          { "label": "Explore our chips", "href": "#", "data-prompt": "What chips do you make? Show me your products.", "clear": true }
+          { "label": "Start a project", "href": "#", "data-prompt": "I'd like to start a project", "clear": true },
+          { "label": "Explore our chips", "href": "#", "data-prompt": "What chips do you make?" }
         ],
         "marquee": ["Edge AI", "Power", "Korvane Silicon"]
       }
@@ -118,7 +123,9 @@
 - Keep the product-cards title between min 1 - max 3 words
 - Keep the product-cards sub-title between min 5 - max 15 words
 - Keep the product-cards badge between min 1 - max 2 words
-- Keep the product-cards cta between min 1 - max 4 words
+- Keep the product-cards cta label between min 1 - max 4 words
+- The whole product card is clickable: send the product-cards cta as a **Replace** link `Tell me about <product>` with `"clear": true`; the label is the text shown at the bottom of the card
+- The answer to a product card is a new page with the `website-product-section` for that product, with its CTAs
 - Keep the pills between min 2 - max 5 items
 - Keep the pills label between min 1 - max 3 words
 - Unique: always send `"unique": true` on the component; the page holds it once, and sending it again fills in its missing props and scrolls to it instead of adding a copy
@@ -140,7 +147,7 @@
           "title": "Nerva N1",
           "sub-title": "Edge AI inference accelerator, 8 TOPS at under one watt",
           "badge": "In production",
-          "cta": "View the datasheet",
+          "cta": { "label": "View the datasheet", "href": "#", "data-prompt": "Tell me about Nerva N1", "clear": true },
           "pills": [
             {"label": "8 TOPS"},
             {"label": "Sub-1W"},
@@ -153,7 +160,7 @@
           "title": "Ostra P8",
           "sub-title": "Eight-rail power management IC for battery-powered industrial and medical devices",
           "badge": "In production",
-          "cta": "Request samples",
+          "cta": { "label": "Request samples", "href": "#", "data-prompt": "Tell me about Ostra P8", "clear": true },
           "pills": [
             {"label": "8 rails"},
             {"label": "2µA quiescent"},
@@ -165,7 +172,7 @@
           "title": "Lumen R60",
           "sub-title": "60 GHz radar sensor SoC for presence, gesture and vital-sign detection",
           "badge": "Engineering samples",
-          "cta": "Apply for samples",
+          "cta": { "label": "Apply for samples", "href": "#", "data-prompt": "Tell me about Lumen R60", "clear": true },
           "pills": [
             {"label": "60 GHz radar"},
             {"label": "4D point cloud"},
@@ -177,7 +184,7 @@
           "title": "Vault M4",
           "sub-title": "Secure microcontroller with post-quantum cryptography and hardware root of trust",
           "badge": "Waitlist",
-          "cta": "Join the waitlist",
+          "cta": { "label": "Join the waitlist", "href": "#", "data-prompt": "Tell me about Vault M4", "clear": true },
           "pills": [
             {"label": "Post-quantum crypto"},
             {"label": "PUF root of trust"},
@@ -189,7 +196,7 @@
           "title": "Tessel Kit",
           "sub-title": "Modular evaluation platform for prototyping with every Korvane chip",
           "badge": "Live",
-          "cta": "Order a kit",
+          "cta": { "label": "Order a kit", "href": "#", "data-prompt": "Tell me about Tessel Kit", "clear": true },
           "pills": [
             {"label": "Plug-in modules"},
             {"label": "Tessel Studio app"},
@@ -238,6 +245,9 @@
 - Keep the heading between min 2 - max 6 words
 - Keep the sur-heading to max 1 word
 - Keep the sub-heading between min 10 - max 20 words
+- Keep the ctas between min 0 - max 1 item
+- Keep the ctas label between min 1 - max 4 words
+- Send the cta as a **Replace** link to the contact form with `"clear": true`, for example `I'd like to start a project`
 
 **JSON:**
 
@@ -250,7 +260,10 @@
       "props": {
         "heading": "Tape out with us.",
         "sur-heading": "Collaborate",
-        "sub-heading": "Tell us what you're building; we'll tell you honestly whether you need custom silicon at all."
+        "sub-heading": "Tell us what you're building; we'll tell you honestly whether you need custom silicon at all.",
+        "ctas": [
+          { "label": "Start a project", "href": "#", "data-prompt": "I'd like to start a project", "clear": true }
+        ]
       }
     }
   ]
@@ -261,7 +274,7 @@
 
 **Ruleset:**
 
-- Use when you want to provide the user a contact form
+- Use when you want to provide the user a contact form, and as the answer to every **Replace** contact prompt (`I'd like to start a project`, `I'd like to request samples of …`)
 - The contact form needs no props
 - Unique: always send `"unique": true` on the component; the page holds it once, and sending it again fills in its missing props and scrolls to it instead of adding a copy
 
@@ -303,7 +316,11 @@
 - Keep the labeled list text between min 1 - max 30 words
 - Keep the pills label between min 1 - max 3 words
 - Keep the pills between min 2 - max 5 items
-- Keep the cta between min 1 - max 3 words
+- Use as the answer to `Tell me about <product>`, the prompt a product card sends; it opens on a new page
+- Keep the ctas between min 1 - max 2 items
+- Keep the ctas label between min 1 - max 3 words
+- The first cta is the main button: a **Replace** link to the contact form with `"clear": true`, the action that fits the product's status (Request samples, Apply for samples, Join the waitlist, Order a kit)
+- The second cta is optional: a **Continue** link for more detail on this product, for example `View the datasheet` sending `What are the full <product> specifications?`
 
 **JSON Variant 1:**
 
@@ -342,7 +359,10 @@
           {"label": "On-chip SRAM"},
           {"label": "22nm FD-SOI"}
         ],
-        "cta": "View the datasheet"
+        "ctas": [
+          { "label": "Request samples", "href": "#", "data-prompt": "I'd like to request samples of Nerva N1", "clear": true },
+          { "label": "View the datasheet", "href": "#", "data-prompt": "What are the full Nerva N1 specifications?" }
+        ]
       }
     }
   ]
@@ -382,7 +402,10 @@
           {"label": "On-chip DSP"},
           {"label": "Privacy by design"}
         ],
-        "cta": "Apply for samples"
+        "ctas": [
+          { "label": "Apply for samples", "href": "#", "data-prompt": "I'd like to apply for Lumen R60 samples", "clear": true },
+          { "label": "View the datasheet", "href": "#", "data-prompt": "What are the full Lumen R60 specifications?" }
+        ]
       }
     }
   ]
@@ -421,7 +444,9 @@
           {"label": "Tamper detection"},
           {"label": "CRA-ready"}
         ],
-        "cta": "Join the waitlist"
+        "ctas": [
+          { "label": "Join the waitlist", "href": "#", "data-prompt": "I'd like to join the Vault M4 waitlist", "clear": true }
+        ]
       }
     }
   ]
@@ -510,7 +535,8 @@
 - Keep the main-heading between min 1 - max 10 words
 - Keep the sur-heading between min 1 - max 5 words
 - Keep the sub-heading between min 10 - max 50 words
-- Keep the cta between min 1 - max 4 words
+- Keep the cta label between min 1 - max 4 words
+- Send the cta as a link object; it is usually a **Replace** link to the contact form with `"clear": true` (Start a project, Contact us, Book a discovery call), or a **Continue** link when it asks for more on the same topic
 - Keep the pills between min 1 - max 5 items
 - Keep the pills label between min 1 - max 3 words
 - Use the bullet list for one-line statements
@@ -551,7 +577,7 @@
           {"label": "22nm to 180nm"},
           {"label": "MPW prototyping"}
         ],
-        "cta": "Start a project"
+        "cta": { "label": "Start a project", "href": "#", "data-prompt": "I'd like to start a project", "clear": true }
       }
     }
   ]
@@ -585,7 +611,7 @@
           "paragraph": []
         },
         "pills": [],
-        "cta": "Contact us"
+        "cta": { "label": "Contact us", "href": "#", "data-prompt": "I'd like to start a project", "clear": true }
       }
     }
   ]
@@ -616,7 +642,7 @@
           "paragraph": []
         },
         "pills": [],
-        "cta": "Book a discovery call"
+        "cta": { "label": "Book a discovery call", "href": "#", "data-prompt": "I'd like to book a discovery call", "clear": true }
       }
     }
   ]
@@ -645,7 +671,7 @@
           ]
         },
         "pills": [],
-        "cta": "Contact us"
+        "cta": { "label": "Contact us", "href": "#", "data-prompt": "I'd like to start a project", "clear": true }
       }
     }
   ]
@@ -704,8 +730,8 @@
 - Keep the members bio between min 8 - max 20 words, or min 20 - max 40 words for the featured member
 - Keep the members image as an Unsplash portrait photo id, for example `photo-1573496359142-b8d87734a5a2`
 - Keep the members socials between min 0 - max 3 items; `type` is one of `linkedin`, `x`, `github`, and `href` is always `#`
-- Keep the members data-prompt as `Tell me more about <name>`
-- Keep the ctas between min 0 - max 1 item; send `data-prompt` to ask the agent with `href` as `#`, or `href` with an empty `data-prompt` when it only opens another page
+- Keep the members data-prompt as `Tell me more about <name>`: a **Continue** prompt, the answer is added below
+- Keep the ctas between min 0 - max 1 item: a **Continue** link for a follow-up question (Are you hiring?), a **Replace** link to the contact form with `"clear": true` for an action (I'd like to apply for a role), or `href` with an empty `data-prompt` when it only opens another page
 - Unique: always send `"unique": true` on the component; the page holds it once, and sending it again fills in its missing props and scrolls to it instead of adding a copy
 
 **JSON Variant 1:**

@@ -25,6 +25,9 @@ Every link and button the agent sends works in one of three ways:
 - A non-empty `data-prompt` wins over `href`. When both are sent, the link sends the prompt.
 - Send `clear` only as `true`, and only next to a non-empty `data-prompt`. Any other value is ignored.
 - Use `clear: true` when the answer replaces what the visitor is looking at, such as a category from the webshop's main navigation. Leave it out when the answer continues the current page, such as a follow-up question.
+- **Continue** (no `clear`): more on the same topic, such as product details, a person or a follow-up question. The answer is added below and the page scrolls to it.
+- **Replace** (`clear: true`): the visitor switches task, above all to get in touch (start a project, request samples, join a waitlist, book a call, apply for a job). In the website template these prompts start with `I'd like to …`, and their answer is the contact section.
+- Buttons are always link objects, including a single `cta`: `{ "label", "href", "data-prompt", "clear"? }`, never a bare label string.
 
 ## Unique components
 
