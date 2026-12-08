@@ -82,7 +82,7 @@ The shared building blocks every component is made of, drawn with the live Strid
 
 ## Athlete photography
 
-The first-visit landing page (`webshop-athlete-picker-section`, `prototype/landing.html`) shows one athlete at a time, as a lookbook.
+The first-visit landing page (`prototype/landing.html`) is a static page, not a component the agent sends. It shows one athlete at a time, as a lookbook.
 
 - **Photos:** full-length studio shots, head to toe with about 3.5% margin, 1200 px high. The backdrop is flattened to the studio grey `#e7e4de` so every athlete looks like part of one shoot; the photo's side edges fade into the grey
 - **Name:** the athlete's name sits behind the photo in Barlow Condensed 800, 20vw, in `#f6f4f0`

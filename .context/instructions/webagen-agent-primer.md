@@ -43,4 +43,4 @@ Some components appear on a page only once. Their JSON examples carry `"unique":
 | Template | Unique components |
 |---|---|
 | website | `website-landing-heading-section`, `website-products-section`, `website-contact-section`, `website-faq-section`, `website-team-section` |
-| webshop | `webshop-athlete-picker-section`, `webshop-landing-heading-section`, `webshop-categories-section` (`4-up` and `8-up`), `webshop-faq-section`, `webshop-cart-section`, `webshop-checkout-section`, `webshop-order-confirmation-section` |
+| webshop | `webshop-landing-heading-section`, `webshop-categories-section` (`4-up` and `8-up`), `webshop-faq-section`, `webshop-cart-section`, `webshop-checkout-section`, `webshop-order-confirmation-section` |

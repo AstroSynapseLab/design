@@ -1136,7 +1136,7 @@ No bundles are listed yet. Neither `webshop-bundle-section` nor the `bundle` pro
 
 ## 10. Athletes
 
-The first-visit landing page (`stride-athlete-picker`) shows these athletes in this order. Each photo is a full-length studio shot on the store's studio grey (`#e7e4de`); `x` and `y` place an item's pin on the photo in % from the top left, and `crop` is the size of its square close-up in % of the photo height.
+The static first-visit landing page (`prototype/landing.html`) shows these athletes in this order. Each photo is a full-length studio shot on the store's studio grey (`#e7e4de`); `x` and `y` place an item's pin on the photo in % from the top left, and `crop` is the size of its square close-up in % of the photo height.
 
 The photos in `public/athletes/` are moodboard references for the prototype (the footballer is from Unsplash) and must be replaced with licensed photography before launch.
 
