@@ -764,3 +764,32 @@ a:hover{text-decoration:underline;text-underline-offset:3px}
 .scope .s-buy{position:static}
 .scope .co-form.is-static{pointer-events:none}
 .scope .chapter{border-top:0;padding-block:var(--s-5)}
+
+/* ---------- Guided flows: why hint · ask · match ---------- */
+.card-why{font-size:var(--t-xs);color:var(--fg-2);display:flex;gap:6px;align-items:baseline}
+.card-why::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--accent);transform:translateY(-1px)}
+.section.ask{padding-block:var(--s-5)}
+.ask-box{display:grid;gap:var(--s-3);max-width:720px;padding:var(--s-5);border:1px solid var(--line);border-radius:var(--r-lg);background:var(--bg-2)}
+.ask-q{margin:0}
+.ask-t{margin:-4px 0 0}
+.ask-opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ask-opts .pill{color:var(--fg);text-decoration:none}
+.ask-opts .pill.is-active{color:var(--accent-2-fg)}
+.ask-opts.is-price .pill{font-variant-numeric:tabular-nums}
+.ask-opts .variant{display:inline-grid;place-items:center;color:var(--fg);text-decoration:none}
+.ask-form{display:flex;gap:8px}
+.ask-form .input{flex:1;min-width:0;background:var(--surface)}
+.ask-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ask-go:disabled{opacity:.45;cursor:not-allowed}
+.match{display:grid;gap:var(--s-6);grid-template-columns:1fr;align-items:center}
+@media (min-width:860px){.match{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.match-media{--card-ratio:1/1}
+.match-copy{display:grid;gap:var(--s-4);align-content:start}
+.match-copy .h1{margin:4px 0 2px}
+.match-copy .h1 a{color:inherit;text-decoration:none}
+.match-eyebrow{color:var(--accent);font-weight:600}
+.match-eyebrow.is-closest{color:var(--fg-2)}
+.match-why{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.match-why li{display:flex;gap:10px;align-items:flex-start;font-size:var(--t-sm)}
+.match-why svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--ok)}
+.match-cta{justify-self:start}

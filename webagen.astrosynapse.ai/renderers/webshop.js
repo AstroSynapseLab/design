@@ -47,7 +47,7 @@
         <div class="card-badges">${badges(p)}</div>
         <button class="icon-btn card-wish"${A("Save to wishlist")} aria-label="Save ${esc(p.title)} to wishlist">♡</button>
         ${p["quick-view"] ? `<button class="btn btn-secondary btn-sm btn-block card-quick" data-local data-qv="${esc(qvId(p))}">Quick view</button>` : ""}</div>
-      <div class="card-body"><div class="card-title"><a href="#"${P(p)}>${esc(p.title)}</a></div><div class="card-sub">${esc(sub)}</div>
+      <div class="card-body"><div class="card-title"><a href="#"${P(p)}>${esc(p.title)}</a></div><div class="card-sub">${esc(sub)}</div>${p.why ? `<div class="card-why">${esc(p.why)}</div>` : ""}
         ${price(p)}${swh}${rating(p.rating)}</div></article>${quickView(p)}`;
   };
   const grid = (ps, cls = "") => `<div class="grid ${cls}">${(ps || []).map((p) => card(p)).join("")}</div>`;
@@ -190,6 +190,47 @@
   def("webshop-cross-sell-section", (p) => `<section class="section"><div class="container">${head(p.title || "Complete the kit")}${grid(p.products)}</div></section>`);
 
   def("webshop-reviews-section", (p) => `<div class="container">${reviewsBlock(p.rating, p.dist, p.reviews)}</div>`);
+
+  /* ---------- guided flows: ask · match · deals ---------- */
+  // Ask: one question per response, always the last block; blocks stack and earlier ones stay usable.
+  // single / price / size send an option's data-prompt on click. multi: chips toggle locally (data-local) and the
+  // confirm button's data-prompt becomes the picked answers joined into one sentence. text: the typed answer
+  // becomes the send button's data-prompt. No step counters, no progress: the backend owns the flow.
+  const askOpt = (o, cls) => `<a class="${cls}" href="#"${P(o)}>${esc(o.label)}</a>`;
+  def("webshop-ask-section", (p) => {
+    const os = p.options || [], kind = p.input || "single";
+    const opts = kind === "size" ? `<div class="variants ask-opts">${os.map((o) => askOpt(o, "variant")).join("")}</div>`
+      : kind === "multi" ? `<div class="ask-opts">${os.map((o) => `<button type="button" class="pill" data-local data-ask-pick="${esc(o["data-prompt"])}" aria-pressed="false">${esc(o.label)}</button>`).join("")}</div>`
+      : kind === "text" ? `<form class="ask-form" data-local onsubmit="return false"><input class="input" data-local data-ask-text aria-label="${esc(p.question)}" placeholder="Type your answer" autocomplete="off"><button type="submit" class="btn btn-primary ask-go" disabled>Send</button></form>${os.length ? `<div class="ask-opts"><span class="small muted">Or pick</span>${os.map((o) => askOpt(o, "pill")).join("")}</div>` : ""}`
+      : `<div class="ask-opts${kind === "price" ? " is-price" : ""}">${os.map((o) => askOpt(o, "pill")).join("")}</div>`;
+    const go = kind === "multi" ? `<button type="button" class="btn btn-primary ask-go" disabled>Continue</button>` : "";
+    const skip = p.skip && p.skip["data-prompt"] ? `<a class="btn btn-ghost btn-sm ask-skip" href="#"${P(p.skip)}>${esc(p.skip.label)}</a>` : "";
+    return `<section class="section ask" data-input="${esc(kind)}"><div class="container"><div class="ask-box">
+      <h2 class="h3 ask-q">${esc(p.question)}</h2>${p.text ? `<p class="small muted ask-t">${esc(p.text)}</p>` : ""}${opts}${go || skip ? `<div class="ask-foot">${go}${skip}</div>` : ""}</div></div></section>`;
+  }, {
+    script: `document.addEventListener('click',function(e){var b=e.target.closest('[data-ask-pick]');if(!b)return;var on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.classList.toggle('is-active',on);
+var box=b.closest('.ask-box'),go=box.querySelector('.ask-go'),s=[].slice.call(box.querySelectorAll('[data-ask-pick][aria-pressed=true]')).map(function(x){return x.dataset.askPick.trim().replace(/[.!]+$/,'')}).filter(Boolean);
+var t=s.length<2?s.join(''):s.slice(0,-1).join(', ')+' and '+s[s.length-1];if(t)go.setAttribute('data-prompt',t);else go.removeAttribute('data-prompt');go.disabled=!t});
+document.addEventListener('input',function(e){var i=e.target.closest('[data-ask-text]');if(!i)return;var go=i.form.querySelector('.ask-go'),v=i.value.trim();if(v)go.setAttribute('data-prompt',v);else go.removeAttribute('data-prompt');go.disabled=!v})`,
+  });
+
+  // Match: the one best product for the filled Buy slots, in stock in the chosen size (preselected)
+  const euSize = (s) => (/^eu\b/i.test(String(s)) ? String(s) : "EU " + s);
+  def("webshop-match-section", (p) => {
+    const x = p.product || {}, size = p.size ? euSize(p.size) : "";
+    const check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5L19 7"/></svg>';
+    return `<section class="section"><div class="container"><div class="match">
+      <div class="card-media match-media"><img src="${img(x.image, 900, 900)}" alt="${esc(x.title)}" loading="lazy"><div class="card-badges">${badges(x)}</div></div>
+      <div class="match-copy"><div class="eyebrow match-eyebrow${p.eyebrow === "Closest fit" ? " is-closest" : ""}">${esc(p.eyebrow || "Your match")}</div>
+       <div><h2 class="h1"><a href="#"${N("Show product " + x.title)}>${esc(x.title)}</a></h2><div class="small muted">${esc(x.subtitle)}</div></div>
+       <div class="sg-row">${rating(x.rating)}</div>${price(x, "price-lg")}
+       <ul class="match-why">${(p.reasons || []).map((r) => `<li>${check}<span>${esc(r)}</span></li>`).join("")}</ul>
+       ${size ? `<div class="opt"><div class="label">Size · <b>${esc(size)}</b></div><div class="variants"><button class="variant is-active"${A("Choose size " + size)}>${esc(size)}</button></div></div>` : ""}
+       <a class="btn btn-primary btn-lg match-cta" href="#"${P(p.cta)}>${esc(p.cta?.label || "Add to bag")} · ${money(x.price)}</a></div></div></div></section>`;
+  });
+
+  // Deals: sale products (compare-at on every one) with the same cards as the products grid, plus an optional why
+  def("webshop-deals-section", (p) => `<section class="section deals"><div class="container">${head(p.title, p["action-label"], p)}${p.text ? `<p class="small muted" style="margin:-12px 0 16px">${esc(p.text)}</p>` : ""}${grid(p.products)}</div></section>`, { script: qvScript });
 
   /* ---------- story ---------- */
   def("webshop-editorial-section", (p) => `<section class="section"><div class="container"><div class="editorial ${p.reverse ? "is-reverse" : ""}"><img src="${img(p.image, 1200, 800)}" alt="" loading="lazy"><div class="ed-copy"><div class="eyebrow">${esc(p.eyebrow)}</div><h2 class="h1">${esc(p.title)}</h2><p class="lead">${esc(p.text)}</p><a class="btn btn-secondary" href="#"${P(p.cta)}>${esc(p.cta?.label)}</a></div></div></div></section>`,

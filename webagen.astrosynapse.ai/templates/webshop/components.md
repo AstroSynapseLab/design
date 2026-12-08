@@ -6,6 +6,9 @@
 - Webshop Landing Heading Section
 - Webshop Categories Section
 - Webshop Products Section
+- Webshop Deals Section
+- Webshop Match Section
+- Webshop Ask Section
 - Webshop Recently Viewed Section
 - Webshop Category Section
 - Webshop Empty Results Section
@@ -46,6 +49,8 @@
 - Add to bag, quantity, remove, wishlist hearts, compare checkboxes, sort and filter controls, forms and Pay buttons are frontend actions: send no `data-prompt` for them
 - First visit of a session: Athlete Picker alone; after a pick, the homepage gets the athlete's kit: Landing Heading → Edit → Products → Editorial
 - Homepage order: Landing Heading → Products → Editorial; add or drop sections only when the user's query asks for it
+- Guided flows (Buy and Browse): the backend picks the components and their order; send exactly what the step plans, one `webshop-ask-section` at most, always last. The page stays on screen and new blocks are added below; never add step numbers or progress indicators
+- `why` on a product (Products, Deals) is a flow-only hint of min 3 - max 8 words tying it to one answer, for example `Grippy lugs for mud`; never send it outside a flow
 - Every clickable element does one of three things:
   - **Replace** (`data-prompt` + `"clear": true`): sends the prompt and starts a new page; the current page moves to history. Use it for every move to another shop page: `Show product <title>`, `Show category <category>`, `Show all <list>` and `Show the homepage`. Product cards, category tiles, subcategories, breadcrumbs, hotspots, bundle and cart lines are all Replace links
   - **Continue** (`data-prompt`, no `clear`): sends the prompt; the answer is added below the current page and the page scrolls to it. Use it for a question or more information on the same topic: a guide, a journal article, shipping and returns
@@ -869,6 +874,8 @@
 - Send `quick-view` on a product to give its card a Quick view button that opens a popup over the page, with the photo, title, rating, price, summary, colour picker, Add to bag and a "Full details" link that sends the product's `Show product <title>` (Replace); optional
 - Keep the quick-view summary between min 8 - max 20 words and its colors between min 0 - max 6 items, each with a label and a hex value
 - Wishlist hearts, the colour picker and Add to bag in the popup are static
+- Inside a flow, each product may carry `why`: min 3 - max 8 words tying it to one answer, shown as a short line under the subtitle on `grid`, `rail` and `grid-large`; never send it outside a flow
+- In the Buy flow, send it as a `rail` of alternatives right after `webshop-match-section`
 
 **JSON Variant 1:**
 
@@ -1044,6 +1051,388 @@
             "swatches": ["#f26a21", "#5e6b3f"],
             "data-prompt": "Show product Trail Max GTX", "clear": true
           }
+        ]
+      }
+    }
+  ]
+}
+```
+
+**JSON Variant 4:**
+
+```jsx
+{
+  "components": [
+    {
+      "category": "products-section",
+      "name": "webshop-products-section",
+      "props": {
+        "title": "Also worth a look",
+        "variant": "rail",
+        "products": [
+          {
+            "title": "Aero Run 2",
+            "subtitle": "Neutral road running shoe",
+            "price": 139,
+            "compare-at": 169,
+            "image": "photo-1542291026-7eec264c27ff",
+            "hover-image": "photo-1597892657493-6847b9640bac",
+            "badges": ["sale", "bestseller"],
+            "rating": { "avg": 4.7, "count": 183 },
+            "swatches": ["#d6341f", "#f1efe9", "#7c7f86"],
+            "data-prompt": "Show product Aero Run 2", "clear": true,
+            "why": "Lighter and cheaper for dry days"
+          },
+          {
+            "title": "Ridge Mid",
+            "subtitle": "Leather hiking boot",
+            "price": 189,
+            "image": "photo-1575987116913-e96e7d490b8a",
+            "hover-image": "photo-1600100315778-850119b19220",
+            "badges": ["bestseller"],
+            "rating": { "avg": 4.7, "count": 201 },
+            "swatches": ["#7a4b25", "#1b1b1b"],
+            "data-prompt": "Show product Ridge Mid", "clear": true,
+            "why": "Waterproof leather for slow, wet trails"
+          },
+          {
+            "title": "Aero Stable",
+            "subtitle": "Supportive road shoe for overpronators",
+            "price": 149,
+            "image": "photo-1571008887538-b36bb32f4571",
+            "hover-image": "photo-1590333748338-d629e4564ad9",
+            "badges": ["new"],
+            "rating": { "avg": 4.5, "count": 64 },
+            "swatches": ["#2f54c9", "#1b1b1b"],
+            "data-prompt": "Show product Aero Stable", "clear": true,
+            "why": "Extra support if you roll inward"
+          },
+          {
+            "title": "Flux Trainer",
+            "subtitle": "Cross-training shoe",
+            "price": 119,
+            "image": "photo-1606107557195-0e29a4b5b4aa",
+            "hover-image": "photo-1517836357463-d25dfeac3438",
+            "badges": ["new"],
+            "rating": { "avg": 4.4, "count": 38 },
+            "swatches": ["#1b1b1b", "#8a8c91"],
+            "data-prompt": "Show product Flux Trainer", "clear": true,
+            "why": "Grippy and stable for mixed training"
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+### Webshop Deals Section
+
+**Ruleset:**
+
+- Use to show sale products: in the Browse "Deals" branch, or as the push after a Buy result when a sale product fits the filled answers
+- Use only products from the STORE INFO sale list, and send `compare-at` on every product; the card shows the discount badge and the struck-through price
+- When the activity is already answered, show only the sale products for that activity
+- Keep the title between min 1 - max 4 words
+- Keep the text between min 5 - max 15 words, optional
+- Keep the products between min 4 - max 8 items, with the same fields as `webshop-products-section`
+- Keep the products subtitle between min 2 - max 6 words
+- Inside a flow, each product may carry `why`: min 3 - max 8 words tying it to one answer the shopper gave; never send `why` outside a flow
+- Send `action-label` together with `data-prompt`: the action sends `Show category Sale`, a **Replace** link with `"clear": true`
+- In the Browse "Deals" branch it may be followed by one `webshop-ask-section`
+
+**JSON:**
+
+```jsx
+{
+  "components": [
+    {
+      "category": "deals-section",
+      "name": "webshop-deals-section",
+      "props": {
+        "title": "This season's deals",
+        "text": "Last season's colours at this season's prices, while stock lasts.",
+        "products": [
+          {
+            "title": "Aero Run 2",
+            "subtitle": "Neutral road running shoe",
+            "price": 139,
+            "compare-at": 169,
+            "image": "photo-1542291026-7eec264c27ff",
+            "hover-image": "photo-1597892657493-6847b9640bac",
+            "badges": ["sale", "bestseller"],
+            "rating": { "avg": 4.7, "count": 183 },
+            "swatches": ["#d6341f", "#f1efe9", "#7c7f86"],
+            "data-prompt": "Show product Aero Run 2", "clear": true,
+            "why": "Neutral ride for your road runs"
+          },
+          {
+            "title": "Strike FG",
+            "subtitle": "Firm-ground football boot",
+            "price": 119,
+            "compare-at": 149,
+            "image": "photo-1529900748604-07564a03e7a6",
+            "hover-image": "photo-1620650663852-9ff13eb84d8f",
+            "badges": ["sale"],
+            "rating": { "avg": 4.5, "count": 156 },
+            "swatches": ["#f26a21", "#2f54c9", "#f3f3f1"],
+            "data-prompt": "Show product Strike FG", "clear": true,
+            "why": "Conical studs for your grass pitch"
+          },
+          {
+            "title": "Retro jersey No. 24",
+            "subtitle": "Red and white, 1990s cut",
+            "price": 69,
+            "compare-at": 89,
+            "image": "photo-1577212017308-55c4d60d2609",
+            "hover-image": "photo-1585925452553-03549ee41dc9",
+            "badges": ["sale", "low-stock"],
+            "rating": { "avg": 4.4, "count": 57 },
+            "swatches": [],
+            "data-prompt": "Show product Retro jersey No. 24", "clear": true,
+            "why": "A relaxed cut for the stands"
+          }
+        ],
+        "action-label": "View all deals",
+        "data-prompt": "Show category Sale", "clear": true
+      }
+    }
+  ]
+}
+```
+
+### Webshop Match Section
+
+**Ruleset:**
+
+- Use only in the Buy flow, once activity, surface and size are answered: it is the Buy result
+- Show one product from STORE INFO that is in stock in the chosen size; never a sold-out size
+- Keep the eyebrow as `Your match`, or `Closest fit` when one answer had to be relaxed; then one reason says which, for example `€9 over your budget`
+- Keep the product subtitle between min 2 - max 6 words; send `compare-at` only when the product is on sale
+- Keep the size as the chosen EU size from STORE INFO, for example `43`; the frontend shows it preselected in the buy box
+- Keep the reasons between min 2 - max 3 items, each min 4 - max 12 words; every reason ties one answer to one product fact, for example `Waterproof membrane for your wet trail runs`
+- Keep the cta label between min 1 - max 3 words, default `Add to bag`; its data-prompt is a short request such as `Add the Trail Max GTX in EU 43 to my bag`, a **Continue** link; adding to the bag itself is a frontend action
+- The product title opens the product page: `Show product <title>`, a **Replace** link
+- Follow it with one `webshop-products-section` `rail` of alternatives and at most one push (`webshop-cross-sell-section` or `webshop-deals-section`)
+
+**JSON Variant 1:**
+
+```jsx
+{
+  "components": [
+    {
+      "category": "match-section",
+      "name": "webshop-match-section",
+      "props": {
+        "eyebrow": "Your match",
+        "product": {
+          "title": "Trail Max GTX",
+          "subtitle": "Waterproof trail running shoe",
+          "price": 179,
+          "image": "photo-1617179395455-101d786b4b7d",
+          "badges": ["bestseller"],
+          "rating": { "avg": 4.6, "count": 97 }
+        },
+        "size": "43",
+        "reasons": [
+          "Waterproof membrane for your wet trail runs",
+          "Grippy 5 mm lugs for mud and rock",
+          "In stock now in EU 43"
+        ],
+        "cta": { "label": "Add to bag", "data-prompt": "Add the Trail Max GTX in EU 43 to my bag" }
+      }
+    }
+  ]
+}
+```
+
+**JSON Variant 2:**
+
+```jsx
+{
+  "components": [
+    {
+      "category": "match-section",
+      "name": "webshop-match-section",
+      "props": {
+        "eyebrow": "Closest fit",
+        "product": {
+          "title": "Trail Max GTX",
+          "subtitle": "Waterproof trail running shoe",
+          "price": 179,
+          "image": "photo-1617179395455-101d786b4b7d",
+          "badges": ["bestseller"],
+          "rating": { "avg": 4.6, "count": 97 }
+        },
+        "size": "42",
+        "reasons": [
+          "Waterproof membrane for your wet trail runs",
+          "€9 over your budget, the only waterproof trail shoe"
+        ],
+        "cta": { "label": "Add to bag", "data-prompt": "Add the Trail Max GTX in EU 42 to my bag" }
+      }
+    }
+  ]
+}
+```
+
+### Webshop Ask Section
+
+**Ruleset:**
+
+- Use inside a guided flow to ask exactly one question for the next missing answer; never ask for one that is already answered
+- Send one per response, always as the last component; it ends the turn
+- Blocks stack: earlier Ask blocks and their answers stay on the page and stay usable; never show step numbers, progress bars or `question 2 of 3`
+- Keep the question between min 3 - max 12 words, phrased as a natural question
+- Keep the text between min 5 - max 15 words, optional
+- Keep the input as one of `single`, `multi`, `size`, `price` or `text`:
+  - `single`: option buttons; a click sends that option's data-prompt
+  - `multi`: selectable chips and a Continue button; the frontend joins the picked data-prompts into one sentence, for example `I run on trails and I train daily`
+  - `size`: an EU size selector with the active category's sizes from STORE INFO; for Football boots keep the text as `Our boots run half a size small`
+  - `price`: the category's price bands from STORE INFO, plus `Any budget` as the last option
+  - `text`: a text field; the typed answer is sent as the prompt, word for word; the options are quick answers under the field
+- Keep the options between min 2 - max 6 items, label min 1 - max 4 words
+- Keep each option data-prompt as the shopper's answer written as a short sentence, for example `I run on trails`: a **Continue** link, never `clear`
+- Send `skip` only for an optional question, label min 1 - max 3 words, data-prompt `Skip this question`; leave it out otherwise
+- When the shopper types something unrelated mid-flow, send the escape Ask: `single`, exactly two options, no `skip`; `Continue where we were` and `Start a fresh page`, whose data-prompt is the shopper's original query
+
+**JSON Variant 1:**
+
+```jsx
+{
+  "components": [
+    {
+      "category": "ask-section",
+      "name": "webshop-ask-section",
+      "props": {
+        "question": "What surface will you run on?",
+        "text": "Road, trail or track changes the grip and the shoe.",
+        "input": "single",
+        "options": [
+          { "label": "Road", "data-prompt": "I run on road" },
+          { "label": "Trail", "data-prompt": "I run on trails" },
+          { "label": "Track", "data-prompt": "I run on a track" }
+        ],
+        "skip": { "label": "Not sure", "data-prompt": "Skip this question" }
+      }
+    }
+  ]
+}
+```
+
+**JSON Variant 2:**
+
+```jsx
+{
+  "components": [
+    {
+      "category": "ask-section",
+      "name": "webshop-ask-section",
+      "props": {
+        "question": "How will you use them?",
+        "text": "Pick all that apply, then continue.",
+        "input": "multi",
+        "options": [
+          { "label": "Trail runs", "data-prompt": "I run on trails" },
+          { "label": "Daily training", "data-prompt": "I train daily" },
+          { "label": "Race days", "data-prompt": "I race" },
+          { "label": "Wet weather", "data-prompt": "I often run in the rain" }
+        ]
+      }
+    }
+  ]
+}
+```
+
+**JSON Variant 3:**
+
+```jsx
+{
+  "components": [
+    {
+      "category": "ask-section",
+      "name": "webshop-ask-section",
+      "props": {
+        "question": "What size do you wear?",
+        "text": "Our boots run half a size small",
+        "input": "size",
+        "options": [
+          { "label": "EU 40", "data-prompt": "I wear EU 40" },
+          { "label": "EU 41", "data-prompt": "I wear EU 41" },
+          { "label": "EU 42", "data-prompt": "I wear EU 42" },
+          { "label": "EU 43", "data-prompt": "I wear EU 43" },
+          { "label": "EU 44", "data-prompt": "I wear EU 44" },
+          { "label": "EU 45", "data-prompt": "I wear EU 45" }
+        ]
+      }
+    }
+  ]
+}
+```
+
+**JSON Variant 4:**
+
+```jsx
+{
+  "components": [
+    {
+      "category": "ask-section",
+      "name": "webshop-ask-section",
+      "props": {
+        "question": "What would you like to spend?",
+        "input": "price",
+        "options": [
+          { "label": "Under €140", "data-prompt": "I want to spend under €140" },
+          { "label": "€140–€170", "data-prompt": "I want to spend €140 to €170" },
+          { "label": "Over €170", "data-prompt": "I can spend over €170" },
+          { "label": "Any budget", "data-prompt": "Any budget is fine" }
+        ],
+        "skip": { "label": "Skip", "data-prompt": "Skip this question" }
+      }
+    }
+  ]
+}
+```
+
+**JSON Variant 5:**
+
+```jsx
+{
+  "components": [
+    {
+      "category": "ask-section",
+      "name": "webshop-ask-section",
+      "props": {
+        "question": "Who is the gift for?",
+        "text": "A few words help: their sport, or what they love.",
+        "input": "text",
+        "options": [
+          { "label": "A runner", "data-prompt": "It's for a runner" },
+          { "label": "A football fan", "data-prompt": "It's for a football fan" },
+          { "label": "A hiker", "data-prompt": "It's for a hiker" }
+        ],
+        "skip": { "label": "Just browsing", "data-prompt": "Skip this question" }
+      }
+    }
+  ]
+}
+```
+
+**JSON Variant 6:**
+
+```jsx
+{
+  "components": [
+    {
+      "category": "ask-section",
+      "name": "webshop-ask-section",
+      "props": {
+        "question": "Shall we continue where we were or start fresh?",
+        "text": "That answer is outside this flow.",
+        "input": "single",
+        "options": [
+          { "label": "Continue where we were", "data-prompt": "Continue where we were" },
+          { "label": "Start a fresh page", "data-prompt": "Do you ship to Norway?" }
         ]
       }
     }
