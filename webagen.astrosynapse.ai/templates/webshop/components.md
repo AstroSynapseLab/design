@@ -43,16 +43,16 @@
 - `rating.avg` is a number from 0 to 5 with one decimal, `rating.count` is the number of reviews
 - `swatches` are hex colours, one per colour the product comes in
 - `data-prompt` is the follow-up query the element sends when clicked; write it as a short user request
-- Product `data-prompt` is always `Show product <title>`, with `"clear": true`
-- Category and subcategory `data-prompt` is always `Show category <category>`, with `"clear": true`
+- Product `data-prompt` is always `Show product <title>`; add `"clear": true` outside a guided flow only
+- Category and subcategory `data-prompt` is always `Show category <category>`; add `"clear": true` outside a guided flow only
 - Add to bag, quantity, remove, wishlist hearts, compare checkboxes, sort and filter controls, forms and Pay buttons are frontend actions: send no `data-prompt` for them
 - The first-visit athlete landing page is a static page the frontend shows, not a component: never send it. After the shopper picks an athlete there (`Shop as <athlete>`), the homepage gets the athlete's kit: Landing Heading → Edit → Products → Editorial
 - Homepage order: Landing Heading → Products → Editorial; add or drop sections only when the user's query asks for it
 - Guided flows (Buy and Browse): the backend picks the components and their order; send exactly what the step plans, one `webshop-ask-section` at most, always last. The page stays on screen and new blocks are added below; never add step numbers or progress indicators
 - `why` on a product (Products, Deals) is a flow-only hint of min 3 - max 8 words tying it to one answer, for example `Grippy lugs for mud`; never send it outside a flow
 - Every clickable element does one of three things:
-  - **Replace** (`data-prompt` + `"clear": true`): sends the prompt and starts a new page; the current page moves to history. Use it for every move to another shop page: `Show product <title>`, `Show category <category>`, `Show all <list>` and `Show the homepage`. Product cards, category tiles, subcategories, breadcrumbs, hotspots, bundle and cart lines are all Replace links
-  - **Continue** (`data-prompt`, no `clear`): sends the prompt; the answer is added below the current page and the page scrolls to it. Use it for a question or more information on the same topic: a guide, a journal article, shipping and returns
+  - **Replace** (`data-prompt` + `"clear": true`): sends the prompt and starts a new page; the current page moves to history. Use it for every move to another shop page outside a guided flow: `Show product <title>`, `Show category <category>`, `Show all <list>` and `Show the homepage`. Product cards, category tiles, subcategories, breadcrumbs, hotspots, bundle and cart lines are all Replace links outside a flow
+  - **Continue** (`data-prompt`, no `clear`): sends the prompt; the answer is added below the current page and the page scrolls to it. Use it for a question or more information on the same topic: a guide, a journal article, shipping and returns. Inside a guided flow (Buy and Browse), every link is a Continue link, product and category links too, so the flow page and its Ask blocks stay on screen; this overrides any `"clear": true` in a component's rules
   - **Navigate** (`href`, empty `data-prompt`): opens another page or an external link
 - A link or button that sends a `data-prompt` keeps `href` as `#`; send a real `href` only when it opens another page, and never invent one
 - Filters, sort and removed filter pills are frontend actions; the query the frontend builds from them is always a Replace
@@ -510,7 +510,7 @@
             "badges": ["sale", "bestseller"],
             "rating": { "avg": 4.7, "count": 183 },
             "swatches": ["#d6341f", "#f1efe9", "#7c7f86"],
-            "data-prompt": "Show product Aero Run 2", "clear": true,
+            "data-prompt": "Show product Aero Run 2",
             "why": "Lighter and cheaper for dry days"
           },
           {
@@ -522,7 +522,7 @@
             "badges": ["bestseller"],
             "rating": { "avg": 4.7, "count": 201 },
             "swatches": ["#7a4b25", "#1b1b1b"],
-            "data-prompt": "Show product Ridge Mid", "clear": true,
+            "data-prompt": "Show product Ridge Mid",
             "why": "Waterproof leather for slow, wet trails"
           },
           {
@@ -534,7 +534,7 @@
             "badges": ["new"],
             "rating": { "avg": 4.5, "count": 64 },
             "swatches": ["#2f54c9", "#1b1b1b"],
-            "data-prompt": "Show product Aero Stable", "clear": true,
+            "data-prompt": "Show product Aero Stable",
             "why": "Extra support if you roll inward"
           },
           {
@@ -546,7 +546,7 @@
             "badges": ["new"],
             "rating": { "avg": 4.4, "count": 38 },
             "swatches": ["#1b1b1b", "#8a8c91"],
-            "data-prompt": "Show product Flux Trainer", "clear": true,
+            "data-prompt": "Show product Flux Trainer",
             "why": "Grippy and stable for mixed training"
           }
         ]
@@ -948,7 +948,7 @@
 - Keep the size as the chosen EU size from STORE INFO, for example `43`; the frontend shows it preselected in the buy box
 - Keep the reasons between min 2 - max 3 items, each min 4 - max 12 words; every reason ties one answer to one product fact, for example `Waterproof membrane for your wet trail runs`
 - Keep the cta label between min 1 - max 3 words, default `Add to bag`; its data-prompt is a short request such as `Add the Trail Max GTX in EU 43 to my bag`, a **Continue** link; adding to the bag itself is a frontend action
-- The product title opens the product page: `Show product <title>`, a **Replace** link
+- The product title opens the product page: `Show product <title>`, without `clear`, since Match is always inside a flow
 - Follow it with one `webshop-products-section` `rail` of alternatives and at most one push (`webshop-cross-sell-section` or `webshop-deals-section`)
 
 **JSON Variant 1:**
@@ -1024,7 +1024,7 @@
 - Keep the products between min 4 - max 8 items, with the same fields as `webshop-products-section`
 - Keep the products subtitle between min 2 - max 6 words
 - Inside a flow, each product may carry `why`: min 3 - max 8 words tying it to one answer the shopper gave; never send `why` outside a flow
-- Send `action-label` together with `data-prompt`: the action sends `Show category Sale`, a **Replace** link with `"clear": true`
+- Send `action-label` together with `data-prompt`: the action sends `Show category Sale`; it is always inside a flow, so send it, and every product data-prompt, without `clear`
 - In the Browse "Deals" branch it may be followed by one `webshop-ask-section`
 
 **JSON:**
@@ -1049,7 +1049,7 @@
             "badges": ["sale", "bestseller"],
             "rating": { "avg": 4.7, "count": 183 },
             "swatches": ["#d6341f", "#f1efe9", "#7c7f86"],
-            "data-prompt": "Show product Aero Run 2", "clear": true,
+            "data-prompt": "Show product Aero Run 2",
             "why": "Neutral ride for your road runs"
           },
           {
@@ -1062,7 +1062,7 @@
             "badges": ["sale"],
             "rating": { "avg": 4.5, "count": 156 },
             "swatches": ["#f26a21", "#2f54c9", "#f3f3f1"],
-            "data-prompt": "Show product Strike FG", "clear": true,
+            "data-prompt": "Show product Strike FG",
             "why": "Conical studs for your grass pitch"
           },
           {
@@ -1075,12 +1075,12 @@
             "badges": ["sale", "low-stock"],
             "rating": { "avg": 4.4, "count": 57 },
             "swatches": [],
-            "data-prompt": "Show product Retro jersey No. 24", "clear": true,
+            "data-prompt": "Show product Retro jersey No. 24",
             "why": "A relaxed cut for the stands"
           }
         ],
         "action-label": "View all deals",
-        "data-prompt": "Show category Sale", "clear": true
+        "data-prompt": "Show category Sale"
       }
     }
   ]

@@ -39,8 +39,7 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
                 "#f1efe9",
                 "#7c7f86"
               ],
-              "data-prompt": "Show product Aero Run 2",
-              "clear": true
+              "data-prompt": "Show product Aero Run 2"
             },
             {
               "title": "Aero Stable",
@@ -59,8 +58,7 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
                 "#2f54c9",
                 "#1b1b1b"
               ],
-              "data-prompt": "Show product Aero Stable",
-              "clear": true
+              "data-prompt": "Show product Aero Stable"
             },
             {
               "title": "Trail Max GTX",
@@ -79,8 +77,7 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
                 "#f26a21",
                 "#5e6b3f"
               ],
-              "data-prompt": "Show product Trail Max GTX",
-              "clear": true
+              "data-prompt": "Show product Trail Max GTX"
             },
             {
               "title": "Velocity Spike",
@@ -96,8 +93,7 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
               "swatches": [
                 "#d6341f"
               ],
-              "data-prompt": "Show product Velocity Spike",
-              "clear": true
+              "data-prompt": "Show product Velocity Spike"
             }
           ]
         }
@@ -327,7 +323,6 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
                 "#1b1b1b"
               ],
               "data-prompt": "Show product Ridge Mid",
-              "clear": true,
               "why": "Waterproof leather for slow, wet trails"
             },
             {
@@ -351,7 +346,6 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
                 "#7c7f86"
               ],
               "data-prompt": "Show product Aero Run 2",
-              "clear": true,
               "why": "Lighter and cheaper for dry days"
             },
             {
@@ -372,7 +366,6 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
                 "#1b1b1b"
               ],
               "data-prompt": "Show product Aero Stable",
-              "clear": true,
               "why": "Extra support if you roll inward"
             },
             {
@@ -389,8 +382,7 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
               "swatches": [
                 "#d6341f"
               ],
-              "data-prompt": "Show product Velocity Spike",
-              "clear": true
+              "data-prompt": "Show product Velocity Spike"
             }
           ]
         }
@@ -415,8 +407,7 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
                 "count": 530
               },
               "swatches": [],
-              "data-prompt": "Show product Merino run sock 3-pack",
-              "clear": true
+              "data-prompt": "Show product Merino run sock 3-pack"
             },
             {
               "title": "Trail gaiter",
@@ -430,8 +421,7 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
                 "count": 39
               },
               "swatches": [],
-              "data-prompt": "Show product Trail gaiter",
-              "clear": true
+              "data-prompt": "Show product Trail gaiter"
             }
           ]
         }

@@ -79,6 +79,12 @@ The price Ask offers these budget bands per category, always plus `Any budget`:
 - **Accessories:** Under €25 · €25–€50 · Over €50
 - **Sale:** Under €100 · €100–€150 · Over €150
 
+### 6.2 Curated lists
+
+- **Best sellers:** Aero Run 2 · Trail Max GTX · Ridge Mid · Merino run sock 3-pack
+- **Sale:** Aero Run 2 · Strike FG · City Knit · Flux Trainer · Ridge Mid · Retro jersey No. 24
+- **Gifts under €30:** Merino run sock 3-pack · Crew sock 3-pack · Football sock · Shin guard · Trail gaiter · Run cap · Shoe care kit · Compression sock · Pump tee · Jump rope · Match shorts
+
 ## 7. Products
 
 ### 7.1 Aero Run 2
