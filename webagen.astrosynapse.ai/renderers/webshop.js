@@ -199,8 +199,6 @@
   const askArrow = '<svg class="ask-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
   const askCheck = '<span class="ask-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>';
   const askOpt = (o, cls) => `<a class="${cls}" href="#"${P(o)}><span class="ask-l">${esc(o.label)}</span>${cls.includes("ask-opt") ? askArrow : ""}</a>`;
-  // how to answer, shown above the answers so the block reads as a question waiting for the shopper
-  const ASK_HINT = { single: "Tap an answer", multi: "Pick any that apply, then continue", size: "Pick your size", price: "Pick a budget", text: "Type your answer or pick one" };
   def("webshop-ask-section", (p) => {
     const os = p.options || [], kind = p.input || "single";
     const opts = kind === "size" ? `<div class="ask-opts ask-sizes">${os.map((o) => askOpt(o, "variant ask-size")).join("")}</div>`
@@ -209,10 +207,10 @@
       : `<div class="ask-opts ask-grid${kind === "price" ? " is-price" : ""}${os.length === 2 ? " is-two" : ""}">${os.map((o) => askOpt(o, "ask-opt")).join("")}</div>`;
     const go = kind === "multi" ? `<button type="button" class="btn btn-primary ask-go" disabled>Continue ${askArrow}</button>` : "";
     const skip = p.skip && p.skip["data-prompt"] ? `<a class="ask-skip" href="#"${P(p.skip)}>${esc(p.skip.label)}</a>` : "";
-    // the question sits outside the box, as a pill; the box holds only the answers
-    return `<section class="section ask" data-input="${esc(kind)}"><div class="container">
-      <div class="ask-ask"><h2 class="ask-pill"><span class="ask-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.3"/><path d="M12 16.5h.01"/></svg></span><span class="ask-pt"><span class="ask-tag">Question</span><span class="ask-q">${esc(p.question)}</span></span></h2>${p.text ? `<p class="ask-t">${esc(p.text)}</p>` : ""}</div>
-      <div class="ask-box"><p class="ask-hint">${esc(ASK_HINT[kind] || ASK_HINT.single)}</p>${opts}${go || skip ? `<div class="ask-foot">${go}${skip}</div>` : ""}</div></div></section>`;
+    return `<section class="section ask" data-input="${esc(kind)}"><div class="container"><div class="ask-box">
+      <div class="ask-head"><span class="ask-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.3"/><path d="M12 16.5h.01"/></svg></span>
+      <h2 class="h2 ask-q">${esc(p.question)}</h2>${p.text ? `<p class="ask-t">${esc(p.text)}</p>` : ""}</div>
+      <div class="ask-body">${opts}${go || skip ? `<div class="ask-foot">${go}${skip}</div>` : ""}</div></div></div></section>`;
   }, {
     script: `document.addEventListener('click',function(e){var b=e.target.closest('[data-ask-pick]');if(!b)return;var on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.classList.toggle('is-active',on);
 var box=b.closest('.ask-box'),go=box.querySelector('.ask-go'),s=[].slice.call(box.querySelectorAll('[data-ask-pick][aria-pressed=true]')).map(function(x){return x.dataset.askPick.trim().replace(/[.!]+$/,'')}).filter(Boolean);

@@ -194,15 +194,19 @@ pre { margin: 0; background: hsl(var(--code-bg)); border: 1px solid hsl(var(--bo
 .flow { margin-bottom: 56px; }
 .flow > h2 { font: 600 18px/1.3 Inter, sans-serif; letter-spacing: 0; margin: 0 0 6px; }
 .flow > .lede { margin-bottom: 8px; font-size: 14px; }
-.step { border: 1px solid hsl(var(--border)); border-radius: 16px; background: hsl(var(--card)); margin: 20px 0; overflow: hidden; }
+.step-wrap { margin: 28px 0; }
+.step { border: 1px solid hsl(var(--border)); border-radius: 16px; background: hsl(var(--card)); margin: 0; overflow: hidden; }
+/* the user's message sits above the step card, outside it, as a pill */
+.prompt { display: inline-flex; align-items: flex-start; gap: 10px; max-width: 100%; margin: 0 0 10px; padding: 6px 16px 6px 6px; border: 1px solid hsl(var(--brand-cyan) / .45); border-radius: 22px; background: hsl(var(--brand-cyan) / .08); font-size: 14.5px; line-height: 1.45; }
+.prompt-who { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px 0 8px; border-radius: 999px; background: hsl(var(--brand-cyan)); color: hsl(var(--background)); font: 600 11px "IBM Plex Mono", monospace; letter-spacing: .08em; text-transform: uppercase; }
+.prompt-who svg { width: 13px; height: 13px; }
+.prompt-text { padding-top: 3px; min-width: 0; overflow-wrap: anywhere; }
+.prompt-text em { color: hsl(var(--muted-foreground)); }
 .step-head { padding: 16px 24px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .step-head h3 { font: 700 17px Satoshi, Inter, sans-serif; margin: 0; }
 .step-head .tools { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .step-n { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: hsl(var(--muted)); font: 600 12px "IBM Plex Mono", monospace; color: hsl(var(--muted-foreground)); }
-.chat { display: flex; justify-content: flex-end; padding: 12px 24px 0; }
-.bubble { max-width: min(560px, 90%); background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); padding: 10px 16px; border-radius: 18px 18px 4px 18px; font-size: 14.5px; }
-.bubble em { opacity: .85; }
-.step-note { margin: 10px 0 16px; padding: 0 24px; color: hsl(var(--muted-foreground)); font-size: 14px; max-width: 110ch; }
+.step-note { margin: 12px 0 16px; padding: 0 24px; color: hsl(var(--muted-foreground)); font-size: 14px; max-width: 110ch; }
 .step-note b { color: hsl(var(--foreground)); font-weight: 600; }
 .stage.stage--bleed { border-radius: 0; border-inline: 0; }
 .step-json { padding: 12px 24px 14px; }
@@ -242,7 +246,7 @@ a.icon-btn { color: inherit; text-decoration: none; }
   .main { padding: 24px 16px 80px; } .bar { gap: 10px; padding: 0 16px; } .brand { display: none; }
   .subnav { padding: 0 8px; } .search { width: auto; flex: 1; min-width: 120px; }
   .part--layout .part-head, .part--layout .note { padding-left: 16px; padding-right: 16px; }
-  .part, .card-head, .step-head, .chat, .step-note, .step-json { padding-left: 16px; padding-right: 16px; }
+  .part, .card-head, .step-head, .step-note, .step-json { padding-left: 16px; padding-right: 16px; }
   .type-row { grid-template-columns: 1fr; gap: 6px; }
   html { scroll-padding-top: 130px; } .side { top: 122px; }
 }
@@ -441,11 +445,13 @@ function pageLayouts(t) {
   const chips = s => s.items.map(it => names.has(it.name) ? `<a class="chip" href="${here("components", it.name)}">${esc(it.name)}</a>` : `<span class="chip chip--warn">${esc(it.name)}</span>`).join("");
   return header(t, "", "Example layouts", "") +
     t.layouts.map(f => `<section class="flow" id="${f.id}"><h2>${esc(f.title)}</h2><div class="prose lede">${f.intro}</div>
-      ${f.steps.map((s, i) => `<article class="step" id="${f.id}--${s.id}">
+      ${f.steps.map((s, i) => `<div class="step-wrap" id="${f.id}--${s.id}">
+        <p class="prompt"><span class="prompt-who"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>User</span><span class="prompt-text">${s.user}</span></p>
+        <article class="step">
         <div class="step-head"><span class="step-n">${i + 1}</span><h3>${esc(s.title.replace(/^Step \d+ · /, ""))}</h3><div class="tools">${viewportSeg()}<button class="copy" data-copy="${esc(s.code)}">${COPY}Copy JSON</button></div></div>
-        <div class="chat"><div class="bubble">${s.user}</div></div>${s.note ? `<p class="step-note"><b>${esc(s.note_label)}:</b> ${s.note}</p>` : ""}
+        ${s.note ? `<p class="step-note"><b>${esc(s.note_label)}:</b> ${s.note}</p>` : ""}
         <div class="stage stage--bleed" data-stage data-items='${esc(JSON.stringify(s.items.map(x => ({ name: x.name, props: x.props }))))}' data-h="600"></div>
-        <details class="json step-json"><summary>JSON<span class="comp-chips">${chips(s)}</span></summary><pre>${hl(s.code)}</pre></details></article>`).join("")}</section>`).join("");
+        <details class="json step-json"><summary>JSON<span class="comp-chips">${chips(s)}</span></summary><pre>${hl(s.code)}</pre></details></article></div>`).join("")}</section>`).join("");
 }
 
 function pageContent(t) {
