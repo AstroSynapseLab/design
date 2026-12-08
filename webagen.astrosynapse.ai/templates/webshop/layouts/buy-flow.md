@@ -1,12 +1,146 @@
-# Guided buy: from a request to a match
+# Buy flow: from a request to a match
 
-A shopper knows they need running shoes but not which. The backend runs the Buy flow: it asks one question per turn until activity, surface and size are filled, then shows the one match. The frontend sends the last `flow` back with every prompt, unchanged, and clears the page only when a response has `reset: true` (step 1). Ask blocks stack; there is no step counter.
+A shopper wants new shoes but not a particular pair. The backend runs the Buy flow: it asks one question per response until activity, surface and size are answered, then shows one match. Ask blocks stack below each other and stay usable; there is no step counter, and nothing inside the flow sends `clear`.
 
-## Step 1 · Starts a Buy flow
+## Step 1 · Starts the flow
 
-**User:** I need new running shoes
+**User:** I need new shoes
 
-**Why:** A buy request starts the Buy flow (`reset: true`, the page is cleared): the running shoes from STORE INFO, then one `webshop-ask-section` for the first missing answer, the surface. No `why` yet: nothing is answered.
+**Why:** A buy request starts the Buy flow on a fresh page: the STORE INFO best sellers, then one `webshop-ask-section` for the first missing answer, the activity. No `why` yet, since nothing is answered.
+
+```json
+[
+  {
+    "components": [
+      {
+        "category": "products-section",
+        "name": "webshop-products-section",
+        "props": {
+          "title": "Best sellers",
+          "variant": "grid",
+          "products": [
+            {
+              "title": "Aero Run 2",
+              "subtitle": "Neutral road running shoe",
+              "price": 139,
+              "compare-at": 169,
+              "image": "photo-1542291026-7eec264c27ff",
+              "hover-image": "photo-1597892657493-6847b9640bac",
+              "badges": [
+                "sale",
+                "bestseller"
+              ],
+              "rating": {
+                "avg": 4.7,
+                "count": 183
+              },
+              "swatches": [
+                "#d6341f",
+                "#f1efe9",
+                "#7c7f86"
+              ],
+              "data-prompt": "Show product Aero Run 2"
+            },
+            {
+              "title": "Trail Max GTX",
+              "subtitle": "Waterproof trail running shoe",
+              "price": 179,
+              "image": "photo-1617179395455-101d786b4b7d",
+              "hover-image": "photo-1718248028293-934f04a578db",
+              "badges": [
+                "bestseller"
+              ],
+              "rating": {
+                "avg": 4.6,
+                "count": 97
+              },
+              "swatches": [
+                "#f26a21",
+                "#5e6b3f"
+              ],
+              "data-prompt": "Show product Trail Max GTX"
+            },
+            {
+              "title": "Ridge Mid",
+              "subtitle": "Leather hiking boot",
+              "price": 189,
+              "compare-at": 219,
+              "image": "photo-1575987116913-e96e7d490b8a",
+              "hover-image": "photo-1600100315778-850119b19220",
+              "badges": [
+                "sale",
+                "bestseller"
+              ],
+              "rating": {
+                "avg": 4.7,
+                "count": 201
+              },
+              "swatches": [
+                "#7a4b25",
+                "#1b1b1b"
+              ],
+              "data-prompt": "Show product Ridge Mid"
+            },
+            {
+              "title": "Merino run sock 3-pack",
+              "subtitle": "Cushioned ankle sock",
+              "price": 29,
+              "image": "photo-1773665230184-5fd8cb4fc928",
+              "hover-image": "photo-1631024724206-6ccc65ab31bd",
+              "badges": [
+                "bestseller"
+              ],
+              "rating": {
+                "avg": 4.8,
+                "count": 530
+              },
+              "swatches": [],
+              "data-prompt": "Show product Merino run sock 3-pack"
+            }
+          ]
+        }
+      },
+      {
+        "category": "ask-section",
+        "name": "webshop-ask-section",
+        "props": {
+          "question": "What will you use them for?",
+          "text": "Pick one sport and we'll narrow it down.",
+          "input": "single",
+          "options": [
+            {
+              "label": "Running",
+              "data-prompt": "I need them for running"
+            },
+            {
+              "label": "Training",
+              "data-prompt": "I need them for training"
+            },
+            {
+              "label": "Football",
+              "data-prompt": "I need them for football"
+            },
+            {
+              "label": "Outdoor",
+              "data-prompt": "I need them for hiking"
+            },
+            {
+              "label": "Lifestyle",
+              "data-prompt": "I need them for every day"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]
+```
+
+## Step 2 · Answers the activity
+
+**User:** I need them for running _(taps Running)_
+
+**Why:** The activity is filled: the running shoes from STORE INFO, each with a `why` tied to running, then one Ask for the surface, below the first Ask.
 
 ```json
 [
@@ -39,7 +173,8 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
                 "#f1efe9",
                 "#7c7f86"
               ],
-              "data-prompt": "Show product Aero Run 2"
+              "data-prompt": "Show product Aero Run 2",
+              "why": "Our most-run daily road trainer"
             },
             {
               "title": "Aero Stable",
@@ -58,7 +193,8 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
                 "#2f54c9",
                 "#1b1b1b"
               ],
-              "data-prompt": "Show product Aero Stable"
+              "data-prompt": "Show product Aero Stable",
+              "why": "Road support if you roll inward"
             },
             {
               "title": "Trail Max GTX",
@@ -77,7 +213,8 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
                 "#f26a21",
                 "#5e6b3f"
               ],
-              "data-prompt": "Show product Trail Max GTX"
+              "data-prompt": "Show product Trail Max GTX",
+              "why": "Grips on mud, roots and rock"
             },
             {
               "title": "Velocity Spike",
@@ -93,7 +230,8 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
               "swatches": [
                 "#d6341f"
               ],
-              "data-prompt": "Show product Velocity Spike"
+              "data-prompt": "Show product Velocity Spike",
+              "why": "Built for sprints on the track"
             }
           ]
         }
@@ -102,7 +240,7 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
         "category": "ask-section",
         "name": "webshop-ask-section",
         "props": {
-          "question": "What surface will you run on?",
+          "question": "Where will you run most?",
           "text": "Road, trail or track changes the grip and the shoe.",
           "input": "single",
           "options": [
@@ -126,11 +264,11 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
 ]
 ```
 
-## Step 2 · Answers the surface
+## Step 3 · Answers the surface
 
 **User:** I run on trails _(taps Trail)_
 
-**Why:** The surface is filled, so the next block is one Ask for the size, added below the first one, which stays on the page. Trail Max GTX is sold out in EU 41, so 41 is not offered.
+**Why:** The surface is filled, so the response is only the size Ask. Trail Max GTX is sold out in EU 41 in STORE INFO, so 41 is not offered.
 
 ```json
 [
@@ -175,11 +313,11 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
 ]
 ```
 
-## Step 3 · Asks something else
+## Step 4 · Asks something off-topic
 
 **User:** Do you ship to Norway?
 
-**Why:** The answer doesn't fill the size, so the backend sends the escape Ask: `single`, exactly two options, no `skip`. `Start a fresh page` sends the original question again.
+**Why:** The message doesn't answer the size, so the backend sends the escape Ask: `single`, exactly two options, no `skip`. `Start a fresh page` sends the original question again.
 
 ```json
 [
@@ -209,11 +347,11 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
 ]
 ```
 
-## Step 4 · Continues
+## Step 5 · Continues
 
 **User:** Continue where we were
 
-**Why:** The flow picks up where it stopped: the size Ask again, below the escape block. Nothing is cleared and no step counter is shown.
+**Why:** The flow picks up where it stopped: the size Ask again, added below the escape block. Nothing is cleared.
 
 ```json
 [
@@ -258,11 +396,11 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
 ]
 ```
 
-## Step 5 · Picks a size
+## Step 6 · Answers the size
 
 **User:** I wear EU 43
 
-**Why:** Activity, surface and size are filled: the Buy result. `webshop-match-section` with the one trail shoe in stock in EU 43, one `rail` of alternatives with `why`, then one push from its STORE INFO cross-sell list.
+**Why:** Activity, surface and size are answered: the Buy result. `webshop-match-section` with the one trail shoe in stock in EU 43, a `rail` of alternatives with `why`, then one push: the Trail Max GTX cross-sell list from STORE INFO, minus the Aero Run 2 already in the rail. No Ask: the flow is done.
 
 ```json
 [
@@ -289,8 +427,8 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
           "size": "43",
           "reasons": [
             "Waterproof membrane for wet trail runs",
-            "Grippy 5 mm lugs for mud and rock",
-            "In stock now in EU 43"
+            "Sticky 5 mm lugs for mud and rock",
+            "Rock plate keeps sharp stones out"
           ],
           "cta": {
             "label": "Add to bag",
@@ -309,9 +447,11 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
               "title": "Ridge Mid",
               "subtitle": "Leather hiking boot",
               "price": 189,
+              "compare-at": 219,
               "image": "photo-1575987116913-e96e7d490b8a",
               "hover-image": "photo-1600100315778-850119b19220",
               "badges": [
+                "sale",
                 "bestseller"
               ],
               "rating": {
@@ -346,7 +486,7 @@ A shopper knows they need running shoes but not which. The backend runs the Buy 
                 "#7c7f86"
               ],
               "data-prompt": "Show product Aero Run 2",
-              "why": "Lighter and cheaper for dry days"
+              "why": "Lighter and on sale, for dry trails"
             },
             {
               "title": "Aero Stable",
