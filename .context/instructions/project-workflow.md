@@ -136,7 +136,7 @@ Write `<item>/layouts/`, one `.md` per visitor journey: 2 to 4 flows of 3 to 6 s
 
 **User:** <what the visitor types or clicks; _Opens the site. The page is empty._ for the first visit>
 
-**Why:** <one sentence on why these components answer it>
+**What happens:** <one or two plain sentences on what the visitor sees and what the step does; not the product `why` prop>
 
 ```json
 [

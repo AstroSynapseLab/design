@@ -1,12 +1,12 @@
 # Buy flow: from a request to a match
 
-A shopper wants new shoes but not a particular pair. The backend runs the Buy flow: it asks one question per response until activity, surface and size are answered, then shows one match. Ask blocks stack below each other and stay usable; there is no step counter, and nothing inside the flow sends `clear`.
+A shopper wants new shoes but not a particular pair. The backend runs the Buy flow: it asks one question per response until activity, surface and size are answered, then shows one match. Each question is added below the last one and stays usable; there is no step counter, and no link inside the flow sends `clear`, so the page is never wiped mid-flow.
 
 ## Step 1 · Starts the flow
 
 **User:** I need new shoes
 
-**Why:** A buy request starts the Buy flow on a fresh page: the STORE INFO best sellers, then one `webshop-ask-section` for the first missing answer, the activity. No `why` yet, since nothing is answered.
+**What happens:** The page starts fresh with four best sellers. Below them, the agent asks what the shoes are for, with one answer per sport.
 
 ```json
 [
@@ -140,7 +140,7 @@ A shopper wants new shoes but not a particular pair. The backend runs the Buy fl
 
 **User:** I need them for running _(taps Running)_
 
-**Why:** The activity is filled: the running shoes from STORE INFO, each with a `why` tied to running, then one Ask for the surface, below the first Ask.
+**What happens:** The four running shoes appear, each with a short line on why it suits running. Below them, a second question asks where the shopper runs. The first question stays on the page.
 
 ```json
 [
@@ -268,7 +268,7 @@ A shopper wants new shoes but not a particular pair. The backend runs the Buy fl
 
 **User:** I run on trails _(taps Trail)_
 
-**Why:** The surface is filled, so the response is only the size Ask. Trail Max GTX is sold out in EU 41 in STORE INFO, so 41 is not offered.
+**What happens:** Only a new question is added: the shopper's size. EU 41 is not offered because the trail shoe is sold out in that size.
 
 ```json
 [
@@ -317,7 +317,7 @@ A shopper wants new shoes but not a particular pair. The backend runs the Buy fl
 
 **User:** Do you ship to Norway?
 
-**Why:** The message doesn't answer the size, so the backend sends the escape Ask: `single`, exactly two options, no `skip`. `Start a fresh page` sends the original question again.
+**What happens:** The message doesn't answer the size question, so the agent asks whether to carry on or start a fresh page. `Start a fresh page` sends the shipping question again.
 
 ```json
 [
@@ -351,7 +351,7 @@ A shopper wants new shoes but not a particular pair. The backend runs the Buy fl
 
 **User:** Continue where we were
 
-**Why:** The flow picks up where it stopped: the size Ask again, added below the escape block. Nothing is cleared.
+**What happens:** The flow picks up where it stopped: the size question appears again, below the earlier blocks. Nothing is removed from the page.
 
 ```json
 [
@@ -400,7 +400,7 @@ A shopper wants new shoes but not a particular pair. The backend runs the Buy fl
 
 **User:** I wear EU 43
 
-**Why:** Activity, surface and size are answered: the Buy result. `webshop-match-section` with the one trail shoe in stock in EU 43, a `rail` of alternatives with `why`, then one push: the Trail Max GTX cross-sell list from STORE INFO, minus the Aero Run 2 already in the rail. No Ask: the flow is done.
+**What happens:** All three answers are in, so the agent shows the result: the Trail Max GTX in EU 43 with three reasons it fits, four alternatives with a one-line reason each, and two items that go with it. No question follows; the flow is finished.
 
 ```json
 [

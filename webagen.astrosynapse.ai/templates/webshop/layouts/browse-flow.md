@@ -1,12 +1,12 @@
 # Browse flow: from a look around to the right branch
 
-A shopper wants to look around without a product in mind. The backend runs the Browse flow: it first asks who they are shopping for, then follows the branch they pick: Me hands over to the Buy flow, A gift narrows the gift list, Just looking shows inspiration, Deals shows the sale list. Earlier Ask blocks stay on the page and stay usable, so the shopper can go back and pick another branch; nothing inside the flow sends `clear`.
+A shopper wants to look around without a product in mind. The backend runs the Browse flow: it first asks who they are shopping for, then follows the branch they pick: Me hands over to the Buy flow, A gift narrows the gift list, Just looking shows inspiration, Deals shows the sale list. Earlier questions stay on the page and stay usable, so the shopper can go back and pick another branch; no link inside the flow sends `clear`.
 
 ## Step 1 · Starts the flow
 
 **User:** I'd like to have a look around
 
-**Why:** A browse request starts the Browse flow on a fresh page: the STORE INFO best sellers, then one Ask for the audience. No `why` yet, since nothing is answered.
+**What happens:** The page starts fresh with four best sellers. Below them, the agent asks who the shopper is buying for: themselves, a gift, just looking, or deals.
 
 ```json
 [
@@ -135,7 +135,7 @@ A shopper wants to look around without a product in mind. The backend runs the B
 
 **User:** I'm looking for a gift _(taps A gift)_
 
-**Why:** The A gift branch: the first eight products of the STORE INFO `Gifts under €30` list, in order, then a `text` Ask for the recipient with quick answers and a `skip`.
+**What happens:** Eight gifts under €30 appear. Below them, the agent asks who the gift is for; the shopper can type, tap a quick answer or skip.
 
 ```json
 [
@@ -307,7 +307,7 @@ A shopper wants to look around without a product in mind. The backend runs the B
 
 **User:** It's for a football fan _(taps A football fan)_
 
-**Why:** The gifts under €30 for football as `grid-large`, each with a `why` tied to the answer. The branch is answered, so no Ask follows.
+**What happens:** Three football gifts under €30 appear as large cards, each with a short line on why it suits a football fan. This branch is done, so no question follows.
 
 ```json
 [
@@ -380,7 +380,7 @@ A shopper wants to look around without a product in mind. The backend runs the B
 
 **User:** Show me the deals _(taps Deals on the first Ask, still on the page)_
 
-**Why:** The Deals branch: `webshop-deals-section` with the STORE INFO `Sale` list in order, each with `compare-at`, then one price Ask with the Sale price bands from STORE INFO plus `Any budget`.
+**What happens:** The shopper taps Deals on the first question, which is still on the page. Six sale items with their old prices appear, then a question about budget.
 
 ```json
 [
@@ -561,7 +561,7 @@ A shopper wants to look around without a product in mind. The backend runs the B
 
 **User:** I'm just looking _(taps Just looking on the first Ask)_
 
-**Why:** The Just looking branch: the STORE INFO homepage editorial, then the products the guide is about. There is nothing to ask yet, so no Ask follows; the first Ask is still there to pick another branch.
+**What happens:** The shopper taps Just looking on the first question. A short trail-shoe guide appears, followed by four products it covers. No question follows.
 
 ```json
 [
@@ -667,7 +667,7 @@ A shopper wants to look around without a product in mind. The backend runs the B
 
 **User:** I'm shopping for me _(taps Me on the first Ask)_
 
-**Why:** Me hands the shopper over to the Buy flow, without clearing the page: its first missing answer is the activity, so the response is that one Ask. From here the flow continues as in the Buy flow example.
+**What happens:** The shopper taps Me on the first question. Shopping for themselves switches to the Buy flow, which asks the first thing it needs to know: what the shoes are for. From here it continues as in the Buy flow example.
 
 ```json
 [

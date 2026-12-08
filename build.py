@@ -15,7 +15,7 @@ An item is one of:
               README.md      title (first H1) and one-line description
               design.md      Design page: prose, ```json design:colors|type|scale``` blocks, <!-- kit: <renderer> -->
               components.md  Components page: ### sections with **Ruleset:** and ```json``` examples
-              layouts/*.md   Example layouts: ## steps with **User:**, **Why:** and a ```json``` array of sections
+              layouts/*.md   Example layouts: ## steps with **User:**, **What happens:** (older files: **Why:**) and a ```json``` array of sections
               content.md     Content page: default web content (markdown)
               prototype/     Prototype page: the template's clickable site (like a website item)
             renderers: JS files that draw the components from their JSON (live previews)
@@ -204,7 +204,9 @@ def parse_layouts(folder, known):
         steps = []
         for st, chunk in zip(parts[1::2], parts[2::2]):
             user = (re.search(r"^\*\*User:\*\*\s*(.+)$", chunk, re.M) or [None, ""])[1]
-            why = (re.search(r"^\*\*Why:\*\*\s*(.+)$", chunk, re.M) or [None, ""])[1]
+            # the step's plain explanation; "What happens" is current, "Why" is the older label. Not the product `why` prop.
+            note = re.search(r"^\*\*(What happens|Why):\*\*\s*(.+)$", chunk, re.M)
+            note_label, note = (note[1], note[2]) if note else ("", "")
             code = (re.search(r"```json\n(.*?)```", chunk, re.S) or [None, "[]"])[1].strip()
             try:
                 secs = json.loads(code)
@@ -215,7 +217,7 @@ def parse_layouts(folder, known):
                 for c in s.get("components", []):
                     if known and c.get("name") not in known: WARN.append(f"{rel(f)} · {st} · unknown component {c.get('name')}")
                     items.append({"name": c.get("name"), "props": c.get("props", {})})
-            steps.append({"id": slug(st), "title": st.strip(), "user": inline(user), "why": inline(why), "code": code, "items": items})
+            steps.append({"id": slug(st), "title": st.strip(), "user": inline(user), "note": inline(note), "note_label": note_label, "code": code, "items": items})
         flows.append({"id": slug(f.stem), "file": rel(f), "title": title, "intro": md(intro), "steps": steps})
     return flows
 

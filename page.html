@@ -190,19 +190,23 @@ pre { margin: 0; background: hsl(var(--code-bg)); border: 1px solid hsl(var(--bo
 .scale-row i { display: block; height: 10px; background: hsl(var(--brand-cyan)); border-radius: 2px; }
 .scale-row i.r { width: 32px; height: 32px; background: hsl(var(--muted)); border: 2px solid hsl(var(--brand-cyan)); }
 
-/* Layout flows */
-.flow { margin-bottom: 48px; }
+/* Layout flows: one heading per flow, one per step; the preview spans the step */
+.flow { margin-bottom: 56px; }
 .flow > h2 { font: 800 28px/1.15 Satoshi, Inter, sans-serif; letter-spacing: -.02em; margin: 0 0 8px; }
-.step { border: 1px solid hsl(var(--border)); border-radius: 16px; background: hsl(var(--card)); margin: 18px 0; overflow: hidden; }
-.step-head { padding: 18px 24px 0; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
-.step-head h3 { font: 800 18px Satoshi, Inter, sans-serif; margin: 0; }
-.chat { display: flex; justify-content: flex-end; padding: 14px 24px 0; }
+.flow > .lede { margin-bottom: 8px; }
+.step { border: 1px solid hsl(var(--border)); border-radius: 16px; background: hsl(var(--card)); margin: 20px 0; overflow: hidden; }
+.step-head { padding: 16px 24px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.step-head h3 { font: 700 17px Satoshi, Inter, sans-serif; margin: 0; }
+.step-head .tools { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.step-n { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: hsl(var(--muted)); font: 600 12px "IBM Plex Mono", monospace; color: hsl(var(--muted-foreground)); }
+.chat { display: flex; justify-content: flex-end; padding: 12px 24px 0; }
 .bubble { max-width: min(560px, 90%); background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); padding: 10px 16px; border-radius: 18px 18px 4px 18px; font-size: 14.5px; }
 .bubble em { opacity: .85; }
-.why { padding: 10px 24px 0; color: hsl(var(--muted-foreground)); font-size: 14px; }
-.why b { color: hsl(var(--foreground)); font-weight: 600; }
-.comp-chips { padding: 10px 24px 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.step .part { padding: 16px 24px; }
+.step-note { margin: 10px 0 16px; padding: 0 24px; color: hsl(var(--muted-foreground)); font-size: 14px; max-width: 110ch; }
+.step-note b { color: hsl(var(--foreground)); font-weight: 600; }
+.stage.stage--bleed { border-radius: 0; border-inline: 0; }
+.step-json { padding: 12px 24px 14px; }
+.comp-chips { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 10px; }
 details.json > summary { cursor: pointer; font: 500 12px "IBM Plex Mono", monospace; color: hsl(var(--muted-foreground)); list-style: none; display: inline-flex; gap: 6px; align-items: center; }
 details.json > summary::before { content: "▸"; } details.json[open] > summary::before { content: "▾"; }
 details.json pre { margin-top: 10px; }
@@ -238,7 +242,7 @@ a.icon-btn { color: inherit; text-decoration: none; }
   .main { padding: 24px 16px 80px; } .bar { gap: 10px; padding: 0 16px; } .brand { display: none; }
   .subnav { padding: 0 8px; } .search { width: auto; flex: 1; min-width: 120px; }
   .part--layout .part-head, .part--layout .note { padding-left: 16px; padding-right: 16px; }
-  .part, .card-head, .step .part, .step-head, .chat, .why, .comp-chips { padding-left: 16px; padding-right: 16px; }
+  .part, .card-head, .step-head, .chat, .step-note, .step-json { padding-left: 16px; padding-right: 16px; }
   .type-row { grid-template-columns: 1fr; gap: 6px; }
   html { scroll-padding-top: 130px; } .side { top: 122px; }
 }
@@ -434,14 +438,14 @@ function pageComponents(t) {
 function pageLayouts(t) {
   if (!t.layouts.length) return header(t, t.title, "Example layouts", "Hypothetical flows from user interaction with the website, built from the components.") + emptyState(t, "example layouts");
   const names = new Set(t.components.components.map(c => c.id));
-  return header(t, t.title, "Example layouts", "Hypothetical visitor journeys. Each step is the user's message and the exact JSON the agent sends back, rendered with the components.", `<span class="chip">${esc(t.path)}/layouts/</span><span class="chip">${t.layouts.length} flows</span>`) +
-    t.layouts.map(f => `<section class="flow" id="${f.id}"><h2>${esc(f.title)}</h2><div class="prose lede">${f.intro}</div><div class="meta"><span class="chip">${esc(f.file)}</span><span class="chip">${f.steps.length} steps</span></div>
-      ${f.steps.map((s, i) => `<article class="step" id="${f.id}--${s.id}"><div class="step-head"><span class="label">Step ${i + 1}</span><h3>${esc(s.title.replace(/^Step \d+ · /, ""))}</h3></div>
-        <div class="chat"><div class="bubble">${s.user}</div></div>${s.why ? `<div class="why"><b>Why:</b> ${s.why}</div>` : ""}
-        <div class="comp-chips">${s.items.map(it => names.has(it.name) ? `<a class="chip" href="${here("components", it.name)}">${esc(it.name)}</a>` : `<span class="chip chip--warn">${esc(it.name)}</span>`).join("")}</div>
-        <div class="part"><div class="part-head"><span class="label">Response · ${s.items.length} section${s.items.length === 1 ? "" : "s"}</span><div class="tools">${viewportSeg()}<button class="copy" data-copy="${esc(s.code)}">${COPY}Copy JSON</button></div></div>
-          <div class="stage" data-stage data-items='${esc(JSON.stringify(s.items.map(x => ({ name: x.name, props: x.props }))))}' data-h="600"></div>
-          <details class="json" style="margin-top:12px"><summary>Response JSON</summary><pre>${hl(s.code)}</pre></details></div></article>`).join("")}</section>`).join("");
+  const chips = s => s.items.map(it => names.has(it.name) ? `<a class="chip" href="${here("components", it.name)}">${esc(it.name)}</a>` : `<span class="chip chip--warn">${esc(it.name)}</span>`).join("");
+  return header(t, "", "Example layouts", "Each step shows what the shopper sends and the page the agent answers with, rendered from the exact JSON.") +
+    t.layouts.map(f => `<section class="flow" id="${f.id}"><h2>${esc(f.title)}</h2><div class="prose lede">${f.intro}</div>
+      ${f.steps.map((s, i) => `<article class="step" id="${f.id}--${s.id}">
+        <div class="step-head"><span class="step-n">${i + 1}</span><h3>${esc(s.title.replace(/^Step \d+ · /, ""))}</h3><div class="tools">${viewportSeg()}<button class="copy" data-copy="${esc(s.code)}">${COPY}Copy JSON</button></div></div>
+        <div class="chat"><div class="bubble">${s.user}</div></div>${s.note ? `<p class="step-note"><b>${esc(s.note_label)}:</b> ${s.note}</p>` : ""}
+        <div class="stage stage--bleed" data-stage data-items='${esc(JSON.stringify(s.items.map(x => ({ name: x.name, props: x.props }))))}' data-h="600"></div>
+        <details class="json step-json"><summary>JSON<span class="comp-chips">${chips(s)}</span></summary><pre>${hl(s.code)}</pre></details></article>`).join("")}</section>`).join("");
 }
 
 function pageContent(t) {
@@ -491,7 +495,7 @@ function searchIndex() {
     const at = { p, t };
     t.design?.sections.forEach(s => out.push({ ...at, page: "design", id: s.id, kind: "Design", title: s.title, text: strip(s.html) + JSON.stringify(s.blocks) }));
     t.components.components.forEach(c => out.push({ ...at, page: "components", id: c.id, kind: "Component", title: c.title, sub: c.id, text: [c.id, ...c.rules.map(strip), ...c.variants.map(v => v.code)].join("\n") }));
-    t.layouts.forEach(f => f.steps.forEach(s => out.push({ ...at, page: "layouts", id: f.id + "--" + s.id, kind: "Layout step", title: `${f.title} · ${s.title}`, sub: strip(s.user), text: [f.title, strip(s.user), strip(s.why), s.code].join("\n") })));
+    t.layouts.forEach(f => f.steps.forEach(s => out.push({ ...at, page: "layouts", id: f.id + "--" + s.id, kind: "Layout step", title: `${f.title} · ${s.title}`, sub: strip(s.user), text: [f.title, strip(s.user), strip(s.note), s.code].join("\n") })));
     t.content?.toc.forEach(x => out.push({ ...at, page: "content", id: x.id, kind: "Content", title: x.title, text: x.title }));
   }
   return out;
@@ -511,7 +515,7 @@ function render() {
   renderChrome();
   const it = I();
   $("#side").innerHTML = S.q ? "" : sideFor(it);
-  $("#main").classList.toggle("main--wide", !S.q && it && S.page === "components");
+  $("#main").classList.toggle("main--wide", !S.q && it && (S.page === "components" || S.page === "layouts"));
   $("#main").classList.toggle("main--bleed", !S.q && isSiteView(it));
   const page = { design: pageDesign, components: pageComponents, layouts: pageLayouts, content: pageContent }[S.page] || pageDesign;
   $("#main").innerHTML = S.q ? pageSearch()
@@ -570,7 +574,7 @@ document.addEventListener("click", e => {
   }
   const wb = e.target.closest("[data-viewport] button"); if (wb) {
     wb.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === wb));
-    wb.closest(".part, .card").querySelector("[data-stage]")?.classList.toggle("mobile", wb.dataset.w === "mobile"); return;
+    wb.closest(".part, .card, .step").querySelector("[data-stage]")?.classList.toggle("mobile", wb.dataset.w === "mobile"); return;
   }
   const mb = e.target.closest("[data-colors] [data-mode]"); if (mb) {
     const box = mb.closest("[data-colors]"); box.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b === mb));
