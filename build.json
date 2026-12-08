@@ -28,7 +28,8 @@
             "webagen.astrosynapse.ai/renderers/webshop.js"
           ],
           "theme": "webshop",
-          "styles": "webagen.astrosynapse.ai/renderers/webshop.css"
+          "styles": "webagen.astrosynapse.ai/renderers/webshop.css",
+          "start": "landing.html"
         }
       ]
     },

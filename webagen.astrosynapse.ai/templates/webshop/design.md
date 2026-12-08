@@ -79,3 +79,13 @@ Light is the default; dark follows the system setting or the theme toggle. Text 
 The shared building blocks every component is made of, drawn with the live Stride CSS. Use the theme toggle to see them in dark mode.
 
 <!-- kit: webshop-kit -->
+
+## Athlete photography
+
+The first-visit landing page (`webshop-athlete-picker-section`, `prototype/landing.html`) shows one athlete at a time, as a lookbook.
+
+- **Photos:** full-length studio shots, head to toe with about 3.5% margin, 1200 px high. The backdrop is flattened to the studio grey `#e7e4de` so every athlete looks like part of one shoot; the photo's side edges fade into the grey
+- **Name:** the athlete's name sits behind the photo in Barlow Condensed 800, 20vw, in `#f6f4f0`
+- **Callouts:** a square close-up cropped from the same photo (112 px, 64 px on phones) with a 1 px `#111` border, a black label tab above it (Inter 600, 11 px, uppercase, `01 · NAME`) and the price below. A 1 px `#111` line runs to an 18 px square frame on the item. Items alternate left and right of the athlete, top to bottom
+- **Controls:** round arrows on both sides of the athlete, swipe and drag between athletes, name chips below, one orange `Shop as <athlete>` button
+- **Motion:** on load the name eases in, the photo rises and the close-ups appear one by one as their lines draw. While swiping, the name and the photo move in opposite directions and the neighbours fade. Off with reduced motion
