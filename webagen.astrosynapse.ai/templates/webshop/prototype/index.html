@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
   <link rel="stylesheet" href="styles.css">
   <script>try{var t=localStorage.getItem("webshop-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script>/* first visit: show the athlete picker once */try{if(!localStorage.getItem("stride-started"))location.replace("landing.html")}catch(e){}</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -61,9 +62,10 @@
       <div><h4>Shop</h4><ul><li><a href="running.html" data-prompt="Show category Running">Running</a></li><li><a href="#" data-prompt="Show category Training">Training</a></li><li><a href="#" data-prompt="Show category Football">Football</a></li><li><a href="#" data-prompt="Show category Outdoor">Outdoor</a></li><li><a href="#" data-prompt="Show category Fan gear">Fan gear</a></li></ul></div><div><h4>Help</h4><ul><li><a href="help.html#shipping" data-prompt="Show shipping and returns">Shipping &amp; returns</a></li><li><a href="help.html#size-guide" data-prompt="Show the size guide">Size guide</a></li><li><a href="#" data-prompt="How do I track my order?">Track order</a></li><li><a href="#" data-prompt="How can I contact you?">Contact</a></li></ul></div><div><h4>Company</h4><ul><li><a href="#" data-prompt="Tell me about Stride">About</a></li><li><a href="#" data-prompt="What do you do for sustainability?">Sustainability</a></li><li><a href="#" data-prompt="What does the press say about you?">Press</a></li></ul></div></div>
     <div class="paylogos" style="margin-top:var(--s-6)"><span>VISA</span><span>MASTERCARD</span><span>APPLE PAY</span><span>GOOGLE PAY</span><span>PAYPAL</span><span>KLARNA</span><span>SEPA</span></div>
     <div class="legal"><span>© 2026 Stride d.o.o. · Zagreb · Prototype, no real orders</span><span>Privacy · Terms · Cookies · Imprint</span></div></div></footer>
-  <script type="application/json" id="page-data">{}</script>
+  <script type="application/json" id="page-data">{"home":true}</script>
   <script src="components.js"></script>
   <script src="data.js"></script>
+  <script src="athletes.js"></script>
   <script src="main.js"></script>
   <script src="../../../../frame.js"></script>
 </body>

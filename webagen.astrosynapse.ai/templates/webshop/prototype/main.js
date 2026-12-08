@@ -190,8 +190,8 @@
     }
     if ((m = /^Choose colour (.+)$/.exec(name))) return pickIn(btn, ".swatch", m[1]);
     if ((m = /^Choose size (.+)$/.exec(name))) {
-      if (btn.classList.contains("is-out")) return toast("EU " + m[1] + " is sold out in this colour");
-      return pickIn(btn, ".variant", "EU " + m[1]);
+      if (btn.classList.contains("is-out")) return toast((/^\d/.test(m[1]) ? "EU " : "") + m[1] + " is sold out in this colour");
+      return pickIn(btn, ".variant", (/^\d/.test(m[1]) ? "EU " : "") + m[1]);
     }
     if (page.remove && page.remove[name]) return go(page.remove[name]);
     missing(name);
@@ -199,6 +199,10 @@
 
   document.addEventListener("click", function (e) {
     var t = e.target;
+    // athlete picker (landing.html): remember who the shopper picked before following the link
+    var who = t.closest("[data-athlete]");
+    if (who) { save("stride-athlete", who.getAttribute("data-athlete")); save("stride-started", true); }
+    if (t.closest(".ap-skip")) save("stride-started", true);
     if (t.closest("[data-close]")) return closeAll();
     var a = t.closest("[data-action]");
     if (a) { e.preventDefault(); return act(a.getAttribute("data-action"), a); }
@@ -251,6 +255,24 @@
       p && routes[p] ? go(routes[p]) : missing("search for “" + q + "”");
     });
     document.addEventListener("click", function (e) { if (!e.target.closest(".search-wrap") && !e.target.closest(".search-btn")) hideSuggest(); });
+  }
+
+  /* ---------- athlete: a typed question on the picker opens the shop; home shows the picked athlete's kit ---------- */
+  window.WEBAGEN_ASK = function (q) {
+    save("stride-started", true);
+    var p = /tr[ia]+l/i.test(q) ? "Search trail shoe" : /run/i.test(q) ? "Search running" : "Show the homepage";
+    go(routes[p] || "index.html");
+  };
+  var athlete = load("stride-athlete"), kit = athlete && (S.kits || {})[athlete];
+  if (page.home && kit && R["webshop-edit-section"]) {
+    var who2 = (S.athletes || []).filter(function (a) { return a.id === athlete; })[0] || {};
+    var hero = $("main > *");
+    var bar = el('<div class="kit-bar"><div class="container"><span>Shopping as <b></b></span><a href="landing.html">Change athlete</a></div></div>');
+    $("b", bar).textContent = who2.label || athlete;
+    var sec = el('<div id="your-kit">' + html("webshop-edit-section", kit) + "</div>");
+    var main = $("main");
+    main.insertBefore(bar, main.firstChild);
+    if (hero && hero.nextSibling) main.insertBefore(sec, hero.nextSibling); else main.appendChild(sec);
   }
 
   /* ---------- pages that show the bag: checkout and order confirmation ---------- */

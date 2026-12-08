@@ -63,6 +63,7 @@
 | Fan gear | — | Jerseys and supporter kit. | size, price | `photo-1585925452553-03549ee41dc9` |
 | Socks | — | Merino, cotton and match socks. | size, price | `photo-1773665230184-5fd8cb4fc928` |
 | Accessories | — | The small things. | price | `photo-1758922769578-68c5ba000d87` |
+| Studio | — | Pilates, yoga and barre: soft layers for the studio and the walk home. | size, colour, price | `public/athletes/pilates.jpg` |
 | Sale | — | Last season's colours at this season's prices. | size, colour, price | `photo-1542291026-7eec264c27ff` |
 
 ## 7. Products
@@ -635,6 +636,462 @@ Vegetable-tanned leather, 10 cm wide all the way round, single-prong steel buckl
 
 **Cross-sell (Complete the kit):** Court Classic, Ridge Mid
 
+### 7.24 Trail shell jacket
+
+**Waterproof running shell** · Stride · Trail (also in Running)
+
+- **Price:** €159,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** A 2.5-layer shell that packs into its own chest pocket.
+- **Highlights:** Waterproof 20 000 mm; Taped seams; Packs to fist size
+- **Colours:** Sand `#d9d2c3`, Black `#1b1b1b`
+- **Sizes:** XS, S, M, L, XL
+- **Images:** `public/items/trail-shell-jacket.jpg`, `public/athletes/trail.jpg` (first = close-up, second = worn by the Trail runner athlete)
+
+Cut long at the back so it covers a vest, with a peaked hood that stays put when you look down at your feet.
+
+**Spec:** Material: 2.5-layer recycled nylon · Weight: 210 g (M)
+
+**Worn with (Trail runner):** Trail vest 5 L, Trail shorts, Compression sock, Trail Max GTX
+
+### 7.25 Trail vest 5 L
+
+**Running vest with two soft flasks** · Stride · Trail (also in Running)
+
+- **Price:** €89,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** Five litres, two 500 ml soft flasks and pockets you can reach on the move.
+- **Highlights:** 2 × 500 ml soft flasks; Phone pocket; Pole holders
+- **Colours:** Olive `#4b4a2f`
+- **Sizes:** S–M, L–XL
+- **Images:** `public/items/trail-vest-5-l.jpg`, `public/athletes/trail.jpg` (first = close-up, second = worn by the Trail runner athlete)
+
+Sits high and tight so it doesn't bounce; the flasks are at the front, where you can drink without stopping.
+
+**Spec:** Material: Recycled mesh · Volume: 5 L
+
+**Worn with (Trail runner):** Trail shell jacket, Trail shorts, Compression sock, Trail Max GTX
+
+### 7.26 Trail shorts
+
+**2-in-1 trail short** · Stride · Trail (also in Running)
+
+- **Price:** €49,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** A light outer short over a liner with phone pockets.
+- **Highlights:** Built-in liner; 4 pockets; 13 cm inseam
+- **Colours:** Olive `#5a5832`, Black `#1b1b1b`
+- **Sizes:** XS, S, M, L, XL
+- **Images:** `public/items/trail-shorts.jpg`, `public/athletes/trail.jpg` (first = close-up, second = worn by the Trail runner athlete)
+
+Split hems for a full stride, and a liner with side pockets that hold a phone without bouncing.
+
+**Spec:** Material: Recycled polyester, stretch
+
+**Worn with (Trail runner):** Trail shell jacket, Trail vest 5 L, Compression sock, Trail Max GTX
+
+### 7.27 Compression sock
+
+**Knee-high running sock** · Stride · Socks (also in Running, Trail)
+
+- **Price:** €25,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** Graduated compression for long runs and recovery.
+- **Highlights:** Graduated compression; Merino blend; Cushioned sole
+- **Colours:** White `#f1efe9`, Black `#1b1b1b`
+- **Sizes:** 39–42, 43–46
+- **Images:** `public/items/compression-sock.jpg`, `public/athletes/trail.jpg` (first = close-up, second = worn by the Trail runner athlete)
+
+Firmest at the ankle and easing towards the knee; the sole is cushioned under the heel and the ball of the foot.
+
+**Spec:** Material: Merino wool, nylon, elastane
+
+**Worn with (Trail runner):** Trail shell jacket, Trail vest 5 L, Trail shorts, Trail Max GTX
+
+### 7.28 Headlamp
+
+**400 lumen rechargeable headlamp** · Stride · Accessories (also in Outdoor)
+
+- **Price:** €39,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** 400 lumens, USB-C and a red light that keeps your night vision.
+- **Highlights:** 400 lumens; USB-C charging; Red light mode
+- **Colours:** Black `#1b1b1b`
+- **Sizes:** One size
+- **Images:** `public/items/headlamp.jpg`, `public/athletes/hiker.jpg` (first = close-up, second = worn by the Hiker athlete)
+
+Light enough to forget on a cap, bright enough for a technical descent in the dark.
+
+**Spec:** Battery: 1 200 mAh · Burn time: 5 h high, 40 h low
+
+**Worn with (Hiker):** Mountain shell jacket, Day pack 30 L, Trail pants, Trekking poles, Ridge Mid
+
+### 7.29 Mountain shell jacket
+
+**3-layer hiking shell** · Stride · Outdoor
+
+- **Price:** €189,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** A tough 3-layer shell with two chest pockets you can reach with a hip belt on.
+- **Highlights:** 3-layer membrane; Helmet-compatible hood; Pit zips
+- **Colours:** Stone `#c9bca5`, Graphite `#4a4a4a`
+- **Sizes:** XS, S, M, L, XL
+- **Images:** `public/items/mountain-shell-jacket.jpg`, `public/athletes/hiker.jpg` (first = close-up, second = worn by the Hiker athlete)
+
+Roomy enough for a fleece underneath; the chest pockets sit above a pack's hip belt.
+
+**Spec:** Material: 3-layer recycled nylon · Weight: 480 g (M)
+
+**Worn with (Hiker):** Headlamp, Day pack 30 L, Trail pants, Trekking poles, Ridge Mid
+
+### 7.30 Day pack 30 L
+
+**Hiking backpack** · Stride · Outdoor (also in Accessories)
+
+- **Price:** €89,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** A 30 L pack with a ventilated back and a lid pocket.
+- **Highlights:** Ventilated back panel; Rain cover; Hydration sleeve
+- **Colours:** Sand `#b8a27a`
+- **Sizes:** One size
+- **Images:** `public/items/day-pack-30-l.jpg`, `public/athletes/hiker.jpg` (first = close-up, second = worn by the Hiker athlete)
+
+Big enough for a full day with layers, food and water, with a rain cover tucked in the base.
+
+**Spec:** Volume: 30 L · Weight: 1.1 kg
+
+**Worn with (Hiker):** Headlamp, Mountain shell jacket, Trail pants, Trekking poles, Ridge Mid
+
+### 7.31 Trail pants
+
+**Convertible hiking pant** · Stride · Outdoor
+
+- **Price:** €89,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** Zip-off legs turn them into shorts when the sun comes out.
+- **Highlights:** Zip-off legs; Stretch fabric; Water repellent
+- **Colours:** Black `#232323`
+- **Sizes:** XS, S, M, L, XL
+- **Images:** `public/items/trail-pants.jpg`, `public/athletes/hiker.jpg` (first = close-up, second = worn by the Hiker athlete)
+
+A relaxed fit with stretch where you step up, and cargo pockets that stay out of the way of a hip belt.
+
+**Spec:** Material: Nylon / elastane, PFC-free DWR
+
+**Worn with (Hiker):** Headlamp, Mountain shell jacket, Day pack 30 L, Trekking poles, Ridge Mid
+
+### 7.32 Trekking poles
+
+**Carbon folding poles, pair** · Stride · Outdoor (also in Accessories)
+
+- **Price:** €69,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** A carbon pair that folds to 38 cm.
+- **Highlights:** Carbon shafts; Folds to 38 cm; Cork grips
+- **Colours:** Black `#1b1b1b`
+- **Sizes:** 110–130 cm
+- **Images:** `public/items/trekking-poles.jpg`, `public/athletes/hiker.jpg` (first = close-up, second = worn by the Hiker athlete)
+
+Quick-lock length adjustment and cork grips that stay dry in warm hands.
+
+**Spec:** Weight: 380 g per pair
+
+**Worn with (Hiker):** Headlamp, Mountain shell jacket, Day pack 30 L, Trail pants, Ridge Mid
+
+### 7.33 Pump tee
+
+**Fitted training tee** · Stride · Training
+
+- **Price:** €29,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** A fitted cotton-blend tee with contrast cuffs.
+- **Highlights:** Fitted cut; Contrast cuffs; Curved hem
+- **Colours:** Navy `#2f466b`, Black `#1b1b1b`
+- **Sizes:** S, M, L, XL, XXL
+- **Images:** `public/items/pump-tee.jpg`, `public/athletes/gym.jpg` (first = close-up, second = worn by the Gym bro athlete)
+
+Cut close through the chest and arms, with a longer curved hem that stays tucked in on deadlifts.
+
+**Spec:** Material: Cotton / polyester
+
+**Worn with (Gym bro):** Training shorts, Flux Trainer
+
+### 7.34 Training shorts
+
+**5-inch gym short** · Stride · Training
+
+- **Price:** €35,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** A light gym short with a zip pocket.
+- **Highlights:** 5-inch inseam; Zip pocket; Quick-dry
+- **Colours:** Black `#1b1b1b`
+- **Sizes:** S, M, L, XL, XXL
+- **Images:** `public/items/training-shorts.jpg`, `public/athletes/gym.jpg` (first = close-up, second = worn by the Gym bro athlete)
+
+Enough stretch for a deep squat, and a zip pocket for keys.
+
+**Spec:** Material: Recycled polyester, stretch
+
+**Worn with (Gym bro):** Pump tee, Flux Trainer
+
+### 7.35 Sports bra
+
+**Medium-support training bra** · Stride · Training
+
+- **Price:** €39,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** Medium support with removable pads.
+- **Highlights:** Medium support; Removable pads; Wide underband
+- **Colours:** Slate `#7c8288`
+- **Sizes:** XS, S, M, L, XL
+- **Images:** `public/items/sports-bra.jpg`, `public/athletes/crossfit.jpg` (first = close-up, second = worn by the CrossFitter athlete)
+
+A wide underband that doesn't ride up on burpees, with soft removable pads.
+
+**Spec:** Material: Recycled nylon / elastane
+
+**Worn with (CrossFitter):** Track jacket, Kettlebell 8 kg, Training leggings, Flux Trainer
+
+### 7.36 Track jacket
+
+**Oversized zip jacket** · Stride · Training (also in Lifestyle)
+
+- **Price:** €79,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** An oversized zip jacket with elastic cuffs.
+- **Highlights:** Oversized fit; Elastic cuffs; Zip pockets
+- **Colours:** Graphite `#6d6d70`
+- **Sizes:** XS, S, M, L, XL
+- **Images:** `public/items/track-jacket.jpg`, `public/athletes/crossfit.jpg` (first = close-up, second = worn by the CrossFitter athlete)
+
+Easy to throw on between rounds, with cuffs that stay pushed up.
+
+**Spec:** Material: Cotton-blend scuba
+
+**Worn with (CrossFitter):** Sports bra, Kettlebell 8 kg, Training leggings, Flux Trainer
+
+### 7.37 Kettlebell 8 kg
+
+**Vinyl kettlebell** · Stride · Training (also in Accessories)
+
+- **Price:** €45,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** 8 kg cast iron in a soft vinyl shell.
+- **Highlights:** 8 kg; Vinyl coated; Flat base
+- **Colours:** Pink `#f2a3b8`
+- **Sizes:** 8 kg
+- **Images:** `public/items/kettlebell-8-kg.jpg`, `public/athletes/crossfit.jpg` (first = close-up, second = worn by the CrossFitter athlete)
+
+The vinyl shell protects floors and the flat base keeps it upright for renegade rows.
+
+**Spec:** Material: Cast iron, vinyl coat
+
+**Worn with (CrossFitter):** Sports bra, Track jacket, Training leggings, Flux Trainer
+
+### 7.38 Training leggings
+
+**High-rise training legging** · Stride · Training
+
+- **Price:** €59,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** Squat-proof and high-rise with a wide waistband.
+- **Highlights:** Squat-proof; Wide waistband; Full length
+- **Colours:** Grey `#8d8f92`
+- **Sizes:** XS, S, M, L, XL
+- **Images:** `public/items/training-leggings.jpg`, `public/athletes/crossfit.jpg` (first = close-up, second = worn by the CrossFitter athlete)
+
+Opaque in a deep squat, with a waistband that stays flat without a drawcord.
+
+**Spec:** Material: Recycled nylon / elastane
+
+**Worn with (CrossFitter):** Sports bra, Track jacket, Kettlebell 8 kg, Flux Trainer
+
+### 7.39 Studio bra
+
+**Light-support studio bra** · Stride · Studio
+
+- **Price:** €39,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** Light support with a soft, brushed feel.
+- **Highlights:** Light support; Brushed fabric; Adjustable straps
+- **Colours:** Ice blue `#cfdde0`
+- **Sizes:** XS, S, M, L, XL
+- **Images:** `public/items/studio-bra.jpg`, `public/athletes/pilates.jpg` (first = close-up, second = worn by the Pilates athlete)
+
+Made for Pilates, yoga and barre: soft against the skin, with thin adjustable straps.
+
+**Spec:** Material: Recycled nylon / elastane
+
+**Worn with (Pilates):** Zip hoodie, Studio joggers, Jump rope, City Knit
+
+### 7.40 Zip hoodie
+
+**Relaxed zip hoodie** · Stride · Studio (also in Lifestyle)
+
+- **Price:** €69,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** A relaxed hoodie in heavy brushed cotton.
+- **Highlights:** Two-way zip; Brushed inside; Thumb cuffs
+- **Colours:** Ice blue `#cfdde0`, Oat `#e6dccb`
+- **Sizes:** XS, S, M, L, XL
+- **Images:** `public/items/zip-hoodie.jpg`, `public/athletes/pilates.jpg` (first = close-up, second = worn by the Pilates athlete)
+
+Roomy over a studio set, with ribbed cuffs and a two-way zip.
+
+**Spec:** Material: Organic cotton, 380 g/m²
+
+**Worn with (Pilates):** Studio bra, Studio joggers, Jump rope, City Knit
+
+### 7.41 Studio joggers
+
+**Tapered studio jogger** · Stride · Studio (also in Lifestyle)
+
+- **Price:** €59,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** A tapered jogger with an elastic waist.
+- **Highlights:** Tapered leg; Elastic waist; Side pockets
+- **Colours:** Ice blue `#cfdde0`, Oat `#e6dccb`
+- **Sizes:** XS, S, M, L, XL
+- **Images:** `public/items/studio-joggers.jpg`, `public/athletes/pilates.jpg` (first = close-up, second = worn by the Pilates athlete)
+
+Soft enough to train in and neat enough for the walk home.
+
+**Spec:** Material: Organic cotton / elastane
+
+**Worn with (Pilates):** Studio bra, Zip hoodie, Jump rope, City Knit
+
+### 7.42 Jump rope
+
+**Adjustable speed rope** · Stride · Studio (also in Training, Accessories)
+
+- **Price:** €19,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** A light speed rope that adjusts in seconds.
+- **Highlights:** Ball-bearing handles; Adjustable length; Coated cable
+- **Colours:** White `#f1efe9`
+- **Sizes:** One size
+- **Images:** `public/items/jump-rope.jpg`, `public/athletes/pilates.jpg` (first = close-up, second = worn by the Pilates athlete)
+
+Ball-bearing handles for smooth double-unders; trim the cable to your height.
+
+**Spec:** Cable: 2.5 mm coated steel · Length: up to 3 m
+
+**Worn with (Pilates):** Studio bra, Zip hoodie, Studio joggers, City Knit
+
+### 7.43 Club third jersey 26/27
+
+**White with green trim** · Stride · Football (also in Fan gear)
+
+- **Price:** €79,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** The 26/27 third shirt: white, recycled knit, slim cut.
+- **Highlights:** Recycled knit; Slim cut; Woven crest
+- **Colours:** White / Green `#f4f4f2`
+- **Sizes:** S, M, L, XL, XXL
+- **Images:** `public/items/club-third-jersey-26-27.jpg`, `public/athletes/football.jpg` (first = close-up, second = worn by the Footballer athlete)
+
+Same recycled knit and slim cut as the home shirt, in white with green numbers and trim.
+
+**Spec:** Material: 100% recycled polyester knit
+
+**Worn with (Footballer):** Match shorts, Football sock, Shin guard, Strike FG
+
+### 7.44 Match shorts
+
+**Club home shorts 26/27** · Stride · Football (also in Fan gear)
+
+- **Price:** €29,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** The shorts that go with the 26/27 third jersey.
+- **Highlights:** Matches the 26/27 kit; Quick-dry; Elastic waist
+- **Colours:** White `#f4f4f2`
+- **Sizes:** XS, S, M, L, XL
+- **Images:** `public/items/match-shorts.jpg`, `public/athletes/football.jpg` (first = close-up, second = worn by the Footballer athlete)
+
+Light, quick-drying shorts with an inner drawcord.
+
+**Spec:** Material: Recycled polyester
+
+**Worn with (Footballer):** Club third jersey 26/27, Football sock, Shin guard, Strike FG
+
+### 7.45 Sport sunglasses
+
+**Wraparound sunglasses** · Stride · Accessories (also in Lifestyle)
+
+- **Price:** €49,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** Wraparound frames with polarised lenses.
+- **Highlights:** Polarised lenses; UV400; Grippy nose pads
+- **Colours:** Black `#1b1b1b`
+- **Sizes:** One size
+- **Images:** `public/items/sport-sunglasses.jpg`, `public/athletes/street.jpg` (first = close-up, second = worn by the Street athlete)
+
+A wraparound fit that stays put on a run and looks right off the track.
+
+**Spec:** Lens: Polarised, UV400
+
+**Worn with (Street):** Long sleeve tee, Parachute pants, Court Classic
+
+### 7.46 Long sleeve tee
+
+**Washed long sleeve tee** · Stride · Lifestyle
+
+- **Price:** €39,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** A boxy long sleeve tee in washed cotton.
+- **Highlights:** Boxy fit; Washed cotton; Dropped shoulders
+- **Colours:** Heather grey `#d7d6d3`
+- **Sizes:** XS, S, M, L, XL
+- **Images:** `public/items/long-sleeve-tee.jpg`, `public/athletes/street.jpg` (first = close-up, second = worn by the Street athlete)
+
+A soft, washed cotton with a slightly mottled look and a relaxed, boxy cut.
+
+**Spec:** Material: 100% cotton, 220 g/m²
+
+**Worn with (Street):** Sport sunglasses, Parachute pants, Court Classic
+
+### 7.47 Parachute pants
+
+**Wide nylon track pant** · Stride · Lifestyle
+
+- **Price:** €69,00
+- **Badges:** new
+- **Rating:** — (no reviews yet)
+- **Summary:** Wide nylon pants with piping down the leg.
+- **Highlights:** Wide leg; Toggle hems; Contrast piping
+- **Colours:** Navy `#2b3f5e`
+- **Sizes:** XS, S, M, L, XL
+- **Images:** `public/items/parachute-pants.jpg`, `public/athletes/street.jpg` (first = close-up, second = worn by the Street athlete)
+
+Lightweight, rustly nylon with toggle hems you can cinch over sneakers.
+
+**Spec:** Material: Nylon taslan
+
+**Worn with (Street):** Sport sunglasses, Long sleeve tee, Court Classic
+
 ## 8. Size guides
 
 **size-guide-shoes**
@@ -663,3 +1120,98 @@ Vegetable-tanned leather, 10 cm wide all the way round, single-prong steel buckl
 ## 9. Not in this store yet
 
 No bundles are listed yet. Neither `webshop-bundle-section` nor the `bundle` prop of `webshop-product-page-section` may be generated until this file lists that content; send `bundle` as `{}`. Their examples in `components.md` only show the format.
+
+## 10. Athletes
+
+The first-visit landing page (`stride-athlete-picker`) shows these athletes in this order. Each photo is a full-length studio shot on the store's studio grey (`#e7e4de`); `x` and `y` place an item's pin on the photo in % from the top left, and `crop` is the size of its square close-up in % of the photo height.
+
+The photos in `public/athletes/` are moodboard references for the prototype (the footballer is from Unsplash) and must be replaced with licensed photography before launch.
+
+### 10.1 Trail runner
+
+- **Id:** `trail` · **Category:** Trail · **Photo:** `public/athletes/trail.jpg` (529 × 1200 px)
+- **Kit line:** Light, waterproof and fast on rough ground.
+
+| Item | Price | x % | y % | Crop % |
+|---|---|---|---|---|
+| Trail shell jacket | €159,00 | 80.0 | 36.0 | 25.0 |
+| Trail vest 5 L | €89,00 | 53.0 | 25.0 | 21.7 |
+| Trail shorts | €49,00 | 53.0 | 57.0 | 21.7 |
+| Compression sock | €25,00 | 36.0 | 78.0 | 20.0 |
+| Trail Max GTX | €179,00 | 77.0 | 92.0 | 16.7 |
+
+### 10.2 Hiker
+
+- **Id:** `hiker` · **Category:** Outdoor · **Photo:** `public/athletes/hiker.jpg` (711 × 1200 px)
+- **Kit line:** Everything for a long day above the tree line.
+
+| Item | Price | x % | y % | Crop % |
+|---|---|---|---|---|
+| Headlamp | €39,00 | 51.0 | 7.0 | 13.3 |
+| Mountain shell jacket | €189,00 | 55.0 | 32.0 | 31.7 |
+| Day pack 30 L | €89,00 | 21.0 | 73.0 | 26.7 |
+| Trail pants | €89,00 | 49.0 | 63.0 | 26.7 |
+| Trekking poles | €69,00 | 87.0 | 67.0 | 25.0 |
+| Ridge Mid | €189,00 | 56.0 | 91.0 | 16.7 |
+
+### 10.3 Gym bro
+
+- **Id:** `gym` · **Category:** Training · **Photo:** `public/athletes/gym.jpg` (687 × 1200 px)
+- **Kit line:** Lift heavy, look sharp doing it.
+
+| Item | Price | x % | y % | Crop % |
+|---|---|---|---|---|
+| Pump tee | €29,00 | 59.0 | 30.0 | 27.5 |
+| Training shorts | €35,00 | 56.0 | 53.0 | 21.7 |
+| Flux Trainer | €119,00 | 67.0 | 91.0 | 20.0 |
+
+### 10.4 CrossFitter
+
+- **Id:** `crossfit` · **Category:** Training · **Photo:** `public/athletes/crossfit.jpg` (613 × 1200 px)
+- **Kit line:** Kit that survives the WOD.
+
+| Item | Price | x % | y % | Crop % |
+|---|---|---|---|---|
+| Sports bra | €39,00 | 52.0 | 30.0 | 16.7 |
+| Track jacket | €79,00 | 22.0 | 42.0 | 26.7 |
+| Kettlebell 8 kg | €45,00 | 26.0 | 57.0 | 15.0 |
+| Training leggings | €59,00 | 54.0 | 63.0 | 30.0 |
+| Flux Trainer | €119,00 | 18.0 | 92.0 | 16.7 |
+
+### 10.5 Pilates
+
+- **Id:** `pilates` · **Category:** Studio · **Photo:** `public/athletes/pilates.jpg` (683 × 1200 px)
+- **Kit line:** Soft layers for the studio and the walk home.
+
+| Item | Price | x % | y % | Crop % |
+|---|---|---|---|---|
+| Studio bra | €39,00 | 48.0 | 26.0 | 16.7 |
+| Zip hoodie | €69,00 | 26.0 | 33.0 | 26.7 |
+| Studio joggers | €59,00 | 52.0 | 55.0 | 30.0 |
+| Jump rope | €19,00 | 14.0 | 67.0 | 20.0 |
+| City Knit | €89,00 | 51.0 | 90.0 | 18.3 |
+
+### 10.6 Footballer
+
+- **Id:** `football` · **Category:** Football · **Photo:** `public/athletes/football.jpg` (411 × 1200 px)
+- **Kit line:** Match day, head to toe.
+
+| Item | Price | x % | y % | Crop % |
+|---|---|---|---|---|
+| Club third jersey 26/27 | €79,00 | 54.0 | 28.0 | 25.0 |
+| Match shorts | €29,00 | 49.0 | 55.0 | 21.7 |
+| Football sock | €15,00 | 34.0 | 76.0 | 16.7 |
+| Shin guard | €24,00 | 63.0 | 78.0 | 16.7 |
+| Strike FG | €119,00 | 27.0 | 87.0 | 15.0 |
+
+### 10.7 Street
+
+- **Id:** `street` · **Category:** Lifestyle · **Photo:** `public/athletes/street.jpg` (414 × 1200 px)
+- **Kit line:** Off-duty kit with a sports edge.
+
+| Item | Price | x % | y % | Crop % |
+|---|---|---|---|---|
+| Sport sunglasses | €49,00 | 49.0 | 10.0 | 13.3 |
+| Long sleeve tee | €39,00 | 39.0 | 37.0 | 25.0 |
+| Parachute pants | €69,00 | 39.0 | 70.0 | 28.3 |
+| Court Classic | €99,00 | 29.0 | 94.0 | 13.3 |
