@@ -66,6 +66,19 @@
 | Studio | — | Pilates, yoga and barre: soft layers for the studio and the walk home. | size, colour, price | `public/athletes/pilates.jpg` |
 | Sale | — | Last season's colours at this season's prices. | size, colour, price | `photo-1542291026-7eec264c27ff` |
 
+### 6.1 Price bands
+
+The price Ask offers these budget bands per category, always plus `Any budget`:
+
+- **Running:** Under €100 · €100–€150 · Over €150
+- **Training:** Under €100 · €100–€150
+- **Football:** Under €100 · €100–€150 · Over €150
+- **Outdoor:** €100–€150 · Over €150
+- **Lifestyle:** Under €100 · €100–€150
+- **Socks:** Under €20 · €20–€30 · Over €30
+- **Accessories:** Under €25 · €25–€50 · Over €50
+- **Sale:** Under €100 · €100–€150 · Over €150
+
 ## 7. Products
 
 ### 7.1 Aero Run 2
@@ -205,10 +218,10 @@ We sell replacement laces and a care kit; most people never need more.
 
 ### 7.5 City Knit
 
-**Knit lifestyle sneaker** · Stride · Lifestyle
+**Knit lifestyle sneaker** · Stride · Lifestyle (also in Sale)
 
-- **Price:** €89,00
-- **Badges:** new
+- **Price:** €89,00 (was €109,00, on sale)
+- **Badges:** sale, new
 - **Rating:** 4.4 from 29 reviews (1★–5★: 2, 3, 6, 10, 8)
 - **Summary:** Sock-like knit upper on a light foam sole.
 - **Highlights:** One-piece knit; Foam midsole; Machine washable
@@ -253,10 +266,10 @@ A high-top with a padded collar, a herringbone outsole for indoor courts and a t
 
 ### 7.7 Flux Trainer
 
-**Cross-training shoe** · Stride · Training
+**Cross-training shoe** · Stride · Training (also in Sale)
 
-- **Price:** €119,00
-- **Badges:** new
+- **Price:** €119,00 (was €139,00, on sale)
+- **Badges:** sale, new
 - **Rating:** 4.4 from 38 reviews (1★–5★: 3, 4, 8, 13, 10)
 - **Summary:** Flat, stable and grippy for lifting, rope climbs and short runs.
 - **Highlights:** 4 mm drop; Rope-climb guard; Firm heel for lifting
@@ -367,10 +380,10 @@ On artificial turf long studs catch and strain knees. The Strike AG has 18 short
 
 ### 7.11 Ridge Mid
 
-**Leather hiking boot** · Stride · Outdoor
+**Leather hiking boot** · Stride · Outdoor (also in Sale)
 
-- **Price:** €189,00
-- **Badges:** bestseller
+- **Price:** €189,00 (was €219,00, on sale)
+- **Badges:** sale, bestseller
 - **Rating:** 4.7 from 201 reviews (1★–5★: 8, 11, 23, 76, 83)
 - **Summary:** Full-grain leather, waterproof, resoleable.
 - **Highlights:** Full-grain leather; Waterproof membrane; Resoleable Vibram outsole
