@@ -196,17 +196,21 @@
   // single / price / size send an option's data-prompt on click. multi: chips toggle locally (data-local) and the
   // confirm button's data-prompt becomes the picked answers joined into one sentence. text: the typed answer
   // becomes the send button's data-prompt. No step counters, no progress: the backend owns the flow.
-  const askOpt = (o, cls) => `<a class="${cls}" href="#"${P(o)}>${esc(o.label)}</a>`;
+  const askArrow = '<svg class="ask-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
+  const askCheck = '<span class="ask-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>';
+  const askOpt = (o, cls) => `<a class="${cls}" href="#"${P(o)}><span class="ask-l">${esc(o.label)}</span>${cls.includes("ask-opt") ? askArrow : ""}</a>`;
   def("webshop-ask-section", (p) => {
     const os = p.options || [], kind = p.input || "single";
-    const opts = kind === "size" ? `<div class="variants ask-opts">${os.map((o) => askOpt(o, "variant")).join("")}</div>`
-      : kind === "multi" ? `<div class="ask-opts">${os.map((o) => `<button type="button" class="pill" data-local data-ask-pick="${esc(o["data-prompt"])}" aria-pressed="false">${esc(o.label)}</button>`).join("")}</div>`
-      : kind === "text" ? `<form class="ask-form" data-local onsubmit="return false"><input class="input" data-local data-ask-text aria-label="${esc(p.question)}" placeholder="Type your answer" autocomplete="off"><button type="submit" class="btn btn-primary ask-go" disabled>Send</button></form>${os.length ? `<div class="ask-opts"><span class="small muted">Or pick</span>${os.map((o) => askOpt(o, "pill")).join("")}</div>` : ""}`
-      : `<div class="ask-opts${kind === "price" ? " is-price" : ""}">${os.map((o) => askOpt(o, "pill")).join("")}</div>`;
-    const go = kind === "multi" ? `<button type="button" class="btn btn-primary ask-go" disabled>Continue</button>` : "";
-    const skip = p.skip && p.skip["data-prompt"] ? `<a class="btn btn-ghost btn-sm ask-skip" href="#"${P(p.skip)}>${esc(p.skip.label)}</a>` : "";
+    const opts = kind === "size" ? `<div class="ask-opts ask-sizes">${os.map((o) => askOpt(o, "variant ask-size")).join("")}</div>`
+      : kind === "multi" ? `<div class="ask-opts ask-grid">${os.map((o) => `<button type="button" class="ask-opt is-multi" data-local data-ask-pick="${esc(o["data-prompt"])}" aria-pressed="false">${askCheck}<span class="ask-l">${esc(o.label)}</span></button>`).join("")}</div>`
+      : kind === "text" ? `<form class="ask-form" data-local onsubmit="return false"><input class="input" data-local data-ask-text aria-label="${esc(p.question)}" placeholder="Type your answer" autocomplete="off"><button type="submit" class="btn btn-primary ask-go" disabled>Send ${askArrow}</button></form>${os.length ? `<div class="ask-quick"><span class="eyebrow">Or pick</span><div class="ask-opts">${os.map((o) => askOpt(o, "pill")).join("")}</div></div>` : ""}`
+      : `<div class="ask-opts ask-grid${kind === "price" ? " is-price" : ""}${os.length === 2 ? " is-two" : ""}">${os.map((o) => askOpt(o, "ask-opt")).join("")}</div>`;
+    const go = kind === "multi" ? `<button type="button" class="btn btn-primary ask-go" disabled>Continue ${askArrow}</button>` : "";
+    const skip = p.skip && p.skip["data-prompt"] ? `<a class="ask-skip" href="#"${P(p.skip)}>${esc(p.skip.label)}</a>` : "";
     return `<section class="section ask" data-input="${esc(kind)}"><div class="container"><div class="ask-box">
-      <h2 class="h3 ask-q">${esc(p.question)}</h2>${p.text ? `<p class="small muted ask-t">${esc(p.text)}</p>` : ""}${opts}${go || skip ? `<div class="ask-foot">${go}${skip}</div>` : ""}</div></div></section>`;
+      <div class="ask-head"><span class="ask-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.3"/><path d="M12 16.5h.01"/></svg></span>
+      <h2 class="h2 ask-q">${esc(p.question)}</h2>${p.text ? `<p class="ask-t">${esc(p.text)}</p>` : ""}</div>
+      <div class="ask-body">${opts}${go || skip ? `<div class="ask-foot">${go}${skip}</div>` : ""}</div></div></div></section>`;
   }, {
     script: `document.addEventListener('click',function(e){var b=e.target.closest('[data-ask-pick]');if(!b)return;var on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.classList.toggle('is-active',on);
 var box=b.closest('.ask-box'),go=box.querySelector('.ask-go'),s=[].slice.call(box.querySelectorAll('[data-ask-pick][aria-pressed=true]')).map(function(x){return x.dataset.askPick.trim().replace(/[.!]+$/,'')}).filter(Boolean);
