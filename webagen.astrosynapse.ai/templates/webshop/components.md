@@ -1724,19 +1724,21 @@
 
 - Use inside a guided flow to ask exactly one question for the next missing answer; never ask for one that is already answered
 - Send one per response, always as the last component; it ends the turn
-- Blocks stack: earlier Ask blocks and their answers stay on the page and stay usable; never show step numbers, progress bars or `question 2 of 3`
+- Blocks stack: earlier Ask blocks and their answers stay on the page and stay usable; never show step numbers, progress bars or question 2 of 3
 - Keep the question between min 3 - max 12 words, phrased as a natural question
 - Keep the text between min 5 - max 15 words, optional
 - Keep the input as one of `single`, `multi`, `size`, `price` or `text`:
-  - `single`: option buttons; a click sends that option's data-prompt
-  - `multi`: selectable chips and a Continue button; the frontend joins the picked data-prompts into one sentence, for example `I run on trails and I train daily`
+  - `single`: option buttons; a click sends that option's `data-prompt`
+  - `multi`: selectable chips and a Continue button; the frontend joins the picked `data-prompt`s into one sentence, for example `I run on trails and I train daily`
   - `size`: an EU size selector with the active category's sizes from STORE INFO; for Football boots keep the text as `Our boots run half a size small`
   - `price`: the category's price bands from STORE INFO, plus `Any budget` as the last option
   - `text`: a text field; the typed answer is sent as the prompt, word for word; the options are quick answers under the field
 - Keep the options between min 2 - max 6 items, label min 1 - max 4 words
-- Keep each option data-prompt as the shopper's answer written as a short sentence, for example `I run on trails`: a **Continue** link, never `clear`
-- Send `skip` only for an optional question, label min 1 - max 3 words, data-prompt `Skip this question`; leave it out otherwise
-- When the shopper types something unrelated mid-flow, send the escape Ask: `single`, exactly two options, no `skip`; `Continue where we were` and `Start a fresh page`, whose data-prompt is the shopper's original query
+- Keep each option `data-prompt` as the shopper's answer written as a short sentence, for example `I run on trails`: a Continue link, never `clear`, never `exit-flow`; the only exception is the escape Ask's `Start a fresh page` option
+- Send `skip` only for an optional question, label min 1 - max 3 words, `data-prompt` `Skip this question`; leave it out otherwise
+- When the shopper types something unrelated mid-flow, send the escape Ask: `single`, exactly two options, no `skip`
+  - `Continue where we were`: `data-prompt` `Continue where we were`, no `clear`, no `exit-flow`; the flow stays active
+  - `Start a fresh page`: `data-prompt` is the shopper's original query, word for word, with `exit-flow: true` and `clear: true`; the frontend clears the page, ends the flow and sends the query as a new prompt
 
 **JSON Variant 1:**
 
