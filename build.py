@@ -127,11 +127,15 @@ def parse_blocks(text):
             jsons.append({"label": label or "JSON", "code": "\n".join(buf).strip()})
         elif re.match(r"^\s*[-*] ", line):
             item = re.sub(r"^\s*[-*] ", "", line).rstrip()
-            if (label or "").lower().startswith("rule"): rules.append(inline(item)); raw.append(item)
+            nested = len(line) - len(line.lstrip()) >= 2
+            if (label or "").lower().startswith("rule"):
+                if nested and rules: rules[-1][1].append(inline(item)); raw.append("  - " + item)
+                else: rules.append([inline(item), []]); raw.append("- " + item)
             else: notes.append(inline(item))
         elif line.strip() and not line.startswith("#"):
             notes.append(inline(line.strip()))
         i += 1
+    rules = [h + (f'<ul class="rules-sub">{"".join(f"<li>{x}</li>" for x in sub)}</ul>' if sub else "") for h, sub in rules]
     return rules, jsons, notes, raw
 
 
@@ -139,9 +143,9 @@ def components_export(comps, name):
     """The Components page download: every component's ruleset and JSON example as markdown (no renderer code)."""
     out = [f"# {comps['title'] or name} · rulesets and JSON", ""]
     for sh in comps["shared"]:
-        if sh["raw"]: out += [f"## {sh['title']}", "", *[f"- {r}" for r in sh["raw"]], ""]
+        if sh["raw"]: out += [f"## {sh['title']}", "", *sh["raw"], ""]
     for c in comps["components"]:
-        out += [f"## {c['title']}", "", f"`{c['id']}`", "", "**Ruleset:**", "", *[f"- {r}" for r in c["raw"]], ""]
+        out += [f"## {c['title']}", "", f"`{c['id']}`", "", "**Ruleset:**", "", *c["raw"], ""]
         for v in c["variants"]:
             out += [f"**JSON{'' if len(c['variants']) == 1 else ' · ' + v['label']}:**", "", "```json", v["code"], "```", ""]
     return "\n".join(out).rstrip() + "\n"

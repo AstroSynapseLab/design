@@ -120,6 +120,7 @@ a.chip:hover { color: hsl(var(--foreground)); border-color: hsl(var(--brand-cyan
 .rules { margin: 0; padding-left: 20px; }
 .rules li { margin: 4px 0; }
 .rules li::marker { color: hsl(var(--brand-cyan)); }
+.rules-sub { margin: 4px 0 0; padding-left: 18px; list-style: circle; }
 .tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .copy { display: inline-flex; align-items: center; gap: 6px; border: 1px solid hsl(var(--border)); background: hsl(var(--background)); color: hsl(var(--muted-foreground)); border-radius: 8px; padding: 5px 10px; font: 500 12px Inter, sans-serif; cursor: pointer; }
 .copy:hover { color: hsl(var(--foreground)); border-color: hsl(var(--brand-cyan)); }
@@ -420,7 +421,7 @@ function pageDesign(t) {
 
 function compCard(t, c) {
   const v = c.variants;
-  const rulesMd = c.rules.map(r => "- " + strip(r).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")).join("\n");
+  const rulesMd = c.raw.join("\n");
   const layout = `<div class="stage" data-stage data-items='${esc(JSON.stringify([{ name: c.id, props: v[0].props }]))}'></div>${c.layout.kind === "wire" ? `<p class="note">Wireframe from the JSON example. Add a renderer for <code>${esc(c.id)}</code> to the project's <code>renderers/</code> and list it in <code>build.json</code>.</p>` : ""}`;
   return `<section class="card" id="${c.id}" data-c="${c.id}">
     <div class="card-head"><h2>${esc(c.title)}</h2><span class="chip">${esc(c.id)}</span>${c.unique ? `<span class="chip chip--unique" title="Sent with &quot;unique&quot;: true: the page holds it once">unique</span>` : ""}${v.length > 1 ? `<span class="chip">${v.length} variants</span>` : ""}${c.layout.kind === "wire" ? `<span class="chip chip--wire">wireframe</span>` : ""}${c.problems.length ? `<span class="chip chip--warn" title="${esc(c.problems.join("\n"))}">Invalid JSON</span>` : ""}</div>
