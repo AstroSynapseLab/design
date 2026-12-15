@@ -10,6 +10,24 @@
   <link rel="stylesheet" href="styles.css">
   <script src="data.js"></script>
   <script src="main.js"></script>
+  <style>
+    .platform-tabs { margin-bottom: 24px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .stat-grid .card-body { padding: 16px 18px; }
+    .toolbar-split { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    .toolbar-split .input-group { width: 320px; max-width: 100%; }
+    .ws-name { display: flex; align-items: center; gap: 10px; }
+    .ws-mark { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none; font-size: 12px; font-weight: 600; color: hsl(var(--h) 70% 25%); background: hsl(var(--h) 55% 88%); }
+    [data-theme="dark"] .ws-mark { color: hsl(var(--h) 80% 82%); background: hsl(var(--h) 35% 22%); }
+    .ws-owner { font-size: 12px; color: hsl(var(--muted-foreground)); }
+    .setting-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 24px; align-items: start; padding: 20px 0; border-bottom: 1px solid hsl(var(--border)); }
+    .setting-row:first-child { padding-top: 0; }
+    .setting-row:last-of-type { border-bottom: 0; }
+    .setting-row .label { font-size: 14px; font-weight: 600; }
+    .setting-row .hint { margin-top: 4px; max-width: 460px; }
+    .mode-note { margin-top: 10px; }
+    @media (max-width: 1100px) { .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .setting-row { grid-template-columns: 1fr; gap: 10px; } }
+  </style>
 </head>
 <body data-shell="app" data-page="platform-admin" data-nav="platform" data-requires="platform">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -17,23 +35,293 @@
     <aside class="sidebar" data-sidebar></aside>
     <main class="main" id="main">
       <div class="page">
-        
         <header class="page-header">
           <div>
             <h1>Platform admin</h1>
-            <p class="page-sub">Workspaces, models and platform settings.</p>
+            <p class="page-sub">Workspaces, models and settings for the whole webAgen platform.</p>
           </div>
         </header>
-        <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI209 Platform admin: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI209-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
-        </div>
-        <div class="row row-wrap mt-6">
-          <a class="btn" href="models.html">Models</a>
-        </div>
+
+        <nav class="tabs platform-tabs" aria-label="Platform admin">
+          <a class="tab" href="platform-admin.html" data-panel-link="workspaces" aria-current="page">Workspaces</a>
+          <a class="tab" href="models.html">Models</a>
+          <a class="tab" href="platform-admin.html#settings" data-panel-link="settings">Platform settings</a>
+        </nav>
+
+        <!-- Workspaces -->
+        <section data-panel="workspaces" aria-label="Workspaces">
+          <div class="stat-grid" id="ws-stats"></div>
+
+          <div class="notice mb-4" id="self-hosted-note" hidden>
+            <span data-icon="info"></span>
+            <span>This install is self-hosted, so it runs one workspace. Switch to cloud in <a href="platform-admin.html#settings" data-panel-link="settings">Platform settings</a> to add more.</span>
+          </div>
+
+          <div class="toolbar-split">
+            <div class="input-group">
+              <span data-icon="search"></span>
+              <label class="sr-only" for="ws-search">Search workspaces</label>
+              <input class="input" id="ws-search" type="search" placeholder="Search workspaces" data-search-target="#ws-rows" autocomplete="off">
+            </div>
+            <a class="btn btn-primary" href="#new-workspace" data-open-modal="new-workspace" id="new-ws-btn"><span data-icon="plus"></span>New workspace</a>
+          </div>
+
+          <div class="table-wrap" id="ws-table">
+            <table class="table" aria-label="Workspaces">
+              <thead><tr><th scope="col">Workspace</th><th scope="col">Plan</th><th scope="col" class="num">Sites</th><th scope="col" class="num">Users</th><th scope="col">Created</th></tr></thead>
+              <tbody id="ws-rows"></tbody>
+            </table>
+          </div>
+
+          <div data-empty-for="#ws-rows" hidden>
+            <div class="empty-state">
+              <div class="empty-icon"><span data-icon="building"></span></div>
+              <h3>No workspaces match <span data-empty-query></span></h3>
+              <p>Try another name, plan or owner email.</p>
+              <button type="button" class="btn" id="ws-clear"><span data-icon="x"></span>Clear search</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Platform settings -->
+        <section data-panel="settings" aria-label="Platform settings" hidden>
+          <form class="card" id="settings-form" data-custom-submit autocomplete="off">
+            <div class="card-body">
+              <div class="setting-row">
+                <div>
+                  <div class="label" id="mode-label">Install mode</div>
+                  <p class="hint">Self-hosted runs one workspace on your own servers. Cloud runs many workspaces, each with its own plan and billing.</p>
+                </div>
+                <div>
+                  <div class="segmented is-full" data-segmented role="group" aria-labelledby="mode-label" id="mode-group">
+                    <button type="button" data-mode="self-hosted" aria-pressed="false" style="flex:1;justify-content:center"><span data-icon="building"></span>Self-hosted</button>
+                    <button type="button" data-mode="cloud" aria-pressed="true" style="flex:1;justify-content:center"><span data-icon="globe"></span>Cloud</button>
+                  </div>
+                  <p class="hint mode-note" id="mode-note"></p>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="label" id="reg-label">Open registration</div>
+                  <p class="hint">Anyone can create an account and a workspace from the Register page. When off, people join only by invite.</p>
+                </div>
+                <div>
+                  <label class="switch"><input type="checkbox" id="open-registration" aria-labelledby="reg-label"><span id="reg-state">On</span></label>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <label class="label" for="default-plan">Default plan</label>
+                  <p class="hint">The plan a new workspace starts on.</p>
+                </div>
+                <div>
+                  <select class="select" id="default-plan"></select>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer">
+              <span class="hint grow" id="settings-dirty" hidden>You have unsaved changes.</span>
+              <button type="button" class="btn" id="settings-reset">Discard</button>
+              <button type="submit" class="btn btn-primary">Save settings</button>
+            </div>
+          </form>
+        </section>
       </div>
     </main>
   </div>
+
+  <!-- New workspace (modal): platform-admin.html#new-workspace -->
+  <div class="modal" id="new-workspace" data-modal hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="new-ws-title">
+      <form id="new-ws-form" data-custom-submit novalidate autocomplete="off">
+        <div class="modal-header">
+          <div>
+            <h2 id="new-ws-title">New workspace</h2>
+            <p class="modal-sub">A workspace holds a client's sites, users and billing.</p>
+          </div>
+          <button type="button" class="btn btn-sm" data-close-modal>Close</button>
+        </div>
+        <div class="modal-body">
+          <div class="field">
+            <label class="label" for="ws-name">Workspace name</label>
+            <input class="input" id="ws-name" name="name" placeholder="Acme Studio" required autofocus>
+            <p class="field-error" id="ws-name-error" hidden>Enter a name.</p>
+          </div>
+          <div class="field">
+            <label class="label" for="ws-owner">Owner email</label>
+            <input class="input" id="ws-owner" name="owner" type="email" placeholder="owner@company.com" aria-describedby="ws-owner-hint" required>
+            <p class="hint" id="ws-owner-hint">They get an invite as the workspace's Site Admin.</p>
+            <p class="field-error" id="ws-owner-error" hidden>Enter a valid email address.</p>
+          </div>
+          <div class="field">
+            <label class="label" for="ws-plan">Plan</label>
+            <select class="select" id="ws-plan" name="plan"></select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Create workspace</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // UI209 Platform admin (Admin only): Workspaces and Platform settings here; Models is models.html.
+    Admin.ready(function (A) {
+      var plans = A.billing.plans();
+      function planName(id) { return (A.find(plans, id) || { name: id }).name; }
+      function settings() { return Object.assign({}, A.data.platformSettings, A.store.get("platform:settings", {})); }
+      function workspaces() { return (A.data.workspaces || []).concat(A.store.get("platform:workspaces", [])); }
+      var justAdded = null;
+
+      // ---- panels (Workspaces / Platform settings); the hash #settings opens settings
+      function showPanel(id, focus) {
+        A.$$("[data-panel]").forEach(function (p) { p.hidden = p.getAttribute("data-panel") !== id; });
+        A.$$(".platform-tabs [data-panel-link]").forEach(function (a) {
+          if (a.getAttribute("data-panel-link") === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+        });
+        try { history.replaceState(null, "", location.pathname + location.search + (id === "settings" ? "#settings" : "")); } catch (e) { /* ignore */ }
+        if (focus) { var t = A.$('.platform-tabs [data-panel-link="' + id + '"]'); if (t) t.focus(); }
+      }
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("[data-panel-link]");
+        if (!a) return;
+        e.preventDefault();
+        showPanel(a.getAttribute("data-panel-link"), !a.closest(".platform-tabs"));
+      });
+      window.addEventListener("hashchange", function () { if (location.hash === "#settings") showPanel("settings"); });
+
+      // ---- Workspaces
+      function drawStats() {
+        var ws = workspaces();
+        var s = settings();
+        var stat = function (label, value, icon) {
+          return '<div class="card"><div class="card-body"><div class="card-kicker row-sm">' + A.icon(icon, "icon-sm") + A.esc(label) + '</div><div class="card-value">' + A.esc(String(value)) + "</div></div></div>";
+        };
+        A.mount("#ws-stats",
+          stat("Workspaces", ws.length, "building") +
+          stat("Sites", ws.reduce(function (n, w) { return n + (w.sites || 0); }, 0), "grid") +
+          stat("Users", ws.reduce(function (n, w) { return n + (w.users || 0); }, 0), "users") +
+          stat("Install mode", s.installMode === "cloud" ? "Cloud" : "Self-hosted", s.installMode === "cloud" ? "globe" : "building"));
+        var selfHosted = s.installMode !== "cloud";
+        document.getElementById("self-hosted-note").hidden = !selfHosted;
+        var btn = document.getElementById("new-ws-btn");
+        btn.classList.toggle("is-disabled", selfHosted);
+        if (selfHosted) btn.setAttribute("aria-disabled", "true"); else btn.removeAttribute("aria-disabled");
+      }
+      function drawRows() {
+        var hues = [173, 253, 24, 283, 44, 212];
+        A.mount("#ws-rows", workspaces().map(function (w, i) {
+          var search = [w.name, planName(w.plan), w.owner].join(" ").toLowerCase();
+          var initials = w.name.split(/\s+/).map(function (p) { return p[0]; }).join("").slice(0, 2).toUpperCase();
+          return '<tr data-search="' + A.esc(search) + '"' + (w.id === justAdded ? ' class="is-new"' : "") + ">" +
+            '<td><div class="ws-name"><span class="ws-mark" style="--h:' + hues[i % hues.length] + '" aria-hidden="true">' + A.esc(initials) + "</span>" +
+            '<div><div class="cell-strong">' + A.esc(w.name) + '</div><div class="ws-owner">' + A.esc(w.owner || "") + "</div></div></div></td>" +
+            "<td>" + A.render.badge(planName(w.plan), w.plan === "scale" ? "primary" : w.plan === "pro" ? "info" : "outline") + "</td>" +
+            '<td class="num">' + (w.sites || 0) + '</td><td class="num">' + (w.users || 0) + "</td>" +
+            '<td class="muted">' + A.esc(w.created || "") + "</td></tr>";
+        }).join(""));
+        A.filters.apply("#ws-rows");
+      }
+      A.on("admin:filter", function (d) {
+        if (d.target === "#ws-rows") document.getElementById("ws-table").hidden = d.shown === 0;
+      });
+      document.getElementById("ws-clear").addEventListener("click", function () {
+        var s = document.getElementById("ws-search");
+        s.value = "";
+        A.filters.apply("#ws-rows");
+        s.focus();
+      });
+
+      // ---- New workspace modal
+      var wsForm = document.getElementById("new-ws-form");
+      var planSel = document.getElementById("ws-plan");
+      planSel.innerHTML = plans.map(function (p) { return '<option value="' + A.esc(p.id) + '">' + A.esc(p.name) + " · $" + p.price + " / month</option>"; }).join("");
+      document.getElementById("new-workspace").addEventListener("modal:open", function () {
+        if (settings().installMode !== "cloud") { A.modal.close(); A.toast("Self-hosted installs run one workspace. Switch to cloud first", { icon: "info" }); return; }
+        wsForm.reset();
+        planSel.value = settings().defaultPlan;
+        ["ws-name", "ws-owner"].forEach(function (id) { document.getElementById(id + "-error").hidden = true; document.getElementById(id).removeAttribute("aria-invalid"); });
+      });
+      wsForm.addEventListener("submit", function () {
+        var name = wsForm.elements.name, owner = wsForm.elements.owner;
+        var badName = !name.value.trim();
+        var badOwner = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(owner.value.trim());
+        var exists = !badName && workspaces().some(function (w) { return w.name.toLowerCase() === name.value.trim().toLowerCase(); });
+        var nameErr = document.getElementById("ws-name-error");
+        nameErr.textContent = exists ? "A workspace with this name already exists." : "Enter a name.";
+        nameErr.hidden = !(badName || exists);
+        name.setAttribute("aria-invalid", badName || exists ? "true" : "false");
+        document.getElementById("ws-owner-error").hidden = !badOwner;
+        owner.setAttribute("aria-invalid", badOwner ? "true" : "false");
+        if (badName || exists) { name.focus(); return; }
+        if (badOwner) { owner.focus(); return; }
+        var w = {
+          id: A.slug(name.value) + "-" + Date.now().toString(36), name: name.value.trim(), plan: planSel.value,
+          sites: 0, users: 1, created: new Date().toLocaleDateString("en-US", { month: "short", year: "numeric" }), owner: owner.value.trim()
+        };
+        var list = A.store.get("platform:workspaces", []);
+        list.push(w);
+        A.store.set("platform:workspaces", list);
+        justAdded = w.id;
+        A.modal.close();
+        document.getElementById("ws-search").value = "";
+        drawStats();
+        drawRows();
+        A.toast(w.name + " created on " + planName(w.plan) + ". Invite sent to " + w.owner + ". Demo: nothing was sent", { type: "success", icon: "building" });
+      });
+
+      // ---- Platform settings
+      var form = document.getElementById("settings-form");
+      var modeGroup = document.getElementById("mode-group");
+      var regIn = document.getElementById("open-registration");
+      var defSel = document.getElementById("default-plan");
+      defSel.innerHTML = plans.map(function (p) { return '<option value="' + A.esc(p.id) + '">' + A.esc(p.name) + " · $" + p.price + " / month</option>"; }).join("");
+
+      function currentMode() {
+        var b = A.$('[aria-pressed="true"]', modeGroup);
+        return b ? b.getAttribute("data-mode") : "cloud";
+      }
+      function syncNotes() {
+        var mode = currentMode();
+        document.getElementById("mode-note").textContent = mode === "cloud"
+          ? "Workspaces can be added from the Workspaces tab."
+          : "One workspace. New workspace is turned off.";
+        document.getElementById("reg-state").textContent = regIn.checked ? "On" : "Off";
+        var s = settings();
+        var dirty = mode !== s.installMode || regIn.checked !== !!s.openRegistration || defSel.value !== s.defaultPlan;
+        document.getElementById("settings-dirty").hidden = !dirty;
+      }
+      function fillSettings() {
+        var s = settings();
+        A.$$("[data-mode]", modeGroup).forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-mode") === s.installMode ? "true" : "false"); });
+        regIn.checked = !!s.openRegistration;
+        defSel.value = s.defaultPlan;
+        syncNotes();
+      }
+      A.on("admin:segmented", function (d) { if (d.group === modeGroup) syncNotes(); });
+      form.addEventListener("change", syncNotes);
+      document.getElementById("settings-reset").addEventListener("click", function () { fillSettings(); A.toast("Changes discarded", { icon: "undo" }); });
+      form.addEventListener("submit", function () {
+        A.store.set("platform:settings", { installMode: currentMode(), openRegistration: regIn.checked, defaultPlan: defSel.value });
+        var btn = form.querySelector('[type="submit"]');
+        btn.classList.add("is-loading");
+        setTimeout(function () {
+          btn.classList.remove("is-loading");
+          syncNotes();
+          drawStats();
+          A.toast("Platform settings saved", { type: "success" });
+        }, 400);
+      });
+
+      drawStats();
+      drawRows();
+      fillSettings();
+      if (location.hash === "#settings") showPanel("settings");
+    });
+  </script>
   <script src="../../../frame.js"></script>
 </body>
 </html>

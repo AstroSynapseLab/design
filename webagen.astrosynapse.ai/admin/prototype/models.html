@@ -10,6 +10,30 @@
   <link rel="stylesheet" href="styles.css">
   <script src="data.js"></script>
   <script src="main.js"></script>
+  <style>
+    .platform-tabs { margin-bottom: 24px; }
+    .models-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+    .models-grid > .card { display: flex; flex-direction: column; }
+    .models-grid > .card > .card-body { flex: 1; }
+    .provider { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid hsl(var(--border)); }
+    .provider:first-child { padding-top: 0; }
+    .provider:last-child { border-bottom: 0; }
+    .provider-icon { width: 36px; height: 36px; border-radius: var(--radius); display: grid; place-items: center; flex: none; background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
+    .provider-key { font-family: var(--font-mono); font-size: 12px; color: hsl(var(--muted-foreground)); }
+    .provider-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .job + .job { margin-top: 16px; }
+    .job .hint { margin-top: 2px; }
+    .plan-table td { vertical-align: middle; }
+    .plan-table .input, .plan-table .select { height: 34px; }
+    .num-input { position: relative; max-width: 180px; }
+    .num-input .input { padding-right: 84px; text-align: right; font-variant-numeric: tabular-nums; }
+    .num-input .input-suffix { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: hsl(var(--muted-foreground)); font-size: 12.5px; pointer-events: none; }
+    .num-input.is-pct { max-width: 110px; }
+    .num-input.is-pct .input { padding-right: 30px; }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 32px 0 14px; }
+    .section-head h2 { font-size: 16px; }
+    @media (max-width: 1100px) { .models-grid { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body data-shell="app" data-page="models" data-nav="platform" data-requires="platform">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -17,23 +41,249 @@
     <aside class="sidebar" data-sidebar></aside>
     <main class="main" id="main">
       <div class="page">
-        
         <header class="page-header">
           <div>
             <h1>Platform admin</h1>
-            <p class="page-sub">Providers, model per job, and per-plan allowance, markup and fallback.</p>
+            <p class="page-sub">Workspaces, models and settings for the whole webAgen platform.</p>
           </div>
         </header>
-        <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI210 Models: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI210-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
+
+        <nav class="tabs platform-tabs" aria-label="Platform admin">
+          <a class="tab" href="platform-admin.html">Workspaces</a>
+          <a class="tab" href="models.html" aria-current="page">Models</a>
+          <a class="tab" href="platform-admin.html#settings">Platform settings</a>
+        </nav>
+
+        <div class="models-grid">
+          <!-- Providers -->
+          <section class="card" aria-labelledby="providers-title">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="providers-title">Providers</h2>
+                <p class="hint mt-1">The gateway meters usage and falls back when a provider fails.</p>
+              </div>
+            </div>
+            <div class="card-body"><div id="providers"></div></div>
+            <div class="card-footer" style="justify-content:flex-start">
+              <button type="button" class="btn" data-open-modal="add-provider"><span data-icon="plus"></span>Add provider</button>
+            </div>
+          </section>
+
+          <!-- Model assignment -->
+          <section class="card" aria-labelledby="assign-title">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="assign-title">Model assignment</h2>
+                <p class="hint mt-1">Which model runs each job, on every plan.</p>
+              </div>
+            </div>
+            <form class="card-body" id="assign-form" data-custom-submit autocomplete="off"></form>
+            <div class="card-footer">
+              <span class="hint grow" id="assign-dirty" hidden>Unsaved changes</span>
+              <button type="submit" form="assign-form" class="btn btn-primary">Save assignment</button>
+            </div>
+          </section>
         </div>
-        <div class="row row-wrap mt-6">
-          <a class="btn" href="platform-admin.html">Workspaces</a>
+
+        <div class="section-head">
+          <div>
+            <h2>Plans</h2>
+            <p class="hint mt-1">Generations included each month. Past the allowance, tokens are billed at the model cost plus the markup.</p>
+          </div>
         </div>
+        <form id="plans-form" data-custom-submit novalidate autocomplete="off">
+          <div id="plans-table"></div>
+          <div class="form-actions">
+            <span class="hint grow" id="plans-dirty" hidden style="align-self:center">Unsaved changes</span>
+            <button type="submit" class="btn btn-primary">Save plans</button>
+          </div>
+        </form>
       </div>
     </main>
   </div>
+
+  <!-- Add provider (modal): models.html#add-provider -->
+  <div class="modal" id="add-provider" data-modal hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="add-provider-title">
+      <form id="provider-form" data-custom-submit novalidate autocomplete="off">
+        <div class="modal-header">
+          <div>
+            <h2 id="add-provider-title">Add provider</h2>
+            <p class="modal-sub">An OpenAI-compatible endpoint the gateway can route to.</p>
+          </div>
+          <button type="button" class="btn btn-sm" data-close-modal>Close</button>
+        </div>
+        <div class="modal-body">
+          <div class="field">
+            <label class="label" for="prov-name">Name</label>
+            <input class="input" id="prov-name" name="name" placeholder="Together" required autofocus>
+            <p class="field-error" id="prov-name-error" hidden>Enter a name.</p>
+          </div>
+          <div class="field">
+            <label class="label" for="prov-url">Base URL</label>
+            <input class="input mono" id="prov-url" name="url" placeholder="https://api.example.com/v1">
+          </div>
+          <div class="field">
+            <label class="label" for="prov-key">API key</label>
+            <input class="input mono" id="prov-key" name="key" type="password" placeholder="sk-…" aria-describedby="prov-key-hint">
+            <p class="hint" id="prov-key-hint">Stored encrypted on the server. Demo: kept only as the last 4 characters in this browser.</p>
+          </div>
+          <div class="field">
+            <label class="check"><input type="checkbox" name="fallback"> Use as the fallback provider</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Add provider</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // UI210 Models (Admin only): providers, model per job, per-plan allowance / markup / fallback. Saved in localStorage.
+    Admin.ready(function (A) {
+      var M = A.data.models || {};
+
+      // ---- Providers
+      function providers() {
+        var base = (M.providers || []).concat(A.store.get("models:providers", []));
+        var fb = A.store.get("models:fallback", null);
+        return base.map(function (p) { return Object.assign({}, p, fb ? { fallback: p.id === fb } : {}); });
+      }
+      function providerName(id) { return (A.find(providers(), id) || { name: id }).name; }
+      function drawProviders(focusId) {
+        A.mount("#providers", providers().map(function (p) {
+          return '<div class="provider">' +
+            '<span class="provider-icon">' + A.icon(p.keySet ? "key" : "alert") + "</span>" +
+            '<div class="grow"><div class="list-title">' + A.esc(p.name) + "</div>" +
+            '<div class="provider-key">' + (p.keySet ? A.esc(p.keyHint) : "No key set") + "</div>" +
+            '<div class="provider-badges">' +
+              (p.keySet ? A.render.badge("Key set", "success", { dot: true }) : A.render.badge("No key", "warning", { dot: true })) +
+              (p.fallback ? A.render.badge("Fallback", "primary") : "") +
+            "</div></div>" +
+            '<button type="button" class="btn btn-sm" data-test="' + A.esc(p.id) + '"' + (p.keySet ? "" : " disabled") + '><span data-icon="refresh"></span>Test</button>' +
+            "</div>";
+        }).join(""));
+        if (focusId) { var b = A.$('[data-test="' + focusId + '"]'); if (b) b.focus(); }
+      }
+      document.getElementById("providers").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-test]");
+        if (!b) return;
+        var name = providerName(b.getAttribute("data-test"));
+        b.classList.add("is-loading");
+        setTimeout(function () {
+          b.classList.remove("is-loading");
+          A.toast(name + " answered in " + (280 + Math.round(Math.random() * 400)) + " ms. Key works", { type: "success", icon: "check-circle" });
+        }, 900);
+      });
+
+      var provForm = document.getElementById("provider-form");
+      document.getElementById("add-provider").addEventListener("modal:open", function () {
+        provForm.reset();
+        document.getElementById("prov-name-error").hidden = true;
+        provForm.elements.name.removeAttribute("aria-invalid");
+      });
+      provForm.addEventListener("submit", function () {
+        var name = provForm.elements.name.value.trim();
+        var exists = name && providers().some(function (p) { return p.name.toLowerCase() === name.toLowerCase(); });
+        var err = document.getElementById("prov-name-error");
+        err.textContent = exists ? name + " is already a provider." : "Enter a name.";
+        err.hidden = !!name && !exists;
+        provForm.elements.name.setAttribute("aria-invalid", !name || exists ? "true" : "false");
+        if (!name || exists) { provForm.elements.name.focus(); return; }
+        var key = provForm.elements.key.value.trim();
+        var p = { id: A.slug(name) + "-" + Date.now().toString(36), name: name, keySet: !!key, keyHint: key ? "••••••••" + key.slice(-4) : "", fallback: false, status: "Healthy" };
+        var list = A.store.get("models:providers", []);
+        list.push(p);
+        A.store.set("models:providers", list);
+        if (provForm.elements.fallback.checked) A.store.set("models:fallback", p.id);
+        A.modal.close();
+        drawProviders();
+        drawPlans();
+        A.toast(name + " added" + (key ? " with its key" : ". Add a key to use it") + ". Demo: nothing was sent", { type: "success", icon: "key" });
+      });
+
+      // ---- Model assignment
+      var assignForm = document.getElementById("assign-form");
+      function assignment() { return Object.assign({}, A.store.get("models:jobs", {})); }
+      function drawAssignment() {
+        var saved = assignment();
+        A.mount(assignForm, (M.jobs || []).map(function (j) {
+          var current = saved[j.id] || j.model;
+          return '<div class="field job"><label class="label" for="job-' + j.id + '">' + A.esc(j.label) + "</label>" +
+            '<select class="select" id="job-' + j.id + '" name="' + j.id + '" aria-describedby="job-' + j.id + '-hint">' +
+            (M.options || []).map(function (o) { return "<option" + (o === current ? " selected" : "") + ">" + A.esc(o) + "</option>"; }).join("") +
+            '</select><p class="hint" id="job-' + j.id + '-hint">' + A.esc(j.note) + "</p></div>";
+        }).join(""));
+        document.getElementById("assign-dirty").hidden = true;
+      }
+      assignForm.addEventListener("change", function () {
+        var saved = assignment();
+        var dirty = (M.jobs || []).some(function (j) { return assignForm.elements[j.id].value !== (saved[j.id] || j.model); });
+        document.getElementById("assign-dirty").hidden = !dirty;
+      });
+      assignForm.addEventListener("submit", function () {
+        var out = {};
+        (M.jobs || []).forEach(function (j) { out[j.id] = assignForm.elements[j.id].value; });
+        A.store.set("models:jobs", out);
+        document.getElementById("assign-dirty").hidden = true;
+        A.toast("Model assignment saved. New requests use it right away", { type: "success", icon: "cpu" });
+      });
+
+      // ---- Plans: allowance, markup, fallback
+      var plansForm = document.getElementById("plans-form");
+      function planSettings() {
+        var saved = A.store.get("models:plans", {});
+        return A.billing.plans().map(function (p) { return Object.assign({ fallbackId: null }, p, saved[p.id] || {}); });
+      }
+      function fallbackDefault() {
+        var fb = providers().filter(function (p) { return p.fallback; })[0];
+        return fb ? fb.id : (providers()[0] || {}).id;
+      }
+      function drawPlans() {
+        var list = providers();
+        A.mount("#plans-table", '<div class="table-wrap is-scroll"><table class="table plan-table" aria-label="Plans"><thead><tr>' +
+          '<th scope="col">Plan</th><th scope="col">Allowance</th><th scope="col">Markup</th><th scope="col">Fallback</th></tr></thead><tbody>' +
+          planSettings().map(function (p) {
+            var fbId = p.fallbackId || fallbackDefault();
+            return "<tr>" +
+              '<td><div class="cell-strong">' + A.esc(p.name) + '</div><div class="small muted">$' + p.price + " / month</div></td>" +
+              '<td><div class="num-input"><label class="sr-only" for="allow-' + p.id + '">' + A.esc(p.name) + ' allowance</label><input class="input" type="number" min="0" step="100" id="allow-' + p.id + '" name="allow-' + p.id + '" value="' + p.allowance + '"><span class="input-suffix">gen. / month</span></div></td>' +
+              '<td><div class="num-input is-pct"><label class="sr-only" for="markup-' + p.id + '">' + A.esc(p.name) + ' markup</label><input class="input" type="number" min="0" max="500" step="1" id="markup-' + p.id + '" name="markup-' + p.id + '" value="' + p.markup + '"><span class="input-suffix">%</span></div></td>' +
+              '<td><label class="sr-only" for="fb-' + p.id + '">' + A.esc(p.name) + ' fallback provider</label><select class="select" id="fb-' + p.id + '" name="fb-' + p.id + '" style="max-width:200px">' +
+                list.map(function (pr) { return '<option value="' + A.esc(pr.id) + '"' + (pr.id === fbId ? " selected" : "") + ">" + A.esc(pr.name) + "</option>"; }).join("") +
+              "</select></td></tr>";
+          }).join("") + "</tbody></table></div>");
+        document.getElementById("plans-dirty").hidden = true;
+      }
+      plansForm.addEventListener("input", function () { document.getElementById("plans-dirty").hidden = false; });
+      plansForm.addEventListener("change", function () { document.getElementById("plans-dirty").hidden = false; });
+      plansForm.addEventListener("submit", function () {
+        var out = {}, bad = null;
+        A.billing.plans().forEach(function (p) {
+          var allow = plansForm.elements["allow-" + p.id], markup = plansForm.elements["markup-" + p.id];
+          [allow, markup].forEach(function (el) {
+            var v = Number(el.value);
+            var wrong = el.value === "" || isNaN(v) || v < 0;
+            el.setAttribute("aria-invalid", wrong ? "true" : "false");
+            if (wrong && !bad) bad = el;
+          });
+          out[p.id] = { allowance: Math.round(Number(allow.value)), markup: Number(markup.value), fallbackId: plansForm.elements["fb-" + p.id].value };
+          out[p.id].fallback = providerName(out[p.id].fallbackId);
+        });
+        if (bad) { bad.focus(); A.toast("Allowance and markup need a number of 0 or more", { type: "error" }); return; }
+        A.store.set("models:plans", out);
+        document.getElementById("plans-dirty").hidden = true;
+        A.toast("Plan settings saved", { type: "success" });
+      });
+
+      drawProviders();
+      drawAssignment();
+      drawPlans();
+    });
+  </script>
   <script src="../../../frame.js"></script>
 </body>
 </html>

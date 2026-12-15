@@ -10,6 +10,20 @@
   <link rel="stylesheet" href="styles.css">
   <script src="data.js"></script>
   <script src="main.js"></script>
+  <style>
+    .user-name-cell { display: flex; flex-direction: column; }
+    .user-name-cell .sub { font-size: 12px; color: hsl(var(--muted-foreground)); }
+    .role-cell { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .roles-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .role-card .card-body { display: flex; gap: 12px; align-items: flex-start; }
+    .role-card .role-icon { width: 34px; height: 34px; border-radius: var(--radius); display: grid; place-items: center; flex: none; background: hsl(var(--primary-soft)); color: hsl(var(--primary)); }
+    .site-checks { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px solid hsl(var(--border)); border-radius: var(--radius-md); }
+    .site-checks.is-disabled { background: hsl(var(--muted) / 0.5); }
+    .role-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    fieldset.field { border: 0; padding: 0; margin: 0; min-width: 0; }
+    fieldset.field + .field, .field + fieldset.field { margin-top: 16px; }
+    @media (max-width: 1100px) { .roles-grid { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body data-shell="app" data-page="users" data-nav="users" data-requires="users">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -17,23 +31,174 @@
     <aside class="sidebar" data-sidebar></aside>
     <main class="main" id="main">
       <div class="page">
-        
         <header class="page-header">
           <div>
             <h1>Users and roles</h1>
-            <p class="page-sub">Who can work on the sites in this workspace.</p>
+            <p class="page-sub" id="users-sub">Who can work in the Astro Synapse workspace, and on which sites.</p>
+          </div>
+          <div class="page-actions">
+            <a class="btn btn-primary" href="#invite" data-open-modal="invite"><span data-icon="plus"></span>Invite user</a>
           </div>
         </header>
-        <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI206 Users and roles: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI206-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
-        </div>
-        <div class="row row-wrap mt-6">
-          <a class="btn btn-primary" href="#invite"><span data-icon="plus"></span>Invite user</a>
-        </div>
+
+        <div id="users-table"></div>
+
+        <h2 class="mt-8 mb-4" style="font-size:16px">Roles</h2>
+        <div class="roles-grid" id="roles"></div>
       </div>
     </main>
   </div>
+
+  <!-- UI207 Invite user (modal): users.html#invite -->
+  <div class="modal" id="invite" data-modal hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="invite-title">
+      <form id="invite-form" data-custom-submit novalidate autocomplete="off">
+        <div class="modal-header">
+          <div>
+            <h2 id="invite-title">Invite user</h2>
+            <p class="modal-sub">They get an email with a link to join the workspace.</p>
+          </div>
+          <button type="button" class="btn btn-sm" data-close-modal>Close</button>
+        </div>
+        <div class="modal-body">
+          <div class="field">
+            <label class="label" for="invite-email">Email</label>
+            <input class="input" id="invite-email" name="email" type="email" placeholder="name@company.com" required autofocus>
+            <p class="field-error" id="invite-email-error" hidden>Enter a valid email address.</p>
+          </div>
+          <fieldset class="field">
+            <legend class="label mb-2">Role</legend>
+            <div class="role-options">
+              <label class="option-card">
+                <input type="radio" name="role" value="site-admin">
+                <span class="option-mark"></span>
+                <span class="grow"><span class="option-title">Site Admin</span><span class="option-text" style="display:block">All sites, users and billing</span></span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="role" value="editor" checked>
+                <span class="option-mark"></span>
+                <span class="grow"><span class="option-title">Editor</span><span class="option-text" style="display:block">Only the sites below</span></span>
+              </label>
+            </div>
+          </fieldset>
+          <fieldset class="field">
+            <legend class="label mb-2">Site access</legend>
+            <div class="site-checks" id="invite-sites"></div>
+            <p class="hint" id="invite-sites-hint">Editors see only the sites you tick.</p>
+            <p class="field-error" id="invite-sites-error" hidden>Pick at least one site.</p>
+          </fieldset>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary"><span data-icon="send"></span>Send invite</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // UI206 Users and roles + UI207 Invite user. Users from Admin.users.list() (data.js plus invites kept in localStorage).
+    Admin.ready(function (A) {
+      var justInvited = null;
+
+      function draw() {
+        var users = A.users.list();
+        var invited = users.filter(function (u) { return u.status === "invited"; }).length;
+        document.getElementById("users-sub").textContent = users.length + " people in the " + A.data.product.workspace + " workspace" + (invited ? ", " + invited + " invited" : "") + ".";
+        A.mount("#users-table", A.render.table([
+          { key: "name", label: "Name", render: function (u) {
+            return '<div class="cell-user">' + A.render.avatar(u, "sm") + '<div class="user-name-cell"><span class="cell-strong">' + A.esc(u.fullName || u.name) + "</span>" +
+              '<span class="sub">' + A.esc(u.lastActive || "") + "</span></div></div>";
+          } },
+          { key: "email", label: "Email", render: function (u) { return '<span class="muted">' + A.esc(u.email) + "</span>"; } },
+          { key: "role", label: "Role", render: function (u) {
+            return '<span class="role-cell">' + A.esc(A.roleLabel(u.role)) + (u.status === "invited" ? A.render.badge("invited", "warning", { dot: true }) : "") + "</span>";
+          } },
+          { key: "sites", label: "Sites", render: function (u) { return A.esc(A.users.sitesText(u)); } },
+          { key: "actions", label: "", cls: "actions", render: function (u) {
+            return u.status === "invited"
+              ? '<button type="button" class="btn btn-ghost btn-sm" data-resend="' + A.esc(u.email) + '"><span data-icon="refresh"></span>Resend invite</button>'
+              : "";
+          } }
+        ], users, {
+          caption: "Users",
+          rowAttrs: function (u) { return u.id === justInvited ? 'class="is-new"' : ""; }
+        }));
+      }
+
+      function drawRoles() {
+        var icons = { admin: "shield", "site-admin": "building", editor: "pencil" };
+        A.mount("#roles", (A.data.roles || []).map(function (r) {
+          return '<div class="card role-card"><div class="card-body"><span class="role-icon">' + A.icon(icons[r.id] || "user") + "</span>" +
+            '<div><div class="list-title">' + A.esc(r.label) + '</div><p class="list-meta mt-1">' + A.esc(r.summary) + "</p></div></div></div>";
+        }).join(""));
+      }
+
+      document.getElementById("users-table").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-resend]");
+        if (b) A.toast("Invite sent again to " + b.getAttribute("data-resend") + ". Demo: nothing was sent", { icon: "mail", type: "success" });
+      });
+
+      // ---- Invite modal
+      var form = document.getElementById("invite-form");
+      var emailIn = form.elements.email;
+      var sitesBox = document.getElementById("invite-sites");
+
+      function drawSiteChecks() {
+        sitesBox.innerHTML = A.sites.all().map(function (s, i) {
+          return '<label class="check"><input type="checkbox" name="sites" value="' + A.esc(s.id) + '"' + (i === 0 ? " checked" : "") + "> " + A.esc(s.name) + "</label>";
+        }).join("");
+      }
+      function syncRole() {
+        var admin = form.elements.role.value === "site-admin";
+        sitesBox.classList.toggle("is-disabled", admin);
+        A.$$("input", sitesBox).forEach(function (c) { c.disabled = admin; });
+        document.getElementById("invite-sites-hint").textContent = admin ? "Site Admins see every site in the workspace." : "Editors see only the sites you tick.";
+        if (admin) document.getElementById("invite-sites-error").hidden = true;
+      }
+      function resetForm() {
+        form.reset();
+        drawSiteChecks();
+        syncRole();
+        emailIn.removeAttribute("aria-invalid");
+        document.getElementById("invite-email-error").hidden = true;
+        document.getElementById("invite-sites-error").hidden = true;
+      }
+      form.addEventListener("change", function (e) { if (e.target.name === "role") syncRole(); if (e.target.name === "sites") document.getElementById("invite-sites-error").hidden = true; });
+      document.getElementById("invite").addEventListener("modal:open", resetForm);
+
+      form.addEventListener("submit", function () {
+        var email = emailIn.value.trim();
+        var err = document.getElementById("invite-email-error");
+        var bad = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        var exists = !bad && A.users.list().some(function (u) { return String(u.email).toLowerCase() === email.toLowerCase(); });
+        err.textContent = exists ? email + " is already in the workspace." : "Enter a valid email address.";
+        err.hidden = !(bad || exists);
+        emailIn.setAttribute("aria-invalid", bad || exists ? "true" : "false");
+        if (bad || exists) { emailIn.setAttribute("aria-describedby", "invite-email-error"); emailIn.focus(); return; }
+        emailIn.removeAttribute("aria-describedby");
+
+        var role = form.elements.role.value;
+        var sites = role === "site-admin" ? [] : A.$$('input[name="sites"]:checked', sitesBox).map(function (c) { return c.value; });
+        if (role === "editor" && !sites.length) {
+          document.getElementById("invite-sites-error").hidden = false;
+          A.$("input", sitesBox).focus();
+          return;
+        }
+        var u = A.users.invite({ email: email, role: role, sites: role === "site-admin" ? "all" : sites });
+        justInvited = u.id;
+        A.modal.close();
+        draw();
+      });
+
+      resetForm();
+      draw();
+      drawRoles();
+      A.on("admin:users", draw);
+      A.on("admin:role", function () { draw(); });
+    });
+  </script>
   <script src="../../../frame.js"></script>
 </body>
 </html>

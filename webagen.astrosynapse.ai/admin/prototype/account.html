@@ -10,6 +10,16 @@
   <link rel="stylesheet" href="styles.css">
   <script src="data.js"></script>
   <script src="main.js"></script>
+  <style>
+    .account-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+    .profile-head { display: flex; align-items: center; gap: 16px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid hsl(var(--border)); }
+    .conn { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid hsl(var(--border)); }
+    .conn:last-child { border-bottom: 0; padding-bottom: 0; }
+    .conn:first-child { padding-top: 0; }
+    .conn-logo { width: 36px; height: 36px; border-radius: var(--radius); display: grid; place-items: center; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); flex: none; }
+    .conn-logo .icon { width: 18px; height: 18px; }
+    @media (max-width: 1100px) { .account-grid { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body data-shell="app" data-page="account" data-nav="account">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -17,23 +27,193 @@
     <aside class="sidebar" data-sidebar></aside>
     <main class="main" id="main">
       <div class="page">
-        
         <header class="page-header">
           <div>
             <h1>Account</h1>
-            <p class="page-sub">Your profile, password and connected accounts.</p>
+            <p class="page-sub">Your profile, password and sign-in methods.</p>
           </div>
         </header>
-        <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI205 Account: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI205-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
-        </div>
-        <div class="row row-wrap mt-6">
-          <button type="button" class="btn" data-toast="Profile saved">Save</button>
+
+        <div class="account-grid">
+          <!-- Profile -->
+          <section class="card" aria-labelledby="profile-title">
+            <div class="card-header"><h2 class="card-title" id="profile-title">Profile</h2><span id="profile-role"></span></div>
+            <form class="card-body" id="profile-form" data-custom-submit novalidate autocomplete="off">
+              <div class="profile-head">
+                <span id="profile-avatar"></span>
+                <div class="stack-sm">
+                  <div class="row-sm">
+                    <button type="button" class="btn btn-sm" data-toast="Demo: a photo picker would open here" data-toast-icon="image"><span data-icon="upload"></span>Upload photo</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-toast="Demo: using your initials" data-toast-icon="user">Remove</button>
+                  </div>
+                  <p class="hint">PNG or JPG, at least 256 × 256 px.</p>
+                </div>
+              </div>
+              <div class="field">
+                <label class="label" for="profile-name">Name</label>
+                <input class="input" id="profile-name" name="fullName" autocomplete="name" required>
+                <p class="field-error" id="profile-name-error" hidden>Enter your name.</p>
+              </div>
+              <div class="field">
+                <label class="label" for="profile-email">Email</label>
+                <input class="input" id="profile-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+                <p class="field-error" id="profile-email-error" hidden>Enter a valid email address.</p>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save</button>
+              </div>
+            </form>
+          </section>
+
+          <div class="stack">
+            <!-- Password -->
+            <section class="card" aria-labelledby="password-title">
+              <div class="card-header"><h2 class="card-title" id="password-title">Password</h2><span class="hint">Last changed 3 months ago</span></div>
+              <form class="card-body" id="password-form" data-custom-submit novalidate autocomplete="off">
+                <div class="field">
+                  <label class="label" for="pw-current">Current password</label>
+                  <input class="input" id="pw-current" name="current" type="password" autocomplete="current-password" required>
+                  <p class="field-error" id="pw-current-error" hidden>Enter your current password.</p>
+                </div>
+                <div class="field">
+                  <label class="label" for="pw-new">New password</label>
+                  <input class="input" id="pw-new" name="next" type="password" autocomplete="new-password" minlength="8" aria-describedby="pw-new-hint" required>
+                  <p class="hint" id="pw-new-hint">At least 8 characters</p>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn">Change password</button>
+                </div>
+              </form>
+            </section>
+
+            <!-- Connected accounts -->
+            <section class="card" aria-labelledby="conn-title">
+              <div class="card-header"><h2 class="card-title" id="conn-title">Connected accounts</h2></div>
+              <div class="card-body" id="connections"></div>
+            </section>
+          </div>
         </div>
       </div>
     </main>
   </div>
+  <script>
+    // UI205 Account: profile (saved per demo user in localStorage), password (toast), connected accounts (Google, GitHub).
+    Admin.ready(function (A) {
+      var nameIn = document.getElementById("profile-name");
+      var emailIn = document.getElementById("profile-email");
+
+      function fillProfile() {
+        var u = A.user();
+        nameIn.value = u.fullName || u.name || "";
+        emailIn.value = u.email || "";
+        A.mount("#profile-avatar", A.render.avatar(u, "lg"));
+        A.mount("#profile-role", A.render.badge(A.roleInfo().label, "primary"));
+        drawConnections();
+      }
+
+      function fieldError(input, errId, bad) {
+        var err = document.getElementById(errId);
+        err.hidden = !bad;
+        input.setAttribute("aria-invalid", bad ? "true" : "false");
+        if (bad) input.setAttribute("aria-describedby", errId); else input.removeAttribute("aria-describedby");
+        return bad;
+      }
+      function initials(full) {
+        var parts = String(full).trim().split(/\s+/);
+        return ((parts[0] || "")[0] + ((parts.length > 1 ? parts[parts.length - 1] : "")[0] || "")).toUpperCase();
+      }
+
+      // Profile: saved as profile:<user id>, which main.js merges into Admin.user().
+      document.getElementById("profile-form").addEventListener("submit", function (e) {
+        var badName = fieldError(nameIn, "profile-name-error", !nameIn.value.trim());
+        var badEmail = fieldError(emailIn, "profile-email-error", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailIn.value.trim()));
+        if (badName || badEmail) { (badName ? nameIn : emailIn).focus(); return; }
+        var full = nameIn.value.trim();
+        var u = A.user();
+        var profile = { fullName: full, name: full.split(/\s+/)[0], email: emailIn.value.trim(), initials: initials(full) };
+        A.store.set("profile:" + u.id, profile);
+        var btn = e.target.querySelector('[type="submit"]');
+        btn.classList.add("is-loading");
+        setTimeout(function () {
+          btn.classList.remove("is-loading");
+          // refresh the avatar here and the user card in the sidebar
+          var nu = A.user();
+          A.mount("#profile-avatar", A.render.avatar(nu, "lg"));
+          var sideName = A.$("[data-sidebar] .user-name");
+          if (sideName) sideName.textContent = nu.name;
+          var sideAvatar = A.$("[data-sidebar] .user-card .avatar");
+          if (sideAvatar) sideAvatar.outerHTML = A.render.avatar(nu);
+          A.toast("Profile saved", { type: "success" });
+        }, 450);
+      });
+
+      // Password: checked, then a toast. Nothing is sent.
+      var pwForm = document.getElementById("password-form");
+      pwForm.addEventListener("submit", function () {
+        var cur = pwForm.elements.current, next = pwForm.elements.next;
+        var badCur = fieldError(cur, "pw-current-error", !cur.value);
+        var short = next.value.length < 8;
+        next.setAttribute("aria-invalid", short ? "true" : "false");
+        document.getElementById("pw-new-hint").classList.toggle("field-error", short);
+        if (badCur || short) { (badCur ? cur : next).focus(); return; }
+        var btn = pwForm.querySelector('[type="submit"]');
+        btn.classList.add("is-loading");
+        setTimeout(function () {
+          btn.classList.remove("is-loading");
+          pwForm.reset();
+          A.toast("Password changed. Demo: nothing was sent", { type: "success", icon: "lock" });
+        }, 450);
+      });
+
+      // Connected accounts: Google connected by default, GitHub not. Kept per demo user.
+      var providers = [
+        { id: "google", label: "Google", connected: true },
+        { id: "github", label: "GitHub", connected: false }
+      ];
+      function connKey() { return "account:connections:" + A.user().id; }
+      function connState() {
+        var saved = A.store.get(connKey(), null) || {};
+        var out = {};
+        providers.forEach(function (p) { out[p.id] = saved[p.id] != null ? saved[p.id] : p.connected; });
+        return out;
+      }
+      function drawConnections(focusId) {
+        var state = connState();
+        var u = A.user();
+        A.mount("#connections", providers.map(function (p) {
+          var on = state[p.id];
+          var handle = p.id === "github" ? "@" + String(u.email || "you").split("@")[0] : u.email;
+          return '<div class="conn">' +
+            '<span class="conn-logo">' + A.icon(p.id) + "</span>" +
+            '<div class="grow"><div class="list-title">' + A.esc(p.label) + "</div>" +
+            '<div class="list-meta">' + (on ? "Connected as " + A.esc(handle) : "Not connected") + "</div></div>" +
+            (on
+              ? A.render.badge("Connected", "success", { dot: true }) + '<button type="button" class="btn btn-ghost btn-sm" data-conn="' + p.id + '" data-on="1">Disconnect</button>'
+              : '<button type="button" class="btn btn-sm" data-conn="' + p.id + '" data-on="0">' + A.icon(p.id) + "Connect " + A.esc(p.label) + "</button>") +
+            "</div>";
+        }).join(""));
+        if (focusId) { var b = A.$('[data-conn="' + focusId + '"]'); if (b) b.focus(); }
+      }
+      document.getElementById("connections").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-conn]");
+        if (!btn) return;
+        var id = btn.getAttribute("data-conn");
+        var label = id === "github" ? "GitHub" : "Google";
+        var turnOn = btn.getAttribute("data-on") === "0";
+        var state = connState();
+        btn.classList.add("is-loading");
+        setTimeout(function () {
+          state[id] = turnOn;
+          A.store.set(connKey(), state);
+          drawConnections(id);
+          A.toast(turnOn ? label + " connected. Demo: no account was linked" : label + " disconnected", { type: turnOn ? "success" : "info", icon: id });
+        }, turnOn ? 700 : 300);
+      });
+
+      fillProfile();
+      A.on("admin:role", fillProfile);
+    });
+  </script>
   <script src="../../../frame.js"></script>
 </body>
 </html>
