@@ -30,6 +30,13 @@
           "theme": "webshop",
           "styles": "webagen.astrosynapse.ai/renderers/webshop.css",
           "start": "landing.html"
+        },
+        {
+          "id": "admin",
+          "type": "website",
+          "title": "Admin",
+          "path": "webagen.astrosynapse.ai/admin",
+          "start": "login.html"
         }
       ]
     },

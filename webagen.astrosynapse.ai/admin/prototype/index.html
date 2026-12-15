@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sites · webAgen admin</title>
+  <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js"></script>
+  <script src="main.js"></script>
+</head>
+<body data-shell="app" data-page="sites" data-nav="sites">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app">
+    <!-- main.js redraws the sidebar (role, theme, current page); this static copy names the pages for build.py -->
+    <aside class="sidebar" data-sidebar>
+      <nav class="nav" aria-label="Main">
+        <a class="nav-item" href="index.html" aria-current="page">Sites</a>
+        <a class="nav-item" href="templates.html">Templates</a>
+        <a class="nav-item" href="users.html">Users and roles</a>
+        <a class="nav-item" href="billing.html">Billing</a>
+        <a class="nav-item" href="account.html">Account</a>
+        <a class="nav-item" href="platform-admin.html">Platform admin</a>
+      </nav>
+    </aside>
+
+    <main class="main" id="main">
+      <div class="page">
+        <header class="page-header">
+          <div>
+            <h1>Sites</h1>
+            <p class="page-sub" id="sites-sub">Every site in the Astro Synapse workspace.</p>
+          </div>
+          <div class="page-actions">
+            <a class="btn btn-primary" href="#new-site" data-open-modal="new-site"><span data-icon="plus"></span>New site</a>
+          </div>
+        </header>
+
+        <div class="notice mb-4" data-show-for="editor" hidden>
+          <span data-icon="info"></span>
+          <span>As an Editor you see only the sites you're assigned to. Ask a Site Admin for access to more.</span>
+        </div>
+
+        <div class="toolbar">
+          <div class="input-group">
+            <span data-icon="search"></span>
+            <label class="sr-only" for="site-search">Search sites</label>
+            <input class="input" id="site-search" type="search" placeholder="Search sites" data-search-target="#site-grid" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="grid grid-3" id="site-grid" aria-live="polite"></div>
+
+        <div data-empty-for="#site-grid" hidden>
+          <div class="empty-state">
+            <div class="empty-icon"><span data-icon="search"></span></div>
+            <h3>No sites match <span data-empty-query></span></h3>
+            <p>Try another name or domain, or start a new site.</p>
+            <a class="btn" href="#new-site" data-open-modal="new-site"><span data-icon="plus"></span>New site</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- UI202 New site (modal): index.html#new-site · index.html?template=webshop#new-site preselects a template -->
+  <div class="modal" id="new-site" data-modal hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="new-site-title">
+      <form data-new-site-form autocomplete="off">
+        <div class="modal-header">
+          <div>
+            <h2 id="new-site-title">New site</h2>
+            <p class="modal-sub">Name it, then start from a template or let the design agent draft it.</p>
+          </div>
+          <button type="button" class="btn btn-sm" data-close-modal>Close</button>
+        </div>
+        <div class="modal-body">
+          <div class="field">
+            <label class="label" for="new-site-name">Site name</label>
+            <input class="input" id="new-site-name" name="name" placeholder="Korvane" required autofocus>
+          </div>
+          <div class="field">
+            <label class="label" for="new-site-language">Language</label>
+            <select class="select" id="new-site-language" name="language">
+              <option>English</option>
+              <option>Croatian</option>
+              <option>German</option>
+              <option>Dutch</option>
+              <option>French</option>
+              <option>Spanish</option>
+              <option>Portuguese</option>
+            </select>
+          </div>
+          <fieldset class="field">
+            <legend class="label">Start from</legend>
+            <div class="option-list">
+              <label class="option-card">
+                <input type="radio" name="start" value="template" data-new-site-start checked>
+                <span class="option-mark"></span>
+                <span class="option-icon"><span data-icon="layers"></span></span>
+                <span class="grow"><span class="option-title">A prebuilt template</span><span class="option-text" style="display:block">Its design and components are ready. Add your content and go.</span></span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="start" value="scratch" data-new-site-start>
+                <span class="option-mark"></span>
+                <span class="option-icon"><span data-icon="sparkles"></span></span>
+                <span class="grow"><span class="option-title">Scratch, with the design agent</span><span class="option-text" style="display:block">Describe the site or add references. The agent drafts a prototype.</span></span>
+              </label>
+            </div>
+          </fieldset>
+          <fieldset class="field" data-template-picker>
+            <legend class="label">Template</legend>
+            <div class="grid grid-2" style="gap:10px">
+              <label class="option-card">
+                <input type="radio" name="template" value="website" checked>
+                <span class="option-mark"></span>
+                <span class="grow"><span class="option-title">Website · Astro</span><span class="option-text" style="display:block">Company site: services, products, team, contact</span></span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="template" value="webshop">
+                <span class="option-mark"></span>
+                <span class="grow"><span class="option-title">Webshop · Stride</span><span class="option-text" style="display:block">Shop: categories, products, bag, checkout</span></span>
+              </label>
+            </div>
+            <a class="hint mt-1" href="templates.html">Compare templates</a>
+          </fieldset>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Create site</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Sites list (UI201): cards drawn from data.js (plus sites created in this browser), filtered by role and search.
+    Admin.ready(function (A) {
+      function draw() {
+        var sites = A.sites.visible();
+        var newTile = '<button type="button" class="tile-new" data-search="" data-open-modal="new-site">' +
+          '<span class="empty-icon">' + A.icon("plus") + '</span><span class="tile-title">New site</span><span class="small">From a template or from scratch</span></button>';
+        A.mount("#site-grid", sites.map(A.render.siteCard).join("") + (A.can("createSite") ? newTile : ""));
+        A.filters.apply("#site-grid");
+        var sub = document.getElementById("sites-sub");
+        sub.textContent = A.can("allSites")
+          ? sites.length + (sites.length === 1 ? " site" : " sites") + " in the " + A.data.product.workspace + " workspace."
+          : sites.length + (sites.length === 1 ? " site" : " sites") + " assigned to you.";
+      }
+      draw();
+      A.on("admin:role", draw);
+      A.on("admin:sites", draw);
+    });
+  </script>
+  <script src="../../../frame.js"></script>
+</body>
+</html>
