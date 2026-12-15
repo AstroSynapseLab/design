@@ -13,20 +13,112 @@
 </head>
 <body data-shell="auth" data-page="register">
   <main class="auth" id="main">
-    <div class="auth-card">
-      <a class="auth-logo" href="login.html" aria-label="webAgen"><span class="brand-mark"><span data-icon="logo"></span></span><span class="brand-name">webAgen</span></a>
-      <h1 class="auth-title">Create your account</h1>
-      <p class="auth-sub">Start building sites with webAgen.</p>
-      <div class="mt-6">
-        <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI102 Register: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI102-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
+    <button type="button" class="btn btn-ghost btn-sm auth-theme" data-action="toggle-theme" aria-label="Switch theme"><span data-icon="moon"></span><span data-theme-toggle-label>Dark</span></button>
+
+    <div>
+      <div class="auth-card">
+        <a class="auth-logo" href="login.html" aria-label="webAgen">
+          <span class="brand-mark"><span data-icon="logo"></span></span>
+          <span class="brand-name">webAgen</span>
+        </a>
+        <h1 class="auth-title">Create your account</h1>
+        <p class="auth-sub">Start building sites that answer your visitors.</p>
+
+        <!-- UI102: Create account → Verify email. Social sign-up → Sites list. Nothing is sent. -->
+        <form class="auth-form" id="register-form" data-custom-submit novalidate autocomplete="off">
+          <div class="field">
+            <label class="label" for="reg-name">Name</label>
+            <input class="input" id="reg-name" name="name" autocomplete="name" placeholder="Ana Kovač" required>
+            <p class="field-error" id="reg-name-error" hidden>Enter your name.</p>
+          </div>
+          <div class="field">
+            <label class="label" for="reg-email">Email</label>
+            <input class="input" id="reg-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+            <p class="field-error" id="reg-email-error" hidden>Enter a valid email address.</p>
+          </div>
+          <div class="field">
+            <label class="label" for="reg-password">Password</label>
+            <input class="input" id="reg-password" name="password" type="password" autocomplete="new-password" minlength="8" aria-describedby="reg-password-hint" required>
+            <p class="hint" id="reg-password-hint">At least 8 characters</p>
+          </div>
+          <div class="field">
+            <label class="label" for="reg-confirm">Confirm password</label>
+            <input class="input" id="reg-confirm" name="confirm" type="password" autocomplete="new-password" required>
+            <p class="field-error" id="reg-confirm-error" hidden>The passwords don't match.</p>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block mt-6">Create account</button>
+        </form>
+
+        <div class="divider">or</div>
+
+        <div class="social">
+          <a class="btn btn-block" href="index.html" data-social="Google"><span data-icon="google"></span>Sign up with Google</a>
+          <a class="btn btn-block" href="index.html" data-social="GitHub"><span data-icon="github"></span>Sign up with GitHub</a>
         </div>
+
+        <p class="auth-foot">Have an account? <a href="login.html">Log in</a></p>
       </div>
-      <form data-next="verify-email.html" class="auth-form"><button type="submit" class="btn btn-primary btn-lg btn-block">Create account</button></form>
-      <p class="auth-foot">Have an account? <a href="login.html">Log in</a></p>
+      <p class="auth-demo">Demo: nothing is sent. Create account shows the verify email step.</p>
     </div>
   </main>
+  <script>
+    // UI102 Register: checks the fields, remembers the address for Verify email, then moves on.
+    Admin.ready(function (A) {
+      var label = document.querySelector("[data-theme-toggle-label]");
+      var slot = document.querySelector(".auth-theme [data-icon]");
+      function syncTheme() {
+        var dark = A.theme.get() === "dark";
+        label.textContent = dark ? "Light" : "Dark";
+        slot.innerHTML = A.icon(dark ? "sun" : "moon");
+      }
+      syncTheme();
+      A.on("admin:theme", syncTheme);
+
+      var form = document.getElementById("register-form");
+      var email = form.elements.email;
+      var saved = A.session.get("auth:email", "");
+      if (saved) email.value = saved;
+      var savedName = A.session.get("auth:name", "");
+      if (savedName) form.elements.name.value = savedName;
+
+      function validate() {
+        var f = form.elements;
+        var bad = false, first = null;
+        function check(input, errId, cond) {
+          var err = document.getElementById(errId);
+          input.setAttribute("aria-invalid", cond ? "true" : "false");
+          if (err) {
+            err.hidden = !cond;
+            if (cond) input.setAttribute("aria-describedby", errId);
+            else if (input.getAttribute("aria-describedby") === errId) input.removeAttribute("aria-describedby");
+          }
+          if (cond) { bad = true; first = first || input; }
+        }
+        check(f.name, "reg-name-error", !f.name.value.trim());
+        check(f.email, "reg-email-error", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim()));
+        var short = f.password.value.length < 8;
+        check(f.password, "reg-password-hint-none", short);
+        document.getElementById("reg-password-hint").classList.toggle("field-error", short);
+        check(f.confirm, "reg-confirm-error", !short && f.confirm.value !== f.password.value);
+        return { ok: !bad, first: first };
+      }
+      form.addEventListener("submit", function () {
+        form.dataset.tried = "1";
+        var r = validate();
+        if (!r.ok) { r.first.focus(); return; }
+        A.session.set("auth:email", email.value.trim());
+        A.session.set("auth:name", form.elements.name.value.trim());
+        var btn = form.querySelector('[type="submit"]');
+        btn.classList.add("is-loading");
+        setTimeout(function () { A.go("verify-email.html"); }, 450);
+      });
+      form.addEventListener("input", function () { if (form.dataset.tried === "1") validate(); });
+
+      A.$$("[data-social]").forEach(function (a) {
+        a.addEventListener("click", function () { A.flash("Signed up with " + a.getAttribute("data-social") + ". Welcome to webAgen", { type: "success" }); });
+      });
+    });
+  </script>
   <script src="../../../frame.js"></script>
 </body>
 </html>

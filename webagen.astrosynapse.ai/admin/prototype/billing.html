@@ -10,6 +10,29 @@
   <link rel="stylesheet" href="styles.css">
   <script src="data.js"></script>
   <script src="main.js"></script>
+  <style>
+    .billing-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .billing-grid .card { display: flex; flex-direction: column; }
+    .billing-grid .card-body { flex: 1; display: flex; flex-direction: column; }
+    .billing-grid .card-footer { justify-content: flex-start; }
+    .plan-name { display: flex; align-items: baseline; gap: 10px; }
+    .plan-price { font-size: 14px; color: hsl(var(--muted-foreground)); font-weight: 500; }
+    .plan-facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .usage-figure { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+    .per-site { margin-top: 14px; padding-top: 14px; border-top: 1px solid hsl(var(--border)); display: flex; flex-direction: column; gap: 12px; }
+    .per-site-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) 40px; align-items: center; gap: 12px; font-size: 13px; }
+    .per-site-row .num { text-align: right; font-variant-numeric: tabular-nums; color: hsl(var(--muted-foreground)); }
+    .cap-input { position: relative; }
+    .cap-input .input { padding-left: 26px; padding-right: 70px; }
+    .cap-input .prefix { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: hsl(var(--muted-foreground)); font-size: 13.5px; pointer-events: none; }
+    .cap-input .input-suffix { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: hsl(var(--muted-foreground)); font-size: 13px; pointer-events: none; }
+    .card-visual { display: flex; align-items: center; gap: 14px; }
+    .card-chip { width: 52px; height: 36px; border-radius: 7px; flex: none; display: grid; place-items: center; background: linear-gradient(135deg, hsl(222 60% 30%), hsl(222 70% 18%)); color: #fff; font-weight: 700; font-style: italic; font-size: 13px; letter-spacing: .02em; }
+    .disclosure { display: inline-flex; align-items: center; gap: 4px; }
+    .disclosure .icon { transition: transform .15s var(--ease); }
+    .disclosure[aria-expanded="true"] .icon { transform: rotate(180deg); }
+    @media (max-width: 1100px) { .billing-grid { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body data-shell="app" data-page="billing" data-nav="billing" data-requires="billing">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -17,23 +40,254 @@
     <aside class="sidebar" data-sidebar></aside>
     <main class="main" id="main">
       <div class="page">
-        
         <header class="page-header">
           <div>
             <h1>Billing</h1>
-            <p class="page-sub">Plan, usage, spending cap, payment method and invoices.</p>
+            <p class="page-sub">Plan, usage and invoices for the Astro Synapse workspace.</p>
           </div>
         </header>
-        <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI208 Billing: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI208-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
+
+        <div class="billing-grid">
+          <!-- Plan -->
+          <section class="card" aria-labelledby="plan-kicker">
+            <div class="card-body">
+              <div class="card-kicker" id="plan-kicker">Plan</div>
+              <div class="plan-name"><span class="card-value" id="plan-name">Pro</span><span class="plan-price" id="plan-price">$50 / month</span></div>
+              <p class="hint mt-1" id="plan-blurb"></p>
+              <div class="plan-facts" id="plan-facts"></div>
+              <p class="hint mt-3" id="plan-renews"></p>
+            </div>
+            <div class="card-footer">
+              <button type="button" class="btn" data-action="change-plan"><span data-icon="refresh"></span>Change plan</button>
+            </div>
+          </section>
+
+          <!-- Usage this month -->
+          <section class="card" aria-labelledby="usage-kicker">
+            <div class="card-body">
+              <div class="card-kicker" id="usage-kicker">Usage this month</div>
+              <div class="usage-figure"><span class="card-value" id="usage-percent">68%</span><span class="muted small" id="usage-text"></span></div>
+              <div id="usage-bar"></div>
+              <p class="hint mt-2" id="usage-note">Generations used of the monthly allowance.</p>
+              <div class="mt-3">
+                <button type="button" class="link-btn disclosure" id="per-site-toggle" aria-expanded="false" aria-controls="per-site">Usage per site<span data-icon="chevron-down" data-icon-class="icon-sm"></span></button>
+              </div>
+              <div class="per-site" id="per-site" hidden></div>
+            </div>
+          </section>
+
+          <!-- Spending cap -->
+          <section class="card" aria-labelledby="cap-kicker">
+            <form class="card-body" id="cap-form" data-custom-submit novalidate autocomplete="off">
+              <div class="card-kicker" id="cap-kicker">Spending cap</div>
+              <p class="hint mb-4">Past the allowance, usage is billed by tokens: the model cost plus our markup. Billing stops at the cap.</p>
+              <div class="field">
+                <label class="label" for="cap-amount">Monthly cap for overage</label>
+                <div class="cap-input">
+                  <span class="prefix" aria-hidden="true">$</span>
+                  <input class="input" id="cap-amount" name="cap" type="number" min="0" step="1" inputmode="numeric" placeholder="Monthly cap for overage" required aria-describedby="cap-status">
+                  <span class="input-suffix" aria-hidden="true">/ month</span>
+                </div>
+                <p class="hint" id="cap-status"></p>
+                <p class="field-error" id="cap-error" hidden>Enter an amount of $0 or more.</p>
+              </div>
+              <div class="form-actions start" style="margin-top:auto;padding-top:16px">
+                <button type="submit" class="btn">Save cap</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Payment method -->
+          <section class="card" aria-labelledby="pay-kicker">
+            <div class="card-body">
+              <div class="card-kicker" id="pay-kicker">Payment method</div>
+              <div class="card-visual">
+                <span class="card-chip" aria-hidden="true">VISA</span>
+                <div>
+                  <div class="list-title" id="card-line">Visa ending 4417</div>
+                  <div class="list-meta" id="card-meta"></div>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer">
+              <button type="button" class="btn" data-open-modal="update-card"><span data-icon="pencil"></span>Update</button>
+            </div>
+          </section>
         </div>
-        <div class="row row-wrap mt-6">
-          <button type="button" class="btn" data-action="change-plan">Change plan</button>
-        </div>
+
+        <h2 class="mt-8 mb-4" style="font-size:16px">Invoices</h2>
+        <div id="invoices"></div>
       </div>
     </main>
   </div>
+
+  <!-- Update payment method (demo modal) -->
+  <div class="modal" id="update-card" data-modal hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog is-small" role="dialog" aria-modal="true" aria-labelledby="update-card-title">
+      <form id="card-form" data-custom-submit novalidate autocomplete="off">
+        <div class="modal-header">
+          <div>
+            <h2 id="update-card-title">Update payment method</h2>
+            <p class="modal-sub">Demo: no card details are stored or sent.</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-icon btn-sm" data-close-modal aria-label="Close"><span data-icon="x"></span></button>
+        </div>
+        <div class="modal-body">
+          <div class="field">
+            <label class="label" for="card-holder">Name on card</label>
+            <input class="input" id="card-holder" name="holder" autocomplete="off">
+          </div>
+          <div class="field">
+            <label class="label" for="card-number">Card number</label>
+            <input class="input mono" id="card-number" name="number" inputmode="numeric" placeholder="4242 4242 4242 4242" autocomplete="off">
+            <p class="field-error" id="card-number-error" hidden>Enter a card number of 12 to 19 digits.</p>
+          </div>
+          <div class="grid grid-2" style="gap:12px;margin-top:16px">
+            <div class="field">
+              <label class="label" for="card-exp">Expires</label>
+              <input class="input mono" id="card-exp" name="exp" placeholder="MM/YY" autocomplete="off">
+            </div>
+            <div class="field" style="margin-top:0">
+              <label class="label" for="card-cvc">CVC</label>
+              <input class="input mono" id="card-cvc" name="cvc" inputmode="numeric" placeholder="123" autocomplete="off">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // UI208 Billing: plan (Admin.billing), usage, spending cap, payment method, invoices. Editors don't see this page.
+    Admin.ready(function (A) {
+      var B = A.data.billing || {};
+      // Builds an <a> through the DOM (keeps build.py's link checker off script strings).
+      function link(href, cls, inner) {
+        var a = document.createElement("a");
+        a.setAttribute("href", href);
+        if (cls) a.className = cls;
+        a.innerHTML = inner;
+        return a.outerHTML;
+      }
+      function money(n) { return "$" + Number(n || 0).toFixed(2); }
+      function num(n) { return Number(n).toLocaleString("en-US"); }
+
+      function drawPlan() {
+        var p = A.billing.plan();
+        document.getElementById("plan-name").textContent = p.name;
+        document.getElementById("plan-price").textContent = "$" + p.price + " / month";
+        document.getElementById("plan-blurb").textContent = p.blurb;
+        A.mount("#plan-facts", [
+          A.icon("sparkles", "icon-sm") + num(p.allowance) + " generations a month",
+          A.icon("grid", "icon-sm") + A.esc(p.sites),
+          A.icon("users", "icon-sm") + A.esc(p.seats)
+        ].map(function (t) { return '<span class="chip">' + t + "</span>"; }).join(""));
+        document.getElementById("plan-renews").textContent = "Renews on " + B.renews + ".";
+        drawUsage();
+      }
+
+      function drawUsage() {
+        var p = A.billing.plan();
+        var used = B.generationsUsed || 0;
+        // Pro is the seeded plan (68%). Other plans recompute from the same generations.
+        var pct = p.id === (B.plan || "pro") ? B.usagePercent : Math.round(used / p.allowance * 100);
+        var over = Math.max(0, used - p.allowance);
+        document.getElementById("usage-percent").textContent = Math.min(pct, 100) + "%";
+        document.getElementById("usage-text").textContent = num(used) + " of " + num(p.allowance) + " generations";
+        A.mount("#usage-bar", A.render.progress(Math.min(pct, 100), { label: "Usage this month" }));
+        document.getElementById("usage-note").textContent = over
+          ? num(over) + " generations past the allowance, billed by tokens up to your cap."
+          : "Generations used of the monthly allowance. Resets on " + B.renews + ".";
+        A.mount("#per-site", (B.perSite || []).map(function (s) {
+          return '<div class="per-site-row">' + link(A.sites.url("overview.html", s.site), "truncate", A.esc(s.name)) +
+            A.render.progress(s.percent, { size: "sm", label: s.name + " share of usage" }) + '<span class="num">' + s.percent + "%</span></div>";
+        }).join("") + '<p class="hint">Share of this month\'s generations, per site.</p>');
+      }
+
+      var toggle = document.getElementById("per-site-toggle");
+      toggle.addEventListener("click", function () {
+        var open = toggle.getAttribute("aria-expanded") !== "true";
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        document.getElementById("per-site").hidden = !open;
+      });
+
+      // Spending cap
+      var capIn = document.getElementById("cap-amount");
+      function drawCap() {
+        var cap = A.billing.cap();
+        capIn.value = cap;
+        var overage = (B.invoices && B.invoices[0] && B.invoices[0].overage) || 0;
+        document.getElementById("cap-status").textContent = "Overage so far this month: " + money(overage) + " of " + money(cap) + ".";
+      }
+      document.getElementById("cap-form").addEventListener("submit", function (e) {
+        var v = capIn.value.trim();
+        var bad = v === "" || isNaN(Number(v)) || Number(v) < 0;
+        document.getElementById("cap-error").hidden = !bad;
+        capIn.setAttribute("aria-invalid", bad ? "true" : "false");
+        if (bad) { capIn.focus(); return; }
+        var btn = e.target.querySelector('[type="submit"]');
+        btn.classList.add("is-loading");
+        setTimeout(function () { btn.classList.remove("is-loading"); A.billing.setCap(Math.round(Number(v))); }, 400);
+      });
+
+      // Payment method (stored only as brand + last 4 in localStorage)
+      function card() { return Object.assign({}, B.card, A.store.get("billing:card", {})); }
+      function drawCard() {
+        var c = card();
+        document.getElementById("card-line").textContent = c.brand + " ending " + c.last4;
+        document.getElementById("card-meta").textContent = "Expires " + c.expires + " · " + c.holder;
+      }
+      var cardForm = document.getElementById("card-form");
+      document.getElementById("update-card").addEventListener("modal:open", function () {
+        cardForm.reset();
+        cardForm.elements.holder.value = card().holder;
+        document.getElementById("card-number-error").hidden = true;
+      });
+      cardForm.addEventListener("submit", function () {
+        var digits = cardForm.elements.number.value.replace(/\D/g, "");
+        var bad = digits.length < 12 || digits.length > 19;
+        document.getElementById("card-number-error").hidden = !bad;
+        cardForm.elements.number.setAttribute("aria-invalid", bad ? "true" : "false");
+        if (bad) { cardForm.elements.number.focus(); return; }
+        var exp = cardForm.elements.exp.value.trim();
+        A.store.set("billing:card", {
+          brand: digits[0] === "5" ? "Mastercard" : digits[0] === "3" ? "Amex" : "Visa",
+          last4: digits.slice(-4),
+          expires: /^\d{2}\/\d{2}$/.test(exp) ? exp : card().expires,
+          holder: cardForm.elements.holder.value.trim() || card().holder
+        });
+        A.modal.close();
+        drawCard();
+        A.toast("Payment method updated. Demo: nothing was sent", { type: "success", icon: "card" });
+      });
+
+      // Invoices
+      function drawInvoices() {
+        A.mount("#invoices", A.render.table([
+          { key: "month", label: "Invoice", render: function (i) { return '<span class="cell-strong">' + A.esc(i.month) + "</span>"; } },
+          { key: "plan", label: "Plan", cls: "num", render: function (i) { return money(i.plan); } },
+          { key: "overage", label: "Overage", cls: "num", render: function (i) { return i.overage ? money(i.overage) : '<span class="subtle">' + money(0) + "</span>"; } },
+          { key: "total", label: "Total", cls: "num", render: function (i) { return '<span class="cell-strong">' + money(i.plan + i.overage) + "</span>"; } },
+          { key: "status", label: "Status", render: function (i) { return A.render.badge(i.status, i.status === "Paid" ? "success" : "info", { dot: true }); } },
+          { key: "dl", label: "", cls: "actions", render: function (i) {
+            return '<button type="button" class="btn btn-ghost btn-sm" data-action="download" data-file="Invoice ' + A.esc(i.month) + '.pdf"><span data-icon="download"></span>Download</button>';
+          } }
+        ], B.invoices || [], { caption: "Invoices" }));
+      }
+
+      drawPlan();
+      drawCap();
+      drawCard();
+      drawInvoices();
+      A.on("admin:plan", drawPlan);
+      A.on("admin:cap", drawCap);
+    });
+  </script>
   <script src="../../../frame.js"></script>
 </body>
 </html>

@@ -10,6 +10,18 @@
   <link rel="stylesheet" href="styles.css">
   <script src="data.js"></script>
   <script src="main.js"></script>
+  <style>
+    .tpl-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
+    .tpl-layout .preview-stage, .tpl-layout .preview-stage iframe { min-height: 640px; }
+    .tpl-aside { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 16px; }
+    .tpl-comps { list-style: none; margin: 0; padding: 0; counter-reset: comp; max-height: 420px; overflow-y: auto; }
+    .tpl-comps li { counter-increment: comp; display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 13.5px; border-bottom: 1px solid hsl(var(--border)); }
+    .tpl-comps li:last-child { border-bottom: 0; }
+    .tpl-comps li::before { content: counter(comp); width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; flex: none; background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .tpl-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tpl-title { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    @media (max-width: 1180px) { .tpl-layout { grid-template-columns: 1fr; } .tpl-aside { position: static; } }
+  </style>
 </head>
 <body data-shell="app" data-page="template" data-nav="templates">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -18,22 +30,101 @@
     <main class="main" id="main">
       <div class="page">
         <p class="mb-4"><a class="back-link" href="templates.html"><span data-icon="chevron-left"></span>Back to templates</a></p>
-        <header class="page-header">
-          <div>
-            <h1>Template preview</h1>
-            <p class="page-sub">The live template and its components.</p>
+
+        <div id="template-view">
+          <header class="page-header">
+            <div>
+              <div class="tpl-title"><h1 id="tpl-name">Website · Astro</h1><span id="tpl-kind"></span></div>
+              <p class="page-sub" id="tpl-desc"></p>
+            </div>
+            <div class="page-actions">
+              <a class="btn btn-primary" id="use-template" href="index.html?template=website#new-site"><span data-icon="plus"></span>Use this template</a>
+            </div>
+          </header>
+
+          <div class="tpl-layout">
+            <section aria-label="Live preview">
+              <div class="tpl-bar">
+                <div class="segmented" data-segmented data-target="#tpl-preview" role="group" aria-label="Preview size">
+                  <button type="button" data-value="desktop" aria-pressed="true"><span data-icon="monitor"></span>Desktop</button>
+                  <button type="button" data-value="mobile" aria-pressed="false"><span data-icon="phone"></span>Mobile</button>
+                </div>
+                <a class="link-btn small" id="open-preview" href="../../templates/website/prototype/landing.html" target="_blank" rel="noopener"><span data-icon="external" data-icon-class="icon-sm"></span>Open in a new tab</a>
+              </div>
+              <div id="tpl-preview-slot"></div>
+            </section>
+
+            <aside class="tpl-aside">
+              <div class="card">
+                <div class="card-header"><h2 class="card-title">Components</h2><span class="badge" id="tpl-count"></span></div>
+                <div class="card-body" style="padding-top:6px;padding-bottom:10px">
+                  <ol class="tpl-comps" id="tpl-comps"></ol>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-body">
+                  <dl class="kv" id="tpl-facts"></dl>
+                </div>
+              </div>
+            </aside>
           </div>
-        </header>
-        <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI204 Template preview: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI204-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
         </div>
-        <div class="row row-wrap mt-6">
-          <a class="btn btn-primary" href="index.html?template=website#new-site">Use this template</a>
-        </div>
+
+        <div id="template-missing" hidden></div>
       </div>
     </main>
   </div>
+  <script>
+    // UI204 Template preview: template.html?id=website|webshop. The live preview is the template's real prototype.
+    Admin.ready(function (A) {
+      var id = A.qs("id") || "website";
+      // Builds an <a> through the DOM (keeps build.py's link checker off script strings).
+      function link(href, cls, inner) {
+        var a = document.createElement("a");
+        a.setAttribute("href", href);
+        if (cls) a.className = cls;
+        a.innerHTML = inner;
+        return a.outerHTML;
+      }
+      var t = A.templates.get(id);
+      if (!t) {
+        document.getElementById("template-view").hidden = true;
+        var missing = document.getElementById("template-missing");
+        missing.hidden = false;
+        A.mount(missing, A.render.emptyState({
+          icon: "layers", title: "Template not found",
+          text: "There's no template called “" + id + "”. Pick one from the list.",
+          action: '<a class="btn btn-primary" href="templates.html"><span data-icon="arrow-left"></span>Back to templates</a>'
+        }));
+        return;
+      }
+
+      document.title = "Template preview · webAgen admin";
+      document.getElementById("tpl-name").textContent = t.name;
+      A.mount("#tpl-kind", A.render.badge(t.kindLabel, "outline"));
+      document.getElementById("tpl-desc").textContent = t.description;
+      document.getElementById("use-template").setAttribute("href", "index.html?template=" + encodeURIComponent(t.id) + "#new-site");
+
+      A.mount("#tpl-preview-slot", A.render.preview({
+        id: "tpl-preview", src: t.previewPath, title: t.name + " live preview",
+        address: (t.kind === "webshop" ? "stride.shop" : "korvane.com") + " · template preview"
+      }));
+      document.getElementById("tpl-preview").classList.add("is-desktop");
+      document.getElementById("open-preview").setAttribute("href", A.$("#tpl-preview iframe").getAttribute("src"));
+
+      var comps = t.components || [];
+      document.getElementById("tpl-count").textContent = comps.length;
+      document.getElementById("tpl-comps").innerHTML = comps.map(function (c) { return "<li>" + A.esc(c) + "</li>"; }).join("");
+
+      var sitesUsing = A.sites.all().filter(function (s) { return s.template === t.id; });
+      A.mount("#tpl-facts",
+        "<dt>Type</dt><dd>" + A.esc(t.kindLabel) + "</dd>" +
+        "<dt>Look</dt><dd>" + A.esc(t.look) + "</dd>" +
+        "<dt>Used by</dt><dd>" + (sitesUsing.length
+          ? sitesUsing.map(function (s) { return link(A.sites.url("overview.html", s.id), "", A.esc(s.name)); }).join(", ")
+          : '<span class="muted">No sites yet</span>') + "</dd>");
+    });
+  </script>
   <script src="../../../frame.js"></script>
 </body>
 </html>

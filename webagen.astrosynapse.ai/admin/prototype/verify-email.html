@@ -10,23 +10,109 @@
   <link rel="stylesheet" href="styles.css">
   <script src="data.js"></script>
   <script src="main.js"></script>
+  <style>
+    /* Verify email: an envelope illustration and stacked actions */
+    .verify-art { position: relative; width: 132px; height: 104px; margin: 4px auto 22px; }
+    .verify-art svg { width: 100%; height: 100%; overflow: visible; }
+    .verify-art .env-back { fill: hsl(var(--primary-soft)); stroke: hsl(var(--primary) / 0.5); stroke-width: 1.5; }
+    .verify-art .env-paper { fill: hsl(var(--card)); stroke: hsl(var(--border-strong)); stroke-width: 1.5; animation: verify-rise 2.8s var(--ease) infinite alternate; }
+    .verify-art .env-line { stroke: hsl(var(--border-strong)); stroke-width: 3; stroke-linecap: round; }
+    .verify-art .env-line.is-accent { stroke: hsl(var(--primary)); }
+    .verify-art .env-front { fill: hsl(var(--card)); stroke: hsl(var(--primary) / 0.5); stroke-width: 1.5; stroke-linejoin: round; }
+    .verify-art .env-flap { fill: none; stroke: hsl(var(--primary) / 0.5); stroke-width: 1.5; stroke-linejoin: round; }
+    .verify-art .env-badge { fill: hsl(var(--primary)); }
+    .verify-art .env-check { fill: none; stroke: hsl(var(--primary-foreground)); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    @keyframes verify-rise { from { transform: translateY(6px); } to { transform: translateY(-2px); } }
+    @media (prefers-reduced-motion: reduce) { .verify-art .env-paper { animation: none; } }
+    .verify-address { display: inline-block; margin-top: 4px; font-weight: 600; color: hsl(var(--foreground)); word-break: break-all; }
+    .verify-actions { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-top: 24px; }
+    .verify-links { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 20px; font-size: 13.5px; color: hsl(var(--muted-foreground)); }
+  </style>
 </head>
 <body data-shell="auth" data-page="verify-email">
   <main class="auth" id="main">
-    <div class="auth-card">
-      <a class="auth-logo" href="login.html" aria-label="webAgen"><span class="brand-mark"><span data-icon="logo"></span></span><span class="brand-name">webAgen</span></a>
-      <h1 class="auth-title">Check your email</h1>
-      <p class="auth-sub">We sent a link to ana@astrosynapse.ai.</p>
-      <div class="mt-6">
-        <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI103 Verify email: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI103-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
+    <button type="button" class="btn btn-ghost btn-sm auth-theme" data-action="toggle-theme" aria-label="Switch theme"><span data-icon="moon"></span><span data-theme-toggle-label>Dark</span></button>
+
+    <div>
+      <div class="auth-card">
+        <a class="auth-logo" href="login.html" aria-label="webAgen">
+          <span class="brand-mark"><span data-icon="logo"></span></span>
+          <span class="brand-name">webAgen</span>
+        </a>
+
+        <div class="verify-art" aria-hidden="true">
+          <svg viewBox="0 0 132 104">
+            <rect class="env-back" x="10" y="34" width="112" height="66" rx="8"/>
+            <g class="env-paper">
+              <rect x="24" y="8" width="84" height="70" rx="6"/>
+              <line class="env-line is-accent" x1="36" y1="24" x2="70" y2="24"/>
+              <line class="env-line" x1="36" y1="36" x2="96" y2="36"/>
+              <line class="env-line" x1="36" y1="46" x2="88" y2="46"/>
+            </g>
+            <path class="env-front" d="M10 50 66 82l56-32v42a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8Z"/>
+            <path class="env-flap" d="m10 98 44-30M122 98 78 68"/>
+            <circle class="env-badge" cx="112" cy="30" r="14"/>
+            <path class="env-check" d="m105.5 30.5 4.5 4.5 8-9"/>
+          </svg>
+        </div>
+
+        <h1 class="auth-title">Check your email</h1>
+        <p class="auth-sub">We sent a verification link to<br><span class="verify-address" id="verify-address">ana@astrosynapse.ai</span></p>
+        <p class="auth-sub small">Click the link in the email to finish creating your account.</p>
+
+        <div class="verify-actions">
+          <a class="btn btn-primary btn-lg" href="index.html" id="open-mail"><span data-icon="mail"></span>Open email app</a>
+          <button type="button" class="btn btn-lg" id="resend"><span data-icon="refresh"></span><span id="resend-label">Resend email</span></button>
+        </div>
+
+        <div class="verify-links">
+          <span>Wrong email? <a href="register.html">Change it</a></span>
+          <a class="back-link" href="login.html"><span data-icon="arrow-left"></span>Back to log in</a>
         </div>
       </div>
-      <div class="stack-sm auth-form"><a class="btn btn-primary" href="index.html">Open email app</a><a class="link-btn" href="login.html">Back to log in</a></div>
-      <p class="auth-foot">Wrong email? <a href="register.html">Change it</a></p>
+      <p class="auth-demo">Demo: Open email app stands in for clicking the link and opens your sites.</p>
     </div>
   </main>
+  <script>
+    // UI103 Verify email: shows the address from Register, resends with a short cooldown.
+    Admin.ready(function (A) {
+      var label = document.querySelector("[data-theme-toggle-label]");
+      var slot = document.querySelector(".auth-theme [data-icon]");
+      function syncTheme() {
+        var dark = A.theme.get() === "dark";
+        label.textContent = dark ? "Light" : "Dark";
+        slot.innerHTML = A.icon(dark ? "sun" : "moon");
+      }
+      syncTheme();
+      A.on("admin:theme", syncTheme);
+
+      var address = A.session.get("auth:email", "") || ((A.data.labels || {}).verify || {}).email || "you@company.com";
+      document.getElementById("verify-address").textContent = address;
+
+      document.getElementById("open-mail").addEventListener("click", function () {
+        A.flash("Email verified. Welcome to webAgen", { type: "success" });
+      });
+
+      var resend = document.getElementById("resend");
+      var resendLabel = document.getElementById("resend-label");
+      var timer = null;
+      resend.addEventListener("click", function () {
+        if (timer) return;
+        A.toast("Sent again to " + address + ". Demo: nothing was sent", { icon: "mail", type: "success" });
+        var left = 30;
+        resend.setAttribute("aria-disabled", "true");
+        resendLabel.textContent = "Resend in " + left + " s";
+        timer = setInterval(function () {
+          left -= 1;
+          if (left <= 0) {
+            clearInterval(timer); timer = null;
+            resend.removeAttribute("aria-disabled");
+            resendLabel.textContent = "Resend email";
+          } else resendLabel.textContent = "Resend in " + left + " s";
+        }, 1000);
+      });
+    });
+  </script>
   <script src="../../../frame.js"></script>
 </body>
 </html>

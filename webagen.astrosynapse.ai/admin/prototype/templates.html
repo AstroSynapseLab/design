@@ -10,6 +10,13 @@
   <link rel="stylesheet" href="styles.css">
   <script src="data.js"></script>
   <script src="main.js"></script>
+  <style>
+    .template-desc { font-size: 13px; color: hsl(var(--muted-foreground)); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .template-kind { position: absolute; top: 10px; left: 10px; z-index: 1; }
+    .template-kind .badge { background: hsl(var(--card) / 0.92); backdrop-filter: blur(4px); }
+    .toolbar-split { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+    .toolbar-split .input-group { width: 300px; max-width: 100%; }
+  </style>
 </head>
 <body data-shell="app" data-page="templates" data-nav="templates">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -17,23 +24,89 @@
     <aside class="sidebar" data-sidebar></aside>
     <main class="main" id="main">
       <div class="page">
-        
         <header class="page-header">
           <div>
             <h1>Templates</h1>
             <p class="page-sub">Prebuilt designs with their components, ready for your content.</p>
           </div>
         </header>
-        <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI203 Templates: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI203-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
+
+        <div class="toolbar-split">
+          <div class="pills" role="group" aria-label="Filter templates" data-filter-target="#template-grid" id="template-filters">
+            <button type="button" class="pill" data-filter="all" aria-pressed="true">All <span class="count" data-count="all"></span></button>
+            <button type="button" class="pill" data-filter="website" aria-pressed="false">Website <span class="count" data-count="website"></span></button>
+            <button type="button" class="pill" data-filter="webshop" aria-pressed="false">Web shop <span class="count" data-count="webshop"></span></button>
+          </div>
+          <div class="input-group">
+            <span data-icon="search"></span>
+            <label class="sr-only" for="template-search">Search templates</label>
+            <input class="input" id="template-search" type="search" placeholder="Search templates" data-search-target="#template-grid" autocomplete="off">
+          </div>
         </div>
-        <div class="row row-wrap mt-6">
-          <a class="btn" href="template.html?id=website">Preview Website · Astro</a> <a class="btn" href="template.html?id=webshop">Preview Webshop · Stride</a>
+
+        <div class="grid grid-3" id="template-grid" aria-live="polite">
+          <!-- drawn from data.js; static links name the pages for build.py -->
+          <a href="template.html?id=website">Website · Astro</a>
+          <a href="template.html?id=webshop">Webshop · Stride</a>
+        </div>
+
+        <div data-empty-for="#template-grid" hidden>
+          <div class="empty-state">
+            <div class="empty-icon"><span data-icon="search"></span></div>
+            <h3>No templates match <span data-empty-query></span></h3>
+            <p>Try another name or filter.</p>
+            <button type="button" class="btn" id="clear-filters"><span data-icon="x"></span>Clear search and filter</button>
+          </div>
         </div>
       </div>
     </main>
   </div>
+  <script>
+    // UI203 Templates: cards from ADMIN_DATA.templates, filtered by kind (pills) and search.
+    Admin.ready(function (A) {
+      var templates = A.templates.all();
+      // Builds an <a> through the DOM (keeps build.py's link checker off script strings).
+      function link(href, cls, inner) {
+        var a = document.createElement("a");
+        a.setAttribute("href", href);
+        if (cls) a.className = cls;
+        a.innerHTML = inner;
+        return a.outerHTML;
+      }
+
+      function card(t) {
+        var href = "template.html?id=" + encodeURIComponent(t.id);
+        var search = [t.name, t.kindLabel, t.description, t.look, (t.components || []).join(" ")].join(" ").toLowerCase();
+        return '<article class="card card-interactive tile" data-search="' + A.esc(search) + '" data-category="' + A.esc(t.kind) + '">' +
+          '<div class="tile-media">' + A.render.templateThumb(t) + '<span class="template-kind">' + A.render.badge(t.kindLabel, "outline") + "</span></div>" +
+          '<div class="tile-body">' +
+            link(href, "tile-title tile-cover-link", A.esc(t.name)) +
+            '<p class="template-desc">' + A.esc(t.description) + "</p>" +
+            '<div class="tile-meta subtle">' + A.icon("box", "icon-sm") + (t.components || []).length + " components</div>" +
+            '<div class="tile-meta subtle">' + A.icon("palette", "icon-sm") + A.esc(t.look) + "</div>" +
+            '<div class="tile-foot">' +
+              link(href, "link-btn", A.icon("eye", "icon-sm") + "Preview") +
+              link("index.html?template=" + encodeURIComponent(t.id) + "#new-site", "btn btn-sm", "Use template") +
+            "</div>" +
+          "</div></article>";
+      }
+
+      A.mount("#template-grid", templates.map(card).join(""));
+      A.$$("[data-count]").forEach(function (el) {
+        var k = el.getAttribute("data-count");
+        el.textContent = templates.filter(function (t) { return k === "all" || t.kind === k; }).length;
+      });
+      A.filters.apply("#template-grid");
+
+      document.getElementById("clear-filters").addEventListener("click", function () {
+        var input = document.getElementById("template-search");
+        input.value = "";
+        A.$$("#template-filters [data-filter]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-filter") === "all" ? "true" : "false"); });
+        A.filters.apply("#template-grid");
+        input.focus();
+      });
+    });
+  </script>
   <script src="../../../frame.js"></script>
 </body>
 </html>

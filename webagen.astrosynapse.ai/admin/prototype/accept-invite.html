@@ -10,23 +10,97 @@
   <link rel="stylesheet" href="styles.css">
   <script src="data.js"></script>
   <script src="main.js"></script>
+  <style>
+    .invite-from { display: flex; align-items: center; gap: 12px; margin-top: 20px; padding: 12px 14px; border: 1px solid hsl(var(--border)); border-radius: var(--radius-md); background: hsl(var(--muted) / 0.5); font-size: 13px; color: hsl(var(--muted-foreground)); }
+    .invite-from strong { color: hsl(var(--foreground)); font-weight: 600; }
+    .invite-role { display: flex; justify-content: center; margin-top: 10px; }
+    .input-lock { position: relative; }
+    .input-lock .input { padding-right: 36px; }
+    .input-lock > [data-icon] { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: hsl(var(--subtle-foreground)); }
+    .input-lock > [data-icon] .icon { width: 15px; height: 15px; }
+  </style>
 </head>
 <body data-shell="auth" data-page="accept-invite">
   <main class="auth" id="main">
-    <div class="auth-card">
-      <a class="auth-logo" href="login.html" aria-label="webAgen"><span class="brand-mark"><span data-icon="logo"></span></span><span class="brand-name">webAgen</span></a>
-      <h1 class="auth-title">Join the Astro Synapse workspace</h1>
-      <p class="auth-sub">You were invited as Editor.</p>
-      <div class="mt-6">
-        <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI106 Accept invite: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI106-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
+    <button type="button" class="btn btn-ghost btn-sm auth-theme" data-action="toggle-theme" aria-label="Switch theme"><span data-icon="moon"></span><span data-theme-toggle-label>Dark</span></button>
+
+    <div>
+      <div class="auth-card">
+        <a class="auth-logo" href="login.html" aria-label="webAgen">
+          <span class="brand-mark"><span data-icon="logo"></span></span>
+          <span class="brand-name">webAgen</span>
+        </a>
+        <h1 class="auth-title">Join the <span data-invite-workspace>Astro Synapse</span> workspace</h1>
+        <div class="invite-role"><span class="badge badge-primary"><span data-icon="user" data-icon-class="icon-sm"></span><span>You were invited as <span data-invite-role>Editor</span></span></span></div>
+
+        <div class="invite-from">
+          <span data-invite-avatar></span>
+          <span><strong data-invite-from>Ana</strong> invited you to build and edit sites in <strong data-invite-workspace>Astro Synapse</strong>.</span>
         </div>
+
+        <!-- UI106: Accept invite → Sites list as an Editor (data-set-role). Nothing is sent. -->
+        <form class="auth-form" data-next="index.html" data-set-role="editor" data-toast="You joined Astro Synapse as an Editor" autocomplete="off">
+          <div class="field">
+            <label class="label" for="invite-email">Email</label>
+            <div class="input-lock">
+              <input class="input" id="invite-email" name="email" type="email" value="ivan@astrosynapse.ai" readonly aria-describedby="invite-email-hint">
+              <span data-icon="lock"></span>
+            </div>
+            <p class="hint" id="invite-email-hint">The invite is for this address.</p>
+          </div>
+          <div class="field">
+            <label class="label" for="invite-name">Name</label>
+            <input class="input" id="invite-name" name="name" autocomplete="name" placeholder="Your full name" required>
+          </div>
+          <div class="field">
+            <label class="label" for="invite-password">Password</label>
+            <input class="input" id="invite-password" name="password" type="password" autocomplete="new-password" minlength="8" aria-describedby="invite-password-hint" required>
+            <p class="hint" id="invite-password-hint">At least 8 characters</p>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block mt-6">Accept invite</button>
+        </form>
+
+        <div class="divider">or</div>
+
+        <div class="social">
+          <a class="btn btn-block" href="index.html" data-action="invite-google"><span data-icon="google"></span>Continue with Google</a>
+        </div>
+
+        <p class="auth-foot">Already have an account? <a href="login.html">Log in</a></p>
       </div>
-      <form data-next="index.html" data-set-role="editor" data-toast="Welcome to Astro Synapse. You're an Editor" class="auth-form"><button type="submit" class="btn btn-primary btn-lg btn-block">Accept invite</button></form>
-      <p class="auth-foot">Already have an account? <a href="login.html">Log in</a></p>
+      <p class="auth-demo">Demo: accepting opens the workspace as an Editor. Switch roles in the sidebar.</p>
     </div>
   </main>
+  <script>
+    // UI106 Accept invite: the invite comes from data.js labels; accepting sets the Editor role.
+    Admin.ready(function (A) {
+      var label = document.querySelector("[data-theme-toggle-label]");
+      var slot = document.querySelector(".auth-theme [data-icon]");
+      function syncTheme() {
+        var dark = A.theme.get() === "dark";
+        label.textContent = dark ? "Light" : "Dark";
+        slot.innerHTML = A.icon(dark ? "sun" : "moon");
+      }
+      syncTheme();
+      A.on("admin:theme", syncTheme);
+
+      var inv = (A.data.labels || {}).invite || {};
+      var workspace = (A.data.product || {}).workspace || "Astro Synapse";
+      var from = A.find(A.data.users, String(inv.from || "Ana").toLowerCase()) || { name: inv.from || "Ana", initials: "AK", hue: 173 };
+      A.$$("[data-invite-workspace]").forEach(function (el) { el.textContent = workspace; });
+      A.$$("[data-invite-role]").forEach(function (el) { el.textContent = inv.role || "Editor"; });
+      A.$$("[data-invite-from]").forEach(function (el) { el.textContent = from.name; });
+      A.mount("[data-invite-avatar]", A.render.avatar(from, "sm"));
+      if (inv.email) document.getElementById("invite-email").value = inv.email;
+
+      // Continue with Google: same result as accepting, without the form.
+      A.action("invite-google", function () {
+        A.store.set("role", "editor");
+        A.flash("You joined " + workspace + " as an Editor", { type: "success" });
+        A.go("index.html");
+      });
+    });
+  </script>
   <script src="../../../frame.js"></script>
 </body>
 </html>
