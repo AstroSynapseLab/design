@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Component · webAgen admin</title>
+  <title>Component detail · webAgen admin</title>
   <link rel="icon" href="../public/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
@@ -262,13 +262,13 @@
         catch (e) { A.toast("Couldn't copy. Select the code instead", { type: "error" }); }
       });
 
-      /* ---------- agent: a change to this component goes to the dev agent and rebuilds it */
+      /* ---------- agent: with the dev agent selected, a change to this component rebuilds it */
       var NEW_ONE = /\b(new|add|create)\b[^.?!]*\b(component|section|block)\b/i;
       A.agent.setReplyHandler(function (ctx) {
         if (NEW_ONE.test(ctx.text)) return null; // the shared hook builds a new component
         var c = current();
         if (!c) return null;
-        if (ctx.agent !== "dev" && !/\b(re-?build|change|update|fix|make|add|remove|use|limit|tweak|edit)\b/i.test(ctx.text)) return null;
+        if (ctx.agent !== "dev") return null; // the design agent answers with its own reply (Apply / Undo)
         if (c.build === "building") return { agent: "dev", text: c.name + " is building right now. I'll apply this on top once it's done.", actions: false };
         startRebuild(id);
         return { agent: "dev", actions: false, text: "Building " + c.name + " Section in the background… It shows as Rebuilding on the right and lands as v" + ((parseInt(String(c.version).replace(/\D/g, ""), 10) || 0) + 1) + " in a few seconds." };

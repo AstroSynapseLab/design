@@ -210,7 +210,13 @@
   }
   function getSite(id) { return find(allSites(), id); }
   function siteId() {
-    var id = qs("site") || session.get("lastSite", null) || "korvane";
+    var id = qs("site");
+    if (!id) {
+      // No site in the address: the last site opened, if this role can see it, else the first one it can.
+      var visible = visibleSites();
+      id = session.get("lastSite", null);
+      if (!visible.some(function (s) { return s.id === id; })) id = (visible[0] || {}).id || "korvane";
+    }
     if (!getSite(id)) id = (allSites()[0] || { id: "korvane" }).id;
     return id;
   }
@@ -776,12 +782,26 @@
     var site = currentSite();
     var tab = body().getAttribute("data-tab") || "";
     el.innerHTML =
-      '<div class="site-title" style="--h:' + (site.hue || 173) + '"><span class="site-swatch" aria-hidden="true"></span><span class="site-name" data-site-field="name">' + esc(site.name) + "</span>" + render.siteStatus(site) + "</div>" +
+      '<div class="site-title" style="--h:' + (site.hue || 173) + '">' + siteTitleInner(site) + "</div>" +
       '<nav class="tabs site-tabs" aria-label="Site">' + SITE_TABS.map(function (t) {
         return '<a class="tab" href="' + esc(siteUrl(t.page, site.id)) + '"' + (t.id === tab ? ' aria-current="page"' : "") + ">" + esc(t.label) + "</a>";
       }).join("") + "</nav>" +
       '<div class="site-header-actions"><button type="button" class="btn agent-toggle" data-action="toggle-agent" aria-controls="agent-panel" aria-expanded="false" aria-label="Agent" title="Agent">' + icon("sparkles") + '<span class="btn-text">Agent</span></button></div>';
     document.title = document.title.replace(/\{site\}/g, site.name);
+  }
+  function siteTitleInner(site) {
+    return '<span class="site-swatch" aria-hidden="true"></span><span class="site-name" data-site-field="name">' + esc(site.name) + "</span>" + render.siteStatus(site);
+  }
+  /** Site data changed (publish, unpublish, roll back, archive, rename): redraw the header's name and status and the sidebar's site list. */
+  function refreshSiteChrome() {
+    if (shell() === "site") {
+      var title = $("[data-site-header] .site-title");
+      if (title) title.innerHTML = siteTitleInner(currentSite());
+    }
+    // The sidebar lists sites by name; keep focus if it was in there.
+    var side = $("[data-sidebar]");
+    if (!side || (document.activeElement && side.contains(document.activeElement))) return;
+    renderSidebar();
   }
   /** Site field text: <span data-site-field="name|domain|language|tagline"></span> */
   function fillSiteFields(root) {
@@ -830,18 +850,22 @@
     });
     var req = body().getAttribute("data-requires");
     var main = $("#main");
-    if (req && main) {
+    // Site pages: Editors only see the sites they are assigned to, even from a typed address.
+    var siteBlocked = shell() === "site" && !visibleSites().some(function (s) { return s.id === siteId(); });
+    if ((req || shell() === "site") && main) {
       var gate = $("[data-gate]", main);
-      if (!can(req)) {
+      if ((req && !can(req)) || siteBlocked) {
         if (!gate) {
           gate = document.createElement("div");
           gate.setAttribute("data-gate", "");
           gate.className = "no-access";
-          gate.innerHTML = '<div class="empty-icon">' + icon("lock", "icon-lg") + "</div><h2>You can't see this page</h2><p>Your role, " + esc(roleInfo().label) +
-            ", doesn't include it. Switch the demo role in the sidebar, or go back to your sites.</p>" +
-            '<a class="btn btn-primary mt-2" href="' + url("index.html") + '">Go to Sites</a>';
           main.insertBefore(gate, main.firstChild);
         }
+        // Redrawn every time, so the role named in it follows the switch.
+        gate.innerHTML = '<div class="empty-icon">' + icon("lock", "icon-lg") + "</div>" + (siteBlocked
+          ? "<h2>You can't see this site</h2><p>As " + esc(roleInfo().label === "Editor" ? "an Editor" : "a " + roleInfo().label) + ", you only see the sites you're assigned to. Switch the demo role in the sidebar, or go back to your sites.</p>"
+          : "<h2>You can't see this page</h2><p>Your role, " + esc(roleInfo().label) + ", doesn't include it. Switch the demo role in the sidebar, or go back to your sites.</p>") +
+          '<a class="btn btn-primary mt-2" href="' + url("index.html") + '">Go to Sites</a>';
         $$(":scope > *", main).forEach(function (c) { if (c !== gate && !c.hidden) { c.hidden = true; c.setAttribute("data-gated", ""); } });
       } else if (gate) {
         gate.parentNode.removeChild(gate);
@@ -904,7 +928,9 @@
     setTimeout(function () { agentReply(text); }, TYPING_MS);
   };
   // A message asks for a new component when it says so ("add a pricing section", "new testimonials component", …)
-  var NEW_COMPONENT = /\b(new|add|create|build|make)\b[^.?!]*\b(component|section|block)\b/i;
+  // "make" only counts as "make a/an …": "make the hero section darker" is a change, not a new component.
+  var NEW_INTENT = /\b(new|add|create|build)\b|\bmake\s+(?:me\s+)?an?\b/i;
+  var NEW_COMPONENT = /(?:\b(?:new|add|create|build)\b|\bmake\s+(?:me\s+)?an?\b)[^.?!]*\b(component|section|block)\b/i;
   function componentNameFrom(text) {
     var m = /\b(?:new|add|create|build|make)\s+(?:me\s+)?(?:an?\s+|the\s+)?(?:new\s+)?([a-z][a-z0-9 &'-]{1,40}?)\s+(?:component|section|block)\b/i.exec(text);
     var name = m ? m[1].replace(/^(a|an|the|new)\s+/i, "").trim() : "";
@@ -923,7 +949,7 @@
     if (replyHandler) {
       try { msg = replyHandler({ text: text, page: page, agent: st.agent, site: siteId() }); } catch (e) { msg = null; }
     }
-    if (!msg && (NEW_COMPONENT.test(text) || (page === "components" && /\b(new|add|create|build|make)\b/i.test(text)))) {
+    if (!msg && (NEW_COMPONENT.test(text) || (page === "components" && NEW_INTENT.test(text)))) {
       var c = buildComponent(componentNameFrom(text));
       msg = { agent: "dev", text: "Building " + c.fullName + " in the background. It shows on Components as Building and flips to Built in a few seconds. I'll add a ruleset and a JSON example.", actions: false, link: { label: "Open Components", href: siteUrl("components.html") } };
     }
@@ -1296,6 +1322,8 @@
     document.addEventListener("input", onInput);
     document.addEventListener("keydown", onKeydown);
     window.addEventListener("hashchange", openFromHash);
+    document.addEventListener("admin:sites", refreshSiteChrome);
+    document.addEventListener("admin:versions", refreshSiteChrome);
     isReady = true;
     readyQueue.forEach(function (fn) { try { fn(window.Admin); } catch (err) { if (window.console) console.error(err); } });
     readyQueue = [];

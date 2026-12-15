@@ -101,7 +101,7 @@
       var ANSWERS = {
         website: [
           { re: /servic|solution|asic|chip design|verif|analog/i, page: "solutions.html", parts: ["Heading Section", "Services Section", "Contact Section"], text: "Here are Korvane's services. I'd start with custom ASIC design." },
-          { re: /product|part|buy|price|sensor|radar|npu/i, page: "products.html", parts: ["Heading Section", "Products Section", "FAQ Section"], text: "These are the parts that ship today." },
+          { re: /product|part|buy|price|sensor|radar|npu|\bchips?\b/i, page: "products.html", parts: ["Heading Section", "Products Section", "FAQ Section"], text: "These are the parts that ship today." },
           { re: /about|team|who|company|hiring|job|career/i, page: "about.html", parts: ["Content Section", "Team Section"], text: "Korvane is a fabless silicon company. Here's the team." },
           { re: /contact|call|talk|project|quote|email/i, page: "contact.html", parts: ["Contact Section"], text: "Tell us about the project and we'll get back within a day." },
           { re: /use case|industr|example|edge|wearable/i, page: "use-cases.html", parts: ["Heading Section", "Grid Section"], text: "A few places our silicon runs today." }

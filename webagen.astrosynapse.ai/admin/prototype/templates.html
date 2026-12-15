@@ -15,6 +15,7 @@
     .template-kind { position: absolute; top: 10px; left: 10px; z-index: 1; }
     .template-kind .badge { background: hsl(var(--card) / 0.92); backdrop-filter: blur(4px); }
     .toolbar-split { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+    .template-look { flex: 1 1 0; min-width: 0; }
     .toolbar-split .input-group { width: 300px; max-width: 100%; }
   </style>
 </head>
@@ -83,7 +84,7 @@
             link(href, "tile-title tile-cover-link", A.esc(t.name)) +
             '<p class="template-desc">' + A.esc(t.description) + "</p>" +
             '<div class="tile-meta subtle">' + A.icon("box", "icon-sm") + (t.components || []).length + " components</div>" +
-            '<div class="tile-meta subtle">' + A.icon("palette", "icon-sm") + A.esc(t.look) + "</div>" +
+            '<div class="tile-meta subtle">' + A.icon("palette", "icon-sm") + '<span class="template-look">' + A.esc(t.look) + "</span></div>" +
             '<div class="tile-foot">' +
               link(href, "link-btn", A.icon("eye", "icon-sm") + "Preview") +
               link("index.html?template=" + encodeURIComponent(t.id) + "#new-site", "btn btn-sm", "Use template") +

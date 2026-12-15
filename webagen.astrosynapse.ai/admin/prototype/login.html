@@ -25,7 +25,7 @@
         <p class="auth-sub">Build and run sites that answer your visitors.</p>
 
         <!-- UI101: Log in → Sites list. Forms have no action; nothing is sent. -->
-        <form class="auth-form" data-next="index.html" autocomplete="off">
+        <form class="auth-form" data-next="index.html" data-set-role="admin" autocomplete="off">
           <div class="field">
             <label class="label" for="login-email">Email</label>
             <input class="input" id="login-email" name="email" type="email" placeholder="you@company.com" value="ana@astrosynapse.ai" required>
@@ -43,8 +43,8 @@
         <div class="divider">or</div>
 
         <div class="social">
-          <a class="btn btn-block" href="index.html"><span data-icon="google"></span>Continue with Google</a>
-          <a class="btn btn-block" href="index.html"><span data-icon="github"></span>Continue with GitHub</a>
+          <a class="btn btn-block" href="index.html" data-login-social><span data-icon="google"></span>Continue with Google</a>
+          <a class="btn btn-block" href="index.html" data-login-social><span data-icon="github"></span>Continue with GitHub</a>
         </div>
 
         <p class="auth-foot">No account? <a href="register.html">Register</a></p>
@@ -63,6 +63,10 @@
       }
       sync();
       A.on("admin:theme", sync);
+      // Logging in (form or social) is the default demo user again: Admin, as Ana.
+      A.$$("[data-login-social]").forEach(function (a) {
+        a.addEventListener("click", function () { A.setRole("admin", true); });
+      });
     });
   </script>
   <script src="../../../frame.js"></script>
