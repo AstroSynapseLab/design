@@ -3,13 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Navigation flows · webAgen admin</title>
+  <title>Flows · webAgen admin</title>
   <link rel="icon" href="../public/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
   <link rel="stylesheet" href="../styles.css">
   <script src="../data.js"></script>
   <script src="../main.js"></script>
+  <style>
+    /* UI305 page-local styles */
+    .fl-grid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+    .fl-card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; }
+    .fl-card.is-new-card { box-shadow: 0 0 0 1px hsl(var(--primary) / 0.5); animation: fl-in 0.45s var(--ease) both; }
+    .fl-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .fl-card-head .tile-title { font-size: 17px; }
+    .fl-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none; background: hsl(var(--primary-soft)); color: hsl(var(--primary-soft-foreground)); }
+    .fl-agenda { color: hsl(var(--muted-foreground)); font-size: 14px; }
+    .fl-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; font-weight: 600; color: hsl(var(--foreground) / 0.8); }
+    .fl-meta span { display: inline-flex; align-items: center; gap: 6px; }
+    .fl-meta .icon { width: 15px; height: 15px; color: hsl(var(--muted-foreground)); }
+    .fl-steps { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; counter-reset: q; }
+    .fl-steps li { counter-increment: q; display: flex; gap: 8px; font-size: 12.5px; color: hsl(var(--muted-foreground)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fl-steps li::before { content: counter(q); flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 10.5px; font-weight: 600; background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
+    .fl-steps li span { overflow: hidden; text-overflow: ellipsis; }
+    .fl-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 12px; border-top: 1px solid hsl(var(--border)); }
+    .fl-foot a { position: relative; z-index: 1; }
+    .fl-new { min-height: 220px; cursor: pointer; font: inherit; font-size: 12.5px; }
+    .fl-new strong { color: hsl(var(--foreground)); font-size: 14px; }
+    @keyframes fl-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  </style>
 </head>
 <body data-shell="site" data-page="flows" data-tab="flows" data-agent-page="flows">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -21,20 +43,16 @@
         <main class="site-main" id="main">
           <div class="workspace">
             <div class="workspace-content workspace-wide">
-              
               <header class="page-header">
                 <div>
                   <h1>Navigation flows</h1>
-                  <p class="page-sub"><span data-site-field="status"></span></p>
+                  <p class="page-sub">Guided question paths a visitor can take. Each starts from a button on the site and ends with the right section.</p>
+                </div>
+                <div class="page-actions">
+                  <button type="button" class="btn btn-primary" data-open-modal="new-flow"><span data-icon="plus"></span>New flow</button>
                 </div>
               </header>
-              <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI305 Navigation flows: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI305-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
-        </div>
-              <div class="row row-wrap mt-6">
-                <a class="btn" href="flow.html?id=explore-services">Edit Explore services</a> <a class="btn" href="flow.html?id=start-project">Edit Start a project</a>
-              </div>
+              <div class="grid fl-grid" id="fl-grid"></div>
             </div>
             <div data-agent-input></div>
           </div>
@@ -42,6 +60,156 @@
       </div>
     </div>
   </div>
+
+  <!-- New flow -->
+  <div class="modal" id="new-flow" data-modal hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog is-small" role="dialog" aria-modal="true" aria-labelledby="new-flow-title">
+      <form id="new-flow-form" data-custom-submit autocomplete="off" novalidate>
+        <div class="modal-header">
+          <div>
+            <h2 id="new-flow-title">New flow</h2>
+            <p class="modal-sub">Name it and say what it's for. You add the questions next.</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-icon btn-sm" data-close-modal aria-label="Close"><span data-icon="x"></span></button>
+        </div>
+        <div class="modal-body">
+          <div class="field">
+            <label class="label" for="nf-name">Name</label>
+            <input class="input" id="nf-name" name="name" placeholder="Book a call" required aria-describedby="nf-name-error">
+            <p class="field-error" id="nf-name-error" hidden>Give the flow a name.</p>
+          </div>
+          <div class="field">
+            <label class="label" for="nf-agenda">Agenda <span class="optional">(what the flow should achieve)</span></label>
+            <input class="input" id="nf-agenda" name="agenda" placeholder="Find a time for a call with sales">
+          </div>
+          <div class="field">
+            <label class="label" for="nf-entry">Entry point</label>
+            <select class="select" id="nf-entry" name="entry"></select>
+            <p class="hint">The button or moment on the site that starts the flow.</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary"><span data-icon="plus"></span>Create flow</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // UI305 Navigation flows: flow cards (name, agenda, number of questions, entry point, Edit flow → flow.html?id=…).
+    // Flows live per site in localStorage under flows:<site> (seeded from ADMIN_DATA.flows for Korvane; other sites start
+    // empty). Same helper as flow.html; candidate for main.js. "+ New flow" creates a flow and opens its editor.
+    // Asking the agent for a flow ("add a pricing flow") drafts one too.
+    Admin.ready(function (A) {
+      var site = A.sites.current();
+      var justAdded = A.session.get("flows:new", null);
+      A.session.remove("flows:new");
+
+      /* ---------- page-local flow store (same code in flow.html) */
+      function flowKey() { return "flows:" + site.id; }
+      function flowList() {
+        var saved = A.store.get(flowKey(), null);
+        if (saved) return saved;
+        return site.id === "korvane" ? JSON.parse(JSON.stringify(A.data.flows || [])) : [];
+      }
+      function saveFlows(list) { A.store.set(flowKey(), list); A.emit("admin:flows", { site: site.id, flows: list }); }
+      function createFlow(f) {
+        var list = flowList();
+        var base = A.slug(f.name) || "flow", fid = base, n = 2;
+        while (A.find(list, fid)) fid = base + "-" + n++;
+        var flow = { id: fid, name: f.name, agenda: f.agenda || "", entry: f.entry || "", updated: "Just now", status: "draft", questions: f.questions || [] };
+        list.push(flow);
+        saveFlows(list);
+        return flow;
+      }
+      function flowHref(fid) { return "flow.html?id=" + encodeURIComponent(fid); }
+      function link(href, cls, inner, attrs) {
+        var a = document.createElement("a");
+        a.setAttribute("href", href);
+        if (cls) a.className = cls;
+        Object.keys(attrs || {}).forEach(function (k) { a.setAttribute(k, attrs[k]); });
+        a.innerHTML = inner;
+        return a.outerHTML;
+      }
+
+      function card(f) {
+        var n = (f.questions || []).length;
+        var qs = (f.questions || []).slice(0, 3);
+        return '<article class="card card-interactive fl-card' + (f.id === justAdded ? " is-new-card" : "") + '" data-flow-id="' + A.esc(f.id) + '">' +
+          '<div class="fl-card-head"><div class="row" style="gap:12px;align-items:flex-start"><span class="fl-icon">' + A.icon("route") + "</span><div>" +
+            link(flowHref(f.id), "tile-title tile-cover-link", A.esc(f.name)) +
+            '<p class="fl-agenda">' + (f.agenda ? A.esc(f.agenda) : '<span class="subtle">No agenda yet</span>') + "</p></div></div>" +
+            (f.status === "live" ? A.render.badge("Live", "success", { dot: true }) : A.render.badge("Draft", "warning", { dot: true })) + "</div>" +
+          '<div class="fl-meta"><span>' + A.icon("list") + n + " question" + (n === 1 ? "" : "s") + "</span><span>" + A.icon("link") + "entry: " + A.esc(f.entry || "not set") + "</span></div>" +
+          (qs.length ? '<ol class="fl-steps" aria-label="Questions">' + qs.map(function (q) { return "<li><span>" + A.esc(q.text || "Untitled question") + " · " + A.esc(q.type) + "</span></li>"; }).join("") +
+            (n > 3 ? '<li style="counter-increment:none"><span class="subtle">+ ' + (n - 3) + " more</span></li>" : "") + "</ol>" : "") +
+          '<div class="fl-foot">' + link(flowHref(f.id), "link-btn", A.icon("pencil", "icon-sm") + "Edit flow") + '<span class="small subtle">Updated ' + A.esc(String(f.updated || "just now").toLowerCase()) + "</span></div>" +
+        "</article>";
+      }
+
+      function draw() {
+        var list = flowList();
+        if (!list.length) {
+          A.mount("#fl-grid", A.render.emptyState({
+            icon: "route", title: "No flows yet",
+            text: "A flow guides a visitor with a few questions, like “Start a project”. Create one, or describe it to the agent below.",
+            action: '<button type="button" class="btn btn-primary" data-open-modal="new-flow"><span data-icon="plus"></span>New flow</button>'
+          }));
+          return;
+        }
+        A.mount("#fl-grid", list.map(card).join("") +
+          '<button type="button" class="tile-new fl-new" data-open-modal="new-flow"><span class="empty-icon">' + A.icon("plus") + "</span><strong>New flow</strong><span>Name it, then add questions</span></button>");
+      }
+      draw();
+      A.on("admin:flows", draw);
+
+      /* ---------- New flow modal */
+      var form = document.getElementById("new-flow-form");
+      var entry = document.getElementById("nf-entry");
+      entry.innerHTML = (A.data.entryPoints || []).map(function (e) { return "<option>" + A.esc(e) + "</option>"; }).join("");
+      document.getElementById("new-flow").addEventListener("modal:open", function () {
+        form.reset();
+        document.getElementById("nf-name-error").hidden = true;
+        document.getElementById("nf-name").removeAttribute("aria-invalid");
+        setTimeout(function () { document.getElementById("nf-name").focus(); }, 30);
+      });
+      form.addEventListener("submit", function () {
+        var name = document.getElementById("nf-name");
+        if (!name.value.trim()) {
+          document.getElementById("nf-name-error").hidden = false;
+          name.setAttribute("aria-invalid", "true");
+          name.focus();
+          return;
+        }
+        var f = createFlow({ name: name.value.trim().replace(/^\w/, function (c) { return c.toUpperCase(); }), agenda: document.getElementById("nf-agenda").value.trim(), entry: entry.value });
+        A.modal.close();
+        A.flash(f.name + " created. Add its first question", { type: "success", icon: "route" });
+        A.go("site/flow.html?site=" + encodeURIComponent(site.id) + "&id=" + encodeURIComponent(f.id) + "&new=1");
+      });
+
+      /* ---------- agent: "add a pricing flow" drafts a flow */
+      var NEW_FLOW = /\b(new|add|create|make|build|need|want)\b[^.?!]*\bflow\b/i;
+      A.agent.setReplyHandler(function (ctx) {
+        if (!NEW_FLOW.test(ctx.text)) return null;
+        var m = /\b(?:new|add|create|make|build|need|want)\s+(?:me\s+)?(?:an?\s+|the\s+)?(?:new\s+)?([a-z][a-z0-9 '&-]{1,40}?)\s+flow\b/i.exec(ctx.text);
+        var name = m && !/^(a|an|the|new)$/i.test(m[1]) ? m[1].trim() : "Book a call";
+        name = name.charAt(0).toUpperCase() + name.slice(1);
+        var f = createFlow({
+          name: name, agenda: "Guide a visitor who wants " + name.toLowerCase(), entry: "Visitor's first question",
+          questions: [
+            { text: "What brings you here today?", type: "single choice", options: ["Just looking", "Comparing options", "Ready to talk"] },
+            { text: "How can we reach you?", type: "email" }
+          ]
+        });
+        A.session.set("flows:new", f.id);
+        justAdded = f.id;
+        draw();
+        return { agent: ctx.agent, actions: false, text: "I drafted “" + f.name + "” with two questions: what brings the visitor here, then their email. It starts from the visitor's first question. Open it to change the questions or the entry point.", link: { label: "Open " + f.name, href: A.sites.url("flow.html", site.id, "id=" + encodeURIComponent(f.id)) } };
+      });
+    });
+  </script>
   <script src="../../../../frame.js"></script>
 </body>
 </html>

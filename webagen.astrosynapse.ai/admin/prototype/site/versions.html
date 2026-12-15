@@ -10,6 +10,18 @@
   <link rel="stylesheet" href="../styles.css">
   <script src="../data.js"></script>
   <script src="../main.js"></script>
+  <style>
+    /* UI405 page-local styles */
+    .vh-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 14px 0 22px; }
+    .vh-head h1 { font-size: 26px; }
+    .vh-head .page-sub { color: hsl(var(--muted-foreground)); margin-top: 6px; font-size: 14px; }
+    .vh-table .table td { padding-top: 14px; padding-bottom: 14px; }
+    .vh-table tr.is-live td { background: hsl(var(--success-soft) / 0.45); }
+    .vh-table .vh-version { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    .vh-table .vh-note { font-size: 12.5px; color: hsl(var(--muted-foreground)); font-weight: 400; }
+    .vh-table .vh-by { display: flex; align-items: center; gap: 8px; }
+    .vh-table .actions .btn { min-width: 112px; justify-content: center; }
+  </style>
 </head>
 <body data-shell="site" data-page="versions" data-tab="publish" data-agent-page="versions">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -21,20 +33,15 @@
         <main class="site-main" id="main">
           <div class="workspace">
             <div class="workspace-content workspace-wide">
-              <p class="mb-4"><a class="back-link" href="publish.html"><span data-icon="chevron-left"></span>Back to Publish</a></p>
-              <header class="page-header">
+              <a class="back-link" href="publish.html"><span data-icon="arrow-left"></span>Back to Publish</a>
+              <header class="vh-head">
                 <div>
                   <h1>Version history</h1>
-                  <p class="page-sub"><span data-site-field="status"></span></p>
+                  <p class="page-sub" id="vh-sub"></p>
                 </div>
+                <a class="btn" href="publish.html"><span data-icon="rocket"></span>Publish a new version</a>
               </header>
-              <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI405 Version history: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI405-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
-        </div>
-              <div class="row row-wrap mt-6">
-                
-              </div>
+              <div class="vh-table" id="vh-table" aria-live="polite"></div>
             </div>
             <div data-agent-input></div>
           </div>
@@ -42,6 +49,57 @@
       </div>
     </div>
   </div>
+  <script>
+    // UI405 Version history: version, published, by, action. Unpublish on the live version, Roll back on the others (both
+    // shared actions that ask first). State lives in the shared versions store, so Publish and Overview follow along.
+    Admin.ready(function (A) {
+      function userFor(name) {
+        return A.users.list().filter(function (u) { return u.name === name; })[0] || { name: name, initials: String(name || "?").slice(0, 2).toUpperCase(), hue: 212 };
+      }
+
+      function draw() {
+        var site = A.sites.current();
+        var list = A.versions.list();
+        var live = A.versions.live();
+        document.getElementById("vh-sub").textContent = !list.length ? site.name + " hasn't been published yet."
+          : live ? live.label + " is live on " + (site.domain || site.id + ".webagen.site") + ". Roll back to put an earlier version live again."
+          : site.name + " is unpublished. Roll back to any version to put it live again.";
+
+        if (!list.length) {
+          A.mount("#vh-table", A.render.emptyState({
+            icon: "history", title: "No versions yet",
+            text: "Each time you publish " + site.name + ", a version shows up here, so you can roll back later.",
+            action: '<a class="btn btn-primary" href="publish.html"><span data-icon="rocket"></span>Go to Publish</a>'
+          }));
+          return;
+        }
+
+        A.mount("#vh-table", A.render.table([
+          { label: "Version", render: function (v) {
+            return '<div class="vh-version">' + A.esc(v.label) + (v.live ? A.render.badge("Live", "success", { live: true }) : "") + "</div>" + (v.note ? '<div class="vh-note">' + A.esc(v.note) + "</div>" : "");
+          } },
+          { label: "Published", render: function (v) { return A.esc(v.published); } },
+          { label: "By", render: function (v) { return '<span class="vh-by">' + A.render.avatar(userFor(v.by), "sm") + A.esc(v.by) + "</span>"; } },
+          { label: "Action", cls: "actions", render: function (v) {
+            return v.live
+              ? '<button type="button" class="btn btn-sm btn-danger-outline" data-action="unpublish" aria-label="Unpublish ' + A.esc(v.label) + '">' + A.icon("eye-off") + "Unpublish</button>"
+              : '<button type="button" class="btn btn-sm" data-action="rollback" data-version="' + A.esc(v.id) + '" aria-label="Roll back to ' + A.esc(v.label) + '">' + A.icon("rollback") + "Roll back</button>";
+          } }
+        ], list, { caption: "Versions of " + site.name, rowAttrs: function (v) { return 'class="' + (v.live ? "is-live" : "") + '"'; } }));
+      }
+
+      draw();
+      A.on("admin:versions", function () {
+        var focused = document.activeElement && document.activeElement.closest && document.activeElement.closest("#vh-table");
+        draw();
+        if (focused || document.activeElement === document.body) {
+          var b = A.$("#vh-table tr.is-live [data-action]") || A.$("#vh-table [data-action]");
+          if (b) b.focus();
+        }
+      });
+      A.on("admin:sites", draw);
+    });
+  </script>
   <script src="../../../../frame.js"></script>
 </body>
 </html>

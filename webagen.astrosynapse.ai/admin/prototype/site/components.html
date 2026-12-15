@@ -10,6 +10,21 @@
   <link rel="stylesheet" href="../styles.css">
   <script src="../data.js"></script>
   <script src="../main.js"></script>
+  <style>
+    /* UI304 page-local styles */
+    .cmp-count { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; text-align: right; }
+    .cmp-count-text { white-space: nowrap; font-size: 14px; font-weight: 600; color: hsl(var(--muted-foreground)); display: inline-flex; align-items: center; gap: 8px; }
+    .cmp-count-text .spinner { width: 13px; height: 13px; border-width: 1.5px; }
+    .cmp-toolbar { justify-content: space-between; }
+    .cmp-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+    .cmp-grid .tile.is-off .tile-media { opacity: 0.55; filter: grayscale(0.6); }
+    .cmp-grid .tile.is-off .tile-title { color: hsl(var(--muted-foreground)); }
+    .cmp-grid .tile.is-new-card { animation: cmp-in 0.45s var(--ease) both; box-shadow: 0 0 0 1px hsl(var(--primary) / 0.5); }
+    .cmp-grid .tile-new { min-height: 100%; cursor: pointer; font: inherit; font-size: 12.5px; }
+    .cmp-grid .tile-new strong { color: hsl(var(--foreground)); font-size: 14px; }
+    @keyframes cmp-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .cmp-grid .tile.is-new-card { animation: none; } }
+  </style>
 </head>
 <body data-shell="site" data-page="components" data-tab="components" data-agent-page="components">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -21,20 +36,29 @@
         <main class="site-main" id="main">
           <div class="workspace">
             <div class="workspace-content workspace-wide">
-              
               <header class="page-header">
                 <div>
                   <h1>Components</h1>
-                  <p class="page-sub"><span data-component-count></span></p>
+                  <p class="page-sub">The dev agent builds each part of the design as a React component. The site agent only sends enabled ones.</p>
+                </div>
+                <div class="cmp-count">
+                  <span class="cmp-count-text" id="cmp-count" aria-live="polite"></span>
+                  <button type="button" class="btn btn-sm" data-action="ask-new-component"><span data-icon="plus"></span>New component</button>
                 </div>
               </header>
-              <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI304 Components: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI304-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
-        </div>
-              <div class="row row-wrap mt-6">
-                <a class="btn" href="component.html?id=landing-heading">Open Landing Heading</a> <button type="button" class="btn" data-action="build-component" data-name="Testimonials"><span data-icon="plus"></span>Build a test component</button>
+
+              <div class="notice mb-4" id="cmp-notice" hidden>
+                <span data-icon="info"></span>
+                <div class="grow" id="cmp-notice-text"></div>
               </div>
+
+              <div class="toolbar cmp-toolbar">
+                <div class="pills" role="group" aria-label="Filter by category" data-filter-target="#cmp-grid" id="cmp-filters"></div>
+                <span class="small subtle">Click a card for its ruleset, props and JSON example.</span>
+              </div>
+
+              <div class="grid cmp-grid" id="cmp-grid"></div>
+              <div data-empty-for="#cmp-grid" hidden id="cmp-empty"></div>
             </div>
             <div data-agent-input></div>
           </div>
@@ -42,6 +66,155 @@
       </div>
     </div>
   </div>
+  <script>
+    // UI304 Components (= the component library). Cards come from Admin.components (12 Korvane components plus any the dev
+    // agent builds). Enabled checkboxes use the shared data-component-toggle; the count is computed live.
+    // Background builds: asking the agent for a new component (shared hook) adds a "Building…" card that flips to Built.
+    // Page-local addition: asking to change an existing component ("rebuild the services section") rebuilds it in the
+    // background and bumps its version (stored under rebuild:<site> / compVersions:<site>, shared with component.html).
+    Admin.ready(function (A) {
+      var site = A.sites.current();
+      var RB_MS = 4500;
+      var seen = {}; // component ids already drawn, to animate new cards
+      var firstDraw = true;
+
+      /* ---------- page-local rebuild state (same code in component.html; candidate for main.js) */
+      function rbKey() { return "rebuild:" + site.id; }
+      function verKey() { return "compVersions:" + site.id; }
+      function withLocal(c) {
+        var x = Object.assign({}, c);
+        var extra = (A.store.get(verKey(), {})[c.id]) || [];
+        if (extra.length) { x.versions = extra.concat(c.versions || []); x.version = extra[0].v; }
+        if (A.store.get(rbKey(), {})[c.id] && x.build !== "building") { x.build = "building"; x.rebuilding = true; }
+        return x;
+      }
+      function startRebuild(id) {
+        var rb = A.store.get(rbKey(), {});
+        rb[id] = Date.now();
+        A.store.set(rbKey(), rb);
+        schedule(id, RB_MS);
+        draw();
+      }
+      function finishRebuild(id) {
+        var rb = A.store.get(rbKey(), {});
+        if (!rb[id]) return;
+        delete rb[id];
+        A.store.set(rbKey(), rb);
+        var c = A.components.get(id);
+        if (!c) { draw(); return; }
+        var n = (parseInt(String(withLocal(c).version).replace(/\D/g, ""), 10) || 0) + 1;
+        var vs = A.store.get(verKey(), {});
+        vs[id] = [{ v: "v" + n, when: "just now" }].concat(vs[id] || []);
+        A.store.set(verKey(), vs);
+        A.toast(c.name + " rebuilt as v" + n, { type: "success", icon: "check-circle" });
+        draw();
+      }
+      function schedule(id, ms) { setTimeout(function () { finishRebuild(id); }, Math.max(0, ms)); }
+      var pending = A.store.get(rbKey(), {});
+      Object.keys(pending).forEach(function (id) { schedule(id, pending[id] + RB_MS - Date.now()); });
+
+      /* ---------- drawing */
+      function list() { return A.components.list().map(withLocal); }
+
+      function countText(items) {
+        var on = items.filter(function (c) { return c.enabled; }).length;
+        var building = items.filter(function (c) { return c.build === "building"; }).length;
+        return { text: on + " of " + items.length + " enabled · " + (building ? building + " building" : "all built"), building: building };
+      }
+
+      function drawFilters(items) {
+        var box = document.getElementById("cmp-filters");
+        var cur = A.$('[aria-pressed="true"]', box);
+        var pressed = cur ? cur.getAttribute("data-filter") : "all";
+        box.innerHTML = (A.data.componentCategories || []).map(function (cat) {
+          var n = cat.id === "all" ? items.length : items.filter(function (c) { return c.category === cat.id; }).length;
+          return '<button type="button" class="pill" data-filter="' + A.esc(cat.id) + '" aria-pressed="' + (cat.id === pressed ? "true" : "false") + '">' +
+            A.esc(cat.label) + ' <span class="count">' + n + "</span></button>";
+        }).join("");
+      }
+
+      function drawCount(counts) {
+        A.mount("#cmp-count", (counts.building ? '<span class="spinner" aria-hidden="true"></span>' : A.icon("check-circle", "icon-sm")) + A.esc(counts.text));
+      }
+
+      function draw() {
+        var items = list();
+        var counts = countText(items);
+        drawCount(counts);
+        drawFilters(items);
+
+        var focusedToggle = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-component-toggle");
+        var html = items.map(function (c) {
+          var card = A.render.componentCard(c);
+          var cls = (!c.enabled ? " is-off" : "") + (!firstDraw && !seen[c.id] ? " is-new-card" : "");
+          if (cls) card = card.replace('class="card card-interactive tile', 'class="card card-interactive tile' + cls);
+          if (c.rebuilding) card = card.replace("Building…", "Rebuilding…");
+          return card;
+        }).join("");
+        html += '<button type="button" class="tile-new" data-action="ask-new-component">' +
+          '<span class="empty-icon">' + A.icon("plus") + "</span><strong>New component</strong><span>Ask the dev agent to build one</span></button>";
+        A.mount("#cmp-grid", html);
+        items.forEach(function (c) { seen[c.id] = true; });
+        firstDraw = false;
+
+        A.filters.apply("#cmp-grid"); // keep the chosen category (the "New component" tile has no data-search, so it always shows)
+        if (focusedToggle) { var again = A.$('#cmp-grid [data-component-toggle="' + focusedToggle + '"]'); if (again) again.focus(); }
+      }
+
+      // Empty state for a filter with no cards (only reachable if a category empties out)
+      A.mount("#cmp-empty", A.render.emptyState({ icon: "box", title: "No components in this category", text: "Pick another category, or ask the dev agent for a new component." }));
+
+      // Sites that haven't reached the Components step show the template's library, waiting for the cut.
+      var stepIds = (A.data.steps || []).map(function (s) { return s.id; });
+      if (stepIds.indexOf(site.step) < stepIds.indexOf("components") && site.status !== "published") {
+        var tpl = A.templates.get(site.template);
+        document.getElementById("cmp-notice").hidden = false;
+        A.mount("#cmp-notice-text", "<strong>" + A.esc(site.name) + " is still in the " + A.esc(A.sites.step(site.step).label) + " step.</strong> " +
+          "Below is the starter component library. When you click Next on the Design page, the dev agent cuts " + (tpl ? "the " + A.esc(tpl.name) + " design" : "your design") + " into components and rebuilds this list.");
+      }
+
+      draw();
+
+      // Live updates: new builds, built, enabled changes (the shared toggle already saved it)
+      A.on("admin:components", function (d) {
+        if (d && d.site && d.site !== site.id) return;
+        if (d && Object.prototype.hasOwnProperty.call(d, "enabled") && !d.building && !d.built) {
+          // only the count and the card's dimmed state change: keep the DOM (and focus) as is
+          drawCount(countText(list()));
+          var card = A.$('#cmp-grid [data-component-id="' + d.id + '"]');
+          if (card) card.classList.toggle("is-off", !d.enabled);
+          return;
+        }
+        draw();
+      });
+
+      // "New component" (header button and tile): ask the dev agent in the open conversation, which starts the shared build.
+      A.action("ask-new-component", function () {
+        A.agent.select("dev");
+        A.agent.send("Build a new component");
+      });
+
+      // Dev agent: changing an existing component rebuilds it in the background ("Building Services Section in the background…").
+      var REBUILD = /\b(re-?build|update|change|fix|tweak|edit|improve|restyle|adjust|refresh|redo)\b/i;
+      function mentioned(text) {
+        var t = text.toLowerCase();
+        return list().filter(function (c) { return t.indexOf(c.name.toLowerCase()) >= 0; })
+          .sort(function (a, b) { return b.name.length - a.name.length; })[0] || null;
+      }
+      A.agent.setReplyHandler(function (ctx) {
+        if (!REBUILD.test(ctx.text)) return null;
+        var c = mentioned(ctx.text);
+        if (!c) return null;
+        if (c.build === "building") return { agent: "dev", text: c.name + " is already building. It flips to Built in a few seconds.", actions: false };
+        startRebuild(c.id);
+        return {
+          agent: "dev", actions: false,
+          text: "Building " + c.name + " Section in the background… Its card shows Rebuilding and flips to Built as " + "v" + ((parseInt(String(c.version).replace(/\D/g, ""), 10) || 0) + 1) + " in a few seconds.",
+          link: { label: "Open " + c.name, href: A.sites.url("component.html", site.id, "id=" + encodeURIComponent(c.id)) }
+        };
+      });
+    });
+  </script>
   <script src="../../../../frame.js"></script>
 </body>
 </html>
