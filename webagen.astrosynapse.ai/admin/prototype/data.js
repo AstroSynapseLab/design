@@ -1586,11 +1586,11 @@ The first years were funded entirely by custom ASIC work for clients. In 2022, t
           "Flows use the existing components. No build needed.",
           "The flow's buttons send data-prompt links, like the rest of the site.",
           "I wired Start a project to the Contact component.",
-          "Building a Choice component so flow questions show as buttons.",
+          "I can build a Choice component in the background so flow answers show as large buttons.",
           "Both flows passed their checks."
         ],
         flow: [
-          "Each question here renders with the Choice component.",
+          "The answers here render as data-prompt buttons in the existing components. Nothing to build.",
           "The last step sends the answers to the Contact component as a prefilled message.",
           "I added validation for the email question.",
           "Saved. The site agent will use the new order on the next visit.",

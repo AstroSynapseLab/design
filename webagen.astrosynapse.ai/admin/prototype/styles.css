@@ -457,6 +457,8 @@ button.chip:hover { background: hsl(var(--accent)); }
 .step.is-done .step-bar { background: hsl(var(--primary) / 0.45); }
 .step.is-done .step-dot { background: hsl(var(--primary) / 0.15); border-color: transparent; color: hsl(var(--primary)); }
 .step.is-current { color: hsl(var(--foreground)); }
+/* narrower step columns with the agent panel open: keep "Components" clear of the next step */
+body.agent-open .step-label { font-size: 12.5px; gap: 5px; }
 .step.is-current .step-bar { background: hsl(var(--primary)); }
 .step.is-current .step-dot { background: hsl(var(--primary)); border-color: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
 .step-hint { font-size: 12px; color: hsl(var(--subtle-foreground)); line-height: 1.4; }
@@ -576,6 +578,10 @@ button.chip:hover { background: hsl(var(--accent)); }
 .agent-input textarea::placeholder { color: hsl(var(--subtle-foreground)); }
 .agent-input .agent-input-who { align-self: center; font-size: 12px; color: hsl(var(--subtle-foreground)); white-space: nowrap; }
 .agent-input .btn { flex: none; }
+/* a narrow centre column (agent panel open on a small desktop): drop the agent name, keep the placeholder on one line */
+.agent-input-slot { container-type: inline-size; }
+.agent-input textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@container (max-width: 460px) { .agent-input .agent-input-who { display: none; } }
 
 /* the conversation panel */
 .agent-panel {
@@ -795,6 +801,24 @@ body.is-gated [data-gated-content] { display: none !important; }
   body.agent-open .sidebar .sidebar-actions { flex-direction: column; }
   body.agent-open .side-col { width: 200px; }
   body.agent-open .aside-col { width: 230px; }
+}
+/* 1280–1439 px: pages with side columns (Content, Design, Publish, details) fold the sidebar too,
+   so the centre column keeps room for the preview and the agent input */
+@media (min-width: 1280px) and (max-width: 1439px) {
+  body.agent-open:has(.site-columns) .sidebar { width: 64px; padding-left: 10px; padding-right: 10px; }
+  body.agent-open:has(.site-columns) .sidebar .brand-text,
+  body.agent-open:has(.site-columns) .sidebar .nav-text,
+  body.agent-open:has(.site-columns) .sidebar .nav-label,
+  body.agent-open:has(.site-columns) .sidebar .nav-sites,
+  body.agent-open:has(.site-columns) .sidebar .nav-badge,
+  body.agent-open:has(.site-columns) .sidebar .demo-box,
+  body.agent-open:has(.site-columns) .sidebar .user-meta { display: none; }
+  body.agent-open:has(.site-columns) .sidebar .brand { justify-content: center; padding-left: 0; padding-right: 0; }
+  body.agent-open:has(.site-columns) .sidebar .nav-item { justify-content: center; padding: 0; }
+  body.agent-open:has(.site-columns) .sidebar .user-card { justify-content: center; }
+  body.agent-open:has(.site-columns) .sidebar .sidebar-actions { flex-direction: column; }
+  body.agent-open .side-col { width: 220px; }
+  body.agent-open .aside-col { width: 250px; }
 }
 @media (max-width: 1100px) {
   .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }

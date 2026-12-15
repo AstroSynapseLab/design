@@ -14,7 +14,7 @@
     .tpl-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
     .tpl-layout .preview-stage, .tpl-layout .preview-stage iframe { min-height: 640px; }
     .tpl-aside { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 16px; }
-    .tpl-comps { list-style: none; margin: 0; padding: 0; counter-reset: comp; max-height: 420px; overflow-y: auto; }
+    .tpl-comps { list-style: none; margin: 0; padding: 0; counter-reset: comp; max-height: 520px; overflow-y: auto; }
     .tpl-comps li { counter-increment: comp; display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 13.5px; border-bottom: 1px solid hsl(var(--border)); }
     .tpl-comps li:last-child { border-bottom: 0; }
     .tpl-comps li::before { content: counter(comp); width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; flex: none; background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }

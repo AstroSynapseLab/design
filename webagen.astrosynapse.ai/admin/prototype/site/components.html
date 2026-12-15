@@ -194,7 +194,7 @@
         A.agent.send("Build a new component");
       });
 
-      // Dev agent: changing an existing component rebuilds it in the background ("Building Services Section in the background…").
+      // Dev agent (when selected): changing an existing component rebuilds it in the background ("Building Services Section in the background…").
       var REBUILD = /\b(re-?build|update|change|fix|tweak|edit|improve|restyle|adjust|refresh|redo)\b/i;
       function mentioned(text) {
         var t = text.toLowerCase();
@@ -202,7 +202,7 @@
           .sort(function (a, b) { return b.name.length - a.name.length; })[0] || null;
       }
       A.agent.setReplyHandler(function (ctx) {
-        if (!REBUILD.test(ctx.text)) return null;
+        if (ctx.agent !== "dev" || !REBUILD.test(ctx.text)) return null;
         var c = mentioned(ctx.text);
         if (!c) return null;
         if (c.build === "building") return { agent: "dev", text: c.name + " is already building. It flips to Built in a few seconds.", actions: false };
