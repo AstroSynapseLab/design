@@ -10,6 +10,30 @@
   <link rel="stylesheet" href="../styles.css">
   <script src="../data.js"></script>
   <script src="../main.js"></script>
+  <style>
+    /* UI306 page-local styles */
+    .pb-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+    .pb-head h1 { font-size: 20px; }
+    .pb-stage .preview-stage, .pb-stage .preview-stage iframe { min-height: calc(100vh - 340px); }
+    .pb-stage .preview.is-mobile .preview-stage iframe { min-height: 640px; height: 640px; }
+    .pb-stage .preview-visitor form { display: flex; gap: 8px; }
+    .pb-stage .preview-visitor .input-group { flex: 1; }
+    .pb-answer { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-bottom: 1px solid hsl(var(--border)); background: hsl(var(--primary-soft) / 0.45); font-size: 13px; }
+    .pb-answer .icon { color: hsl(var(--primary)); margin-top: 1px; }
+    .pb-answer .grow { min-width: 0; }
+    .pb-answer .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .pb-status { display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 1px solid hsl(var(--border)); border-radius: var(--radius-md); background: hsl(var(--card)); }
+    .pb-status .small { color: hsl(var(--muted-foreground)); }
+    .pb-check { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+    .pb-check li { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 14px; }
+    .pb-check .mark { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; flex: none; border: 1.5px solid hsl(var(--border-strong)); background: hsl(var(--card)); }
+    .pb-check .is-done .mark { background: hsl(var(--success)); border-color: hsl(var(--success)); color: #fff; }
+    .pb-check .mark .icon { width: 13px; height: 13px; stroke-width: 2.5; }
+    .pb-check .grow small { display: block; font-size: 12px; color: hsl(var(--muted-foreground)); }
+    .pb-check .fix { font-size: 12.5px; }
+    .pb-buttons { display: flex; flex-direction: column; gap: 10px; }
+    .pb-buttons .hint { margin: 0; }
+  </style>
 </head>
 <body data-shell="site" data-page="publish" data-tab="publish" data-agent-page="publish">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -19,29 +43,194 @@
       <header class="site-header" data-site-header></header>
       <div class="site-body">
         <main class="site-main" id="main">
-          <div class="workspace">
-            <div class="workspace-content workspace-wide">
-              
-              <header class="page-header">
-                <div>
-                  <h1>Publish</h1>
-                  <p class="page-sub"><span data-site-field="status"></span></p>
-                </div>
-              </header>
-              <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI306 Publish: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI306-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
-        </div>
-              <div class="row row-wrap mt-6">
-                <button type="button" class="btn btn-primary" data-action="publish">Publish</button> <button type="button" class="btn" data-action="unpublish">Unpublish</button> <a class="link-btn" href="versions.html">Version history</a>
+          <div class="site-columns">
+            <div class="workspace">
+              <div class="workspace-content">
+                <header class="pb-head">
+                  <h1>Preview</h1>
+                  <div class="segmented" data-segmented data-target="#pb-preview" role="group" aria-label="Preview size" id="pb-device">
+                    <button type="button" data-value="desktop" aria-pressed="true"><span data-icon="monitor"></span>Desktop</button>
+                    <button type="button" data-value="mobile" aria-pressed="false"><span data-icon="phone"></span>Mobile</button>
+                  </div>
+                </header>
+                <div class="pb-stage" id="pb-stage"></div>
               </div>
+              <div data-agent-input></div>
             </div>
-            <div data-agent-input></div>
+
+            <aside class="aside-col" aria-label="Publishing">
+              <section class="side-section" aria-labelledby="pb-status-title">
+                <h2 class="section-title" id="pb-status-title">Status</h2>
+                <div class="pb-status" id="pb-status"></div>
+              </section>
+              <section class="side-section" aria-labelledby="pb-check-title">
+                <h2 class="section-title" id="pb-check-title">Before publishing</h2>
+                <ul class="pb-check" id="pb-check"></ul>
+              </section>
+              <section class="side-section pb-buttons" id="pb-buttons">
+                <button type="button" class="btn btn-primary btn-block btn-lg" id="pb-publish" data-action="publish"><span data-icon="rocket"></span>Publish</button>
+                <button type="button" class="btn btn-block" id="pb-unpublish" data-action="unpublish"><span data-icon="eye-off"></span>Unpublish</button>
+                <p class="hint" id="pb-hint"></p>
+                <a class="link-btn" href="versions.html"><span data-icon="history"></span>Version history</a>
+              </section>
+            </aside>
           </div>
         </main>
       </div>
     </div>
   </div>
+  <script>
+    // UI306 Publish: the live site as a visitor sees it (the template's real prototype in an iframe, Desktop / Mobile), a
+    // visitor's question input above it (demo: a canned answer opens the matching prototype page, nothing is sent), and on
+    // the right the checklist (from the site's real state), Publish (shared: newest version goes live), Unpublish
+    // (shared, asks first) and Version history.
+    Admin.ready(function (A) {
+      var site = A.sites.current();
+      var tpl = A.templates.get(site.template);
+      var steps = (A.data.steps || []).map(function (s) { return s.id; });
+      function link(href, cls, inner) {
+        var a = document.createElement("a");
+        a.setAttribute("href", href);
+        if (cls) a.className = cls;
+        a.innerHTML = inner;
+        return a.outerHTML;
+      }
+
+      /* ---------- preview */
+      // Canned visitor answers: keywords → the prototype page the site agent would build, and the components it sends.
+      var ANSWERS = {
+        website: [
+          { re: /servic|solution|asic|chip design|verif|analog/i, page: "solutions.html", parts: ["Heading Section", "Services Section", "Contact Section"], text: "Here are Korvane's services. I'd start with custom ASIC design." },
+          { re: /product|part|buy|price|sensor|radar|npu/i, page: "products.html", parts: ["Heading Section", "Products Section", "FAQ Section"], text: "These are the parts that ship today." },
+          { re: /about|team|who|company|hiring|job|career/i, page: "about.html", parts: ["Content Section", "Team Section"], text: "Korvane is a fabless silicon company. Here's the team." },
+          { re: /contact|call|talk|project|quote|email/i, page: "contact.html", parts: ["Contact Section"], text: "Tell us about the project and we'll get back within a day." },
+          { re: /use case|industr|example|edge|wearable/i, page: "use-cases.html", parts: ["Heading Section", "Grid Section"], text: "A few places our silicon runs today." }
+        ],
+        webshop: [
+          { re: /trail|mountain|gtx/i, page: "trail-max-gtx.html", parts: ["Product Section", "FAQ Section"], text: "The Trail Max GTX is our grippiest shoe." },
+          { re: /new|latest|drop/i, page: "new-in.html", parts: ["Products Section"], text: "Here's what's new this week." },
+          { re: /run|road|shoe/i, page: "running.html", parts: ["Heading Section", "Products Section"], text: "Our road running range." },
+          { re: /help|return|ship|size/i, page: "help.html", parts: ["FAQ Section"], text: "Shipping, returns and sizing." },
+          { re: /story|journal|blog|guide/i, page: "journal.html", parts: ["Content Section", "List Section"], text: "Stories from the Stride journal." }
+        ]
+      };
+      var resolvePath = A.url; // a path from prototype/ made relative to this page
+      var address = site.domain || (site.id + ".webagen.site");
+
+      if (!tpl) {
+        A.mount("#pb-stage", A.render.emptyState({
+          icon: "palette", title: "Nothing to preview yet",
+          text: site.name + " doesn't have a design yet. Build one with the design agent, then come back to preview and publish.",
+          action: '<a class="btn btn-primary" href="design.html"><span data-icon="palette"></span>Open Design</a>'
+        }));
+        document.getElementById("pb-device").hidden = true;
+      } else {
+        A.mount("#pb-stage", A.render.preview({ id: "pb-preview", src: tpl.previewPath, address: address + (site.status === "published" ? "" : " · preview"), title: site.name + " as a visitor sees it", visitorInput: A.data.labels.publish.visitor }));
+        var preview = document.getElementById("pb-preview");
+        preview.classList.add("is-desktop");
+        var iframe = A.$("iframe", preview);
+        var base = tpl.previewPath.replace(/[^/]*$/, "");
+        var vis = A.$(".preview-visitor", preview);
+        // Wrap the shared visitor input in a form so Enter and the Ask button both work
+        var form = document.createElement("form");
+        form.setAttribute("data-custom-submit", "");
+        form.setAttribute("autocomplete", "off");
+        while (vis.firstChild) form.appendChild(vis.firstChild);
+        var ask = document.createElement("button");
+        ask.type = "submit";
+        ask.className = "btn";
+        ask.innerHTML = A.icon("send") + "Ask";
+        form.appendChild(ask);
+        vis.appendChild(form);
+        var answer = document.createElement("div");
+        answer.className = "pb-answer";
+        answer.hidden = true;
+        answer.setAttribute("aria-live", "polite");
+        vis.parentNode.insertBefore(answer, vis.nextSibling);
+
+        var cycle = 0;
+        form.addEventListener("submit", function () {
+          var input = A.$("#visitor-q", form);
+          var q = input.value.trim();
+          if (!q) { input.focus(); return; }
+          var pool = ANSWERS[tpl.kind] || ANSWERS.website;
+          var hit = pool.filter(function (a) { return a.re.test(q); })[0] || pool[cycle++ % pool.length];
+          ask.classList.add("is-loading");
+          setTimeout(function () {
+            ask.classList.remove("is-loading");
+            iframe.setAttribute("src", resolvePath(base + hit.page));
+            A.mount(answer, A.icon("sparkles") + '<div class="grow"><strong>“' + A.esc(q) + "”</strong> · " + A.esc(hit.text) +
+              '<div class="chips">' + hit.parts.map(function (p) { return '<span class="chip">' + A.icon("box") + A.esc(p) + "</span>"; }).join("") + "</div>" +
+              '<div class="small muted mt-2">Demo: a canned answer. Nothing was sent to a model.</div></div>' +
+              '<button type="button" class="btn btn-sm btn-ghost" data-action="reset-preview">' + A.icon("refresh") + "Start over</button>");
+            answer.hidden = false;
+            input.value = "";
+          }, 700);
+        });
+        A.action("reset-preview", function () {
+          iframe.setAttribute("src", resolvePath(tpl.previewPath));
+          answer.hidden = true;
+          A.$("#visitor-q", form).focus();
+        });
+      }
+
+      /* ---------- right column */
+      function checklist() {
+        site = A.sites.current();
+        var idx = steps.indexOf(site.step);
+        var counts = A.components.counts();
+        var published = site.status === "published";
+        return [
+          { id: "content", label: "Content ready", done: published || idx > steps.indexOf("content"), todo: "finish the content", note: "Markdown files the agent answers from", href: "content.html", fix: "Open Content" },
+          { id: "components", label: "Components built", todo: "build the components", done: !!tpl && (published || idx >= steps.indexOf("components")) && counts.building === 0 && counts.enabled > 0,
+            note: counts.building ? counts.building + " still building" : counts.enabled + " of " + counts.total + " enabled", href: "components.html", fix: counts.building ? "View" : "Open Components" },
+          { id: "domain", label: "Domain set", done: !!site.domain, note: site.domain || "Visitors use " + site.id + ".webagen.site until you add one", href: "settings.html", fix: "Add a domain" }
+        ];
+      }
+
+      function draw() {
+        site = A.sites.current();
+        var live = A.versions.live();
+        var all = A.versions.list();
+        var items = checklist();
+        var blocking = items.filter(function (i) { return !i.done && i.id !== "domain"; });
+        var counts = A.components.counts();
+
+        // Status
+        A.mount("#pb-status",
+          '<div class="row between">' + A.render.siteStatus(site) + (live ? '<span class="badge badge-outline">' + A.esc(live.label) + " live</span>" : "") + "</div>" +
+          '<span class="small">' + (site.archived ? "Archived. Restore it in Settings to publish."
+            : live ? "Published " + A.esc(String(live.published).toLowerCase()) + " by " + A.esc(live.by) + " · " + A.esc(site.domain || address)
+            : all.length ? "Not live. " + all.length + " earlier version" + (all.length === 1 ? " is" : "s are") + " kept."
+            : "Never published.") + "</span>");
+
+        // Checklist
+        A.mount("#pb-check", items.map(function (i) {
+          return '<li class="' + (i.done ? "is-done" : "") + '"><span class="mark" aria-hidden="true">' + (i.done ? A.icon("check") : "") + "</span>" +
+            '<span class="grow">' + A.esc(i.label) + '<span class="sr-only">' + (i.done ? ": done" : ": not done") + "</span><small>" + A.esc(i.note) + "</small></span>" +
+            (i.done ? "" : link(i.href, "link-btn fix", A.esc(i.fix))) + "</li>";
+        }).join(""));
+
+        // Buttons
+        var pub = document.getElementById("pb-publish");
+        var unpub = document.getElementById("pb-unpublish");
+        var nextN = all.reduce(function (m, v) { return Math.max(m, parseInt(String(v.id).replace(/\D/g, ""), 10) || 0); }, 0) + 1;
+        pub.disabled = !!site.archived || blocking.length > 0 || counts.building > 0;
+        unpub.disabled = !live || !!site.archived;
+        A.mount(pub, A.icon("rocket") + (live ? "Publish v" + nextN : all.length ? "Publish again as v" + nextN : "Publish"));
+        A.mount("#pb-hint", site.archived ? "This site is archived."
+          : counts.building ? "Wait for the components that are building."
+          : blocking.length ? "Before you can publish, " + blocking.map(function (b) { return b.todo; }).join(" and ") + "."
+          : !site.domain ? "You can publish now. It goes to " + A.esc(address) + " until you set a domain."
+          : "v" + nextN + " goes live on " + A.esc(site.domain) + " right away. Earlier versions are kept.");
+      }
+
+      draw();
+      A.on("admin:versions", draw);
+      A.on("admin:sites", draw);
+      A.on("admin:components", draw);
+    });
+  </script>
   <script src="../../../../frame.js"></script>
 </body>
 </html>

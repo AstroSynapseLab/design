@@ -3,13 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Component detail · webAgen admin</title>
+  <title>Component · webAgen admin</title>
   <link rel="icon" href="../public/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
   <link rel="stylesheet" href="../styles.css">
   <script src="../data.js"></script>
   <script src="../main.js"></script>
+  <style>
+    /* UI403 page-local styles */
+    .cd-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 14px 0 18px; }
+    .cd-head h1 { font-size: 26px; }
+    .cd-head .cd-sub { margin-top: 6px; font-size: 13px; color: hsl(var(--muted-foreground)); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .cd-head .cd-sub code { font-family: var(--font-mono, "IBM Plex Mono", monospace); font-size: 12px; padding: 1px 6px; border-radius: 5px; background: hsl(var(--muted)); }
+    .cd-panel { padding-top: 20px; }
+    .cd-panel:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 4px; border-radius: 6px; }
+    .cd-stage { position: relative; border: 1px solid hsl(var(--border)); border-radius: var(--radius-lg); background: hsl(var(--card)); overflow: hidden; }
+    .cd-stage-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid hsl(var(--border)); font-size: 12.5px; color: hsl(var(--muted-foreground)); }
+    .cd-stage-media { position: relative; aspect-ratio: 16 / 9; max-height: 460px; width: 100%; }
+    .cd-stage-media .cthumb { padding: 28px; }
+    .cd-stage-media .cthumb svg { max-width: 560px; }
+    .cd-stage.is-building .cd-stage-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, hsl(var(--card) / 0.55) 50%, transparent 70%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+    .cd-stage.is-off .cd-stage-media { opacity: 0.55; filter: grayscale(0.6); }
+    .cd-summary { margin-top: 14px; font-size: 13.5px; color: hsl(var(--muted-foreground)); max-width: 72ch; }
+    .cd-examples > * + * { margin-top: 18px; }
+    .cd-examples h3 { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+    .cd-aside .side-section + .side-section { padding-top: 20px; border-top: 1px solid hsl(var(--border)); }
+    .cd-aside .check { font-weight: 500; font-size: 14px; }
+    .cd-build { display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
+    .cd-build .muted { font-size: 13px; }
+    .cd-versions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+    .cd-versions button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 0; border-radius: var(--radius); background: transparent; color: hsl(var(--foreground)); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; }
+    .cd-versions button:hover { background: hsl(var(--accent) / 0.6); }
+    .cd-versions button[aria-pressed="true"] { background: hsl(var(--primary-soft) / 0.7); color: hsl(var(--primary-soft-foreground)); font-weight: 500; }
+    .cd-versions .when { color: hsl(var(--muted-foreground)); font-size: 12.5px; }
+    .cd-facts { font-size: 13px; }
+  </style>
 </head>
 <body data-shell="site" data-page="component" data-tab="components" data-agent-page="component">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -19,29 +48,233 @@
       <header class="site-header" data-site-header></header>
       <div class="site-body">
         <main class="site-main" id="main">
-          <div class="workspace">
-            <div class="workspace-content workspace-wide">
-              <p class="mb-4"><a class="back-link" href="components.html"><span data-icon="chevron-left"></span>Back to Components</a></p>
-              <header class="page-header">
-                <div>
-                  <h1>Component detail</h1>
-                  <p class="page-sub"><span data-site-field="status"></span></p>
+          <div class="site-columns">
+            <div class="workspace">
+              <div class="workspace-content" id="cd-main">
+                <a class="back-link" href="components.html"><span data-icon="arrow-left"></span>Back to Components</a>
+                <header class="cd-head">
+                  <div>
+                    <h1 id="cd-name">Component</h1>
+                    <p class="cd-sub" id="cd-sub"></p>
+                  </div>
+                </header>
+
+                <div data-tabs-scope>
+                  <div class="tabs" role="tablist" aria-label="Component views" data-tabs>
+                    <button type="button" class="tab" role="tab" id="tab-preview" data-tab="preview" aria-controls="panel-preview" aria-selected="true">Preview</button>
+                    <button type="button" class="tab" role="tab" id="tab-ruleset" data-tab="ruleset" aria-controls="panel-ruleset" aria-selected="false" tabindex="-1">Ruleset</button>
+                    <button type="button" class="tab" role="tab" id="tab-props" data-tab="props" aria-controls="panel-props" aria-selected="false" tabindex="-1">Props</button>
+                    <button type="button" class="tab" role="tab" id="tab-json" data-tab="json" aria-controls="panel-json" aria-selected="false" tabindex="-1">JSON example</button>
+                  </div>
+                  <section class="cd-panel" role="tabpanel" id="panel-preview" aria-labelledby="tab-preview" data-tab-panel="preview" tabindex="0"></section>
+                  <section class="cd-panel" role="tabpanel" id="panel-ruleset" aria-labelledby="tab-ruleset" data-tab-panel="ruleset" tabindex="0" hidden></section>
+                  <section class="cd-panel" role="tabpanel" id="panel-props" aria-labelledby="tab-props" data-tab-panel="props" tabindex="0" hidden></section>
+                  <section class="cd-panel" role="tabpanel" id="panel-json" aria-labelledby="tab-json" data-tab-panel="json" tabindex="0" hidden></section>
                 </div>
-              </header>
-              <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI403 Component detail: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI403-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
-        </div>
-              <div class="row row-wrap mt-6">
-                
               </div>
+              <div data-agent-input></div>
             </div>
-            <div data-agent-input></div>
+
+            <aside class="aside-col cd-aside" id="cd-aside" aria-label="Component status">
+              <section class="side-section">
+                <label class="check"><input type="checkbox" id="cd-enabled"> Enabled for webAgen</label>
+                <p class="hint mt-2" id="cd-enabled-hint"></p>
+              </section>
+              <section class="side-section" aria-labelledby="cd-build-title">
+                <h2 class="section-title" id="cd-build-title">Build</h2>
+                <div class="cd-build" id="cd-build"></div>
+              </section>
+              <section class="side-section" aria-labelledby="cd-versions-title">
+                <h2 class="section-title" id="cd-versions-title">Versions</h2>
+                <ul class="cd-versions" id="cd-versions"></ul>
+              </section>
+              <section class="side-section" aria-labelledby="cd-facts-title">
+                <h2 class="section-title" id="cd-facts-title">Details</h2>
+                <dl class="kv cd-facts" id="cd-facts"></dl>
+              </section>
+            </aside>
           </div>
         </main>
       </div>
     </div>
   </div>
+  <script>
+    // UI403 Component detail: component.html?id=<component id>. Tabs Preview / Ruleset / Props / JSON example (real ruleset
+    // and JSON from templates/website/components.md via data.js); right: Enabled for webAgen (shared toggle), build status,
+    // versions. The dev agent rebuilds this component on request (page-local state shared with components.html).
+    Admin.ready(function (A) {
+      var site = A.sites.current();
+      var id = A.qs("id") || "";
+      var RB_MS = 4500;
+      var viewing = null; // version picked in the Versions list
+
+      /* ---------- page-local rebuild state (same code in components.html; candidate for main.js) */
+      function rbKey() { return "rebuild:" + site.id; }
+      function verKey() { return "compVersions:" + site.id; }
+      function withLocal(c) {
+        var x = Object.assign({}, c);
+        var extra = (A.store.get(verKey(), {})[c.id]) || [];
+        if (extra.length) { x.versions = extra.concat(c.versions || []); x.version = extra[0].v; }
+        if (A.store.get(rbKey(), {})[c.id] && x.build !== "building") { x.build = "building"; x.rebuilding = true; }
+        return x;
+      }
+      function startRebuild(cid) {
+        var rb = A.store.get(rbKey(), {});
+        rb[cid] = Date.now();
+        A.store.set(rbKey(), rb);
+        schedule(cid, RB_MS);
+        draw();
+      }
+      function finishRebuild(cid, note) {
+        var rb = A.store.get(rbKey(), {});
+        if (!rb[cid]) return;
+        delete rb[cid];
+        A.store.set(rbKey(), rb);
+        var c = A.components.get(cid);
+        if (!c) { draw(); return; }
+        var n = (parseInt(String(withLocal(c).version).replace(/\D/g, ""), 10) || 0) + 1;
+        var vs = A.store.get(verKey(), {});
+        vs[cid] = [{ v: "v" + n, when: "just now" }].concat(vs[cid] || []);
+        A.store.set(verKey(), vs);
+        A.toast(c.name + " rebuilt as v" + n, { type: "success", icon: "check-circle" });
+        if (cid === id) viewing = null;
+        draw();
+      }
+      function schedule(cid, ms) { setTimeout(function () { finishRebuild(cid); }, Math.max(0, ms)); }
+      var pending = A.store.get(rbKey(), {});
+      Object.keys(pending).forEach(function (cid) { schedule(cid, pending[cid] + RB_MS - Date.now()); });
+
+      function current() { var c = A.components.get(id); return c ? withLocal(c) : null; }
+
+      /* ---------- unknown or missing id */
+      if (!A.components.get(id)) {
+        document.title = "Component not found · webAgen admin";
+        document.getElementById("cd-aside").remove();
+        var known = A.components.list().slice(0, 4);
+        var links = known.map(function (c) {
+          var a = document.createElement("a");
+          a.className = "chip";
+          a.setAttribute("href", "component.html?id=" + encodeURIComponent(c.id));
+          a.textContent = c.name;
+          return a.outerHTML;
+        }).join(" ");
+        A.mount("#cd-main", '<a class="back-link" href="components.html"><span data-icon="arrow-left"></span>Back to Components</a><div class="mt-6"></div>' +
+          A.render.emptyState({
+            icon: "box",
+            title: id ? "No component called “" + id + "”" : "No component picked",
+            text: id ? "It may have been removed or renamed. Pick one from Components." : "Open a component from the Components page to see its preview, ruleset, props and JSON example.",
+            action: '<a class="btn btn-primary" href="components.html"><span data-icon="arrow-left"></span>Back to Components</a>' + (known.length ? '<div class="row row-wrap mt-4" style="justify-content:center">' + links + "</div>" : "")
+          }));
+        return;
+      }
+
+      /* ---------- tabs: ?tab=ruleset|props|json opens that tab */
+      var startTab = A.qs("tab");
+      if (startTab && A.$('[data-tabs] [data-tab="' + startTab + '"]')) A.$('[data-tabs] [data-tab="' + startTab + '"]').click();
+
+      /* ---------- enabled toggle (shared behaviour) */
+      var enabledBox = document.getElementById("cd-enabled");
+      enabledBox.setAttribute("data-component-toggle", id);
+
+      function draw() {
+        var c = current();
+        if (!c) return;
+        var cat = A.find(A.data.componentCategories, c.category) || { label: c.category };
+        var building = c.build === "building";
+        document.title = c.name + " · webAgen admin";
+        document.getElementById("cd-name").textContent = c.name;
+        A.mount("#cd-sub", A.render.buildBadge(c).replace("Building…", c.rebuilding ? "Rebuilding…" : "Building…") +
+          "<span>" + A.esc(cat.label) + " · " + A.esc(c.version) + "</span><code>" + A.esc(c.componentName || "") + "</code>" +
+          (c.unique ? A.render.badge("Unique", "outline") : ""));
+
+        // Preview
+        var shown = viewing && viewing !== c.version ? viewing : c.version;
+        var vInfo = A.find((c.versions || []).map(function (v) { return { id: v.v, when: v.when }; }), shown) || { when: "" };
+        A.mount("#panel-preview",
+          '<div class="cd-stage' + (building ? " is-building" : "") + (!c.enabled ? " is-off" : "") + '">' +
+            '<div class="cd-stage-bar"><span class="row-sm row">' + A.icon("eye", "icon-sm") + " " + A.esc(c.fullName || c.name) + " · " + A.esc(shown) + (vInfo.when ? " · " + A.esc(vInfo.when) : "") + "</span>" +
+            (shown !== c.version
+              ? '<button type="button" class="btn btn-sm" data-action="restore-version" data-version="' + A.esc(shown) + '">' + A.icon("rollback") + "Restore " + A.esc(shown) + "</button>"
+              : '<span class="small subtle">' + (building ? "Building…" : "Current build") + "</span>") +
+            "</div>" +
+            '<div class="cd-stage-media">' + A.render.componentThumb(c) + "</div>" +
+          "</div>" +
+          '<p class="cd-summary">' + A.render.inline(c.summary || "") + "</p>" +
+          (!c.enabled ? '<div class="notice notice-warning mt-4">' + A.icon("eye-off") + "<div>This component is disabled. The site agent won't send it to visitors.</div></div>" : ""));
+
+        // Ruleset
+        A.mount("#panel-ruleset", (c.ruleset && c.ruleset.length)
+          ? '<p class="muted small mb-4">The site agent follows these rules when it picks and fills this component.</p>' + A.render.ruleset(c.ruleset)
+          : A.render.emptyState({ icon: "list", title: "No ruleset yet", text: "Ask the dev agent to write one." }));
+
+        // Props
+        A.mount("#panel-props", (c.props && c.props.length)
+          ? '<p class="muted small mb-4">What the site agent fills in. Counts come from the JSON example.</p>' +
+            A.render.table([
+              { label: "Prop", render: function (p) { return '<code class="cell-strong">' + A.esc(p.name) + "</code>"; } },
+              { label: "Type", render: function (p) { return A.render.badge(p.type, p.type === "list" ? "primary" : "outline"); } },
+              { label: "Items in example", cls: "num", render: function (p) { return p.count == null ? '<span class="subtle">–</span>' : String(p.count); } }
+            ], c.props, { caption: c.name + " props" })
+          : A.render.emptyState({ icon: "code", title: "No props", text: "This component takes no props." }));
+
+        // JSON example
+        A.mount("#panel-json", (c.examples && c.examples.length)
+          ? '<div class="cd-examples">' + c.examples.map(function (ex, i) {
+              return "<div>" + (c.examples.length > 1 ? "<h3>" + A.esc(ex.label || "Example " + (i + 1)) + "</h3>" : "") +
+                A.render.code(ex.code) + '<button type="button" class="btn btn-sm btn-ghost mt-2" data-action="copy-json" data-index="' + i + '">' + A.icon("copy") + "Copy JSON</button></div>";
+            }).join("") + "</div>"
+          : A.render.emptyState({ icon: "code", title: "No JSON example yet" }));
+
+        // Right column
+        enabledBox.checked = !!c.enabled;
+        enabledBox.disabled = building;
+        document.getElementById("cd-enabled-hint").textContent = building ? "You can switch it once the build is done." : c.enabled ? "The site agent can send it to visitors." : "The site agent won't send it.";
+        A.mount("#cd-build", building
+          ? '<div class="row-sm row">' + A.render.badge(c.rebuilding ? "Rebuilding…" : "Building…", "info", { spinner: true }) + '</div><span class="muted">The dev agent is building ' + (c.rebuilding ? "the next version" : c.version) + " in the background.</span>"
+          : '<div class="row-sm row">' + A.render.buildBadge(c) + '</div><span class="muted">Built in the background · ' + A.esc(c.version) + "</span>" +
+            '<button type="button" class="btn btn-sm btn-block" data-action="rebuild-component">' + A.icon("refresh") + "Rebuild</button>");
+        A.mount("#cd-versions", (c.versions || []).map(function (v, i) {
+          var pressed = v.v === shown;
+          return '<li><button type="button" data-action="view-version" data-version="' + A.esc(v.v) + '" aria-pressed="' + pressed + '">' +
+            "<span>" + A.esc(v.v) + (i === 0 ? ' <span class="subtle small">· current</span>' : "") + '</span><span class="when">' + A.esc(v.when || "") + "</span></button></li>";
+        }).join(""));
+        A.mount("#cd-facts",
+          "<dt>Name</dt><dd><code>" + A.esc(c.componentName || "") + "</code></dd>" +
+          "<dt>Category</dt><dd>" + A.esc(cat.label) + "</dd>" +
+          "<dt>On a page</dt><dd>" + (c.unique ? "Once (unique)" : "Any number of times") + "</dd>");
+      }
+
+      draw();
+      A.on("admin:components", function (d) { if (!d || !d.id || d.id === id) draw(); });
+
+      /* ---------- actions */
+      A.action("view-version", function (el) { viewing = el.getAttribute("data-version"); draw(); A.$("#tab-preview").click(); });
+      A.action("restore-version", function (el) {
+        var v = el.getAttribute("data-version"), c = current();
+        A.confirm({ title: "Restore " + v + " of " + c.name + "?", text: "The dev agent rebuilds " + v + " as a new version. The current build stays in the list.", confirmLabel: "Restore" })
+          .then(function (ok) { if (ok) { viewing = null; startRebuild(id); A.toast("Restoring " + v + " in the background", { icon: "rollback" }); } });
+      });
+      A.action("rebuild-component", function () { startRebuild(id); A.toast("Building " + current().name + " Section in the background…", { icon: "refresh" }); });
+      A.action("copy-json", function (el) {
+        var ex = (current().examples || [])[+el.getAttribute("data-index")];
+        var done = function () { A.toast("JSON example copied", { icon: "copy", type: "success" }); };
+        try { navigator.clipboard.writeText(ex.code).then(done, function () { A.toast("Couldn't copy. Select the code instead", { type: "error" }); }); }
+        catch (e) { A.toast("Couldn't copy. Select the code instead", { type: "error" }); }
+      });
+
+      /* ---------- agent: a change to this component goes to the dev agent and rebuilds it */
+      var NEW_ONE = /\b(new|add|create)\b[^.?!]*\b(component|section|block)\b/i;
+      A.agent.setReplyHandler(function (ctx) {
+        if (NEW_ONE.test(ctx.text)) return null; // the shared hook builds a new component
+        var c = current();
+        if (!c) return null;
+        if (ctx.agent !== "dev" && !/\b(re-?build|change|update|fix|make|add|remove|use|limit|tweak|edit)\b/i.test(ctx.text)) return null;
+        if (c.build === "building") return { agent: "dev", text: c.name + " is building right now. I'll apply this on top once it's done.", actions: false };
+        startRebuild(id);
+        return { agent: "dev", actions: false, text: "Building " + c.name + " Section in the background… It shows as Rebuilding on the right and lands as v" + ((parseInt(String(c.version).replace(/\D/g, ""), 10) || 0) + 1) + " in a few seconds." };
+      });
+    });
+  </script>
   <script src="../../../../frame.js"></script>
 </body>
 </html>

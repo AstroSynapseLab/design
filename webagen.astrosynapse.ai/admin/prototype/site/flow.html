@@ -3,13 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Flow editor · webAgen admin</title>
+  <title>Flow · webAgen admin</title>
   <link rel="icon" href="../public/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
   <link rel="stylesheet" href="../styles.css">
   <script src="../data.js"></script>
   <script src="../main.js"></script>
+  <style>
+    /* UI404 page-local styles */
+    .fe { max-width: 860px; }
+    .fe-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 14px 0 22px; }
+    .fe-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .fe-title h1 { font-size: 26px; }
+    .fe-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+    .fe-dirty { font-size: 12.5px; color: hsl(var(--warning)); display: inline-flex; align-items: center; gap: 6px; }
+    .fe-dirty::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .fe-section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 26px 0 10px; }
+    .fe-section-title h2 { font-size: 14px; font-weight: 600; }
+    .fe-qs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .fe-q { display: grid; grid-template-columns: 26px 1fr 170px auto; gap: 10px; align-items: start; padding: 12px; border: 1px solid hsl(var(--border)); border-radius: var(--radius-md); background: hsl(var(--card)); transition: border-color .15s, box-shadow .15s; }
+    .fe-q:focus-within { border-color: hsl(var(--border-strong)); box-shadow: var(--shadow-sm); }
+    .fe-q.is-new { animation: fe-in 0.4s var(--ease) both; }
+    .fe-q.is-invalid { border-color: hsl(var(--danger) / 0.6); }
+    .fe-num { width: 26px; height: 26px; margin-top: 5px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; background: hsl(var(--primary-soft)); color: hsl(var(--primary-soft-foreground)); }
+    .fe-q .fe-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .fe-q .fe-opts { grid-column: 2 / 4; grid-row: 2; display: flex; flex-direction: column; gap: 4px; }
+    .fe-q .fe-opts .hint { font-size: 12px; }
+    .fe-q .fe-tools { display: flex; gap: 2px; margin-top: 2px; }
+    .fe-add { width: 100%; height: 46px; border: 1.5px dashed hsl(var(--border-strong)); background: transparent; justify-content: center; }
+    .fe-add:hover { border-color: hsl(var(--primary)); background: hsl(var(--primary-soft) / 0.35); }
+    .fe-danger { margin-top: 36px; padding-top: 20px; border-top: 1px solid hsl(var(--border)); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    @keyframes fe-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @media (max-width: 1180px) { .fe-q { grid-template-columns: 26px 1fr auto; } .fe-q .fe-type { grid-column: 2; grid-row: 2; } .fe-q .fe-tools { grid-row: 1; grid-column: 3; } .fe-q .fe-opts { grid-column: 2; grid-row: 3; } }
+  </style>
 </head>
 <body data-shell="site" data-page="flow" data-tab="flows" data-agent-page="flow">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -21,19 +48,46 @@
         <main class="site-main" id="main">
           <div class="workspace">
             <div class="workspace-content workspace-wide">
-              <p class="mb-4"><a class="back-link" href="flows.html"><span data-icon="chevron-left"></span>Back to Navigation flows</a></p>
-              <header class="page-header">
-                <div>
-                  <h1>Flow editor</h1>
-                  <p class="page-sub"><span data-site-field="status"></span></p>
-                </div>
-              </header>
-              <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI404 Flow editor: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI404-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
-        </div>
-              <div class="row row-wrap mt-6">
-                <button type="button" class="btn btn-primary" data-toast="Flow saved">Save</button>
+              <div class="fe" id="fe">
+                <a class="back-link" href="flows.html"><span data-icon="arrow-left"></span>Back to Navigation flows</a>
+                <form id="fe-form" data-custom-submit autocomplete="off" novalidate>
+                  <header class="fe-head">
+                    <div class="fe-title">
+                      <h1 id="fe-name">Flow</h1>
+                      <button type="button" class="btn btn-ghost btn-icon btn-sm" data-action="rename-flow" aria-label="Rename flow"><span data-icon="pencil"></span></button>
+                      <span id="fe-status"></span>
+                    </div>
+                    <div class="fe-actions">
+                      <span class="fe-dirty" id="fe-dirty" hidden>Unsaved changes</span>
+                      <button type="submit" class="btn btn-primary" id="fe-save"><span data-icon="check"></span>Save</button>
+                    </div>
+                  </header>
+
+                  <div class="field">
+                    <label class="label" for="fe-agenda">Agenda</label>
+                    <input class="input" id="fe-agenda" placeholder="What should the flow achieve?">
+                  </div>
+                  <div class="field">
+                    <label class="label" for="fe-entry">Entry point</label>
+                    <select class="select" id="fe-entry"></select>
+                    <p class="hint">Where on the site the visitor starts this flow.</p>
+                  </div>
+
+                  <div class="fe-section-title">
+                    <h2 id="fe-qs-title">Questions</h2>
+                    <span class="small subtle" id="fe-qs-count"></span>
+                  </div>
+                  <ol class="fe-qs" id="fe-qs" aria-labelledby="fe-qs-title"></ol>
+                  <button type="button" class="btn fe-add mt-3" data-action="add-question"><span data-icon="plus"></span>Add question</button>
+
+                  <div class="fe-danger">
+                    <div>
+                      <strong class="small">Delete this flow</strong>
+                      <p class="small muted">Its entry button goes back to a normal question for the site agent.</p>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-danger-outline" data-action="delete-flow"><span data-icon="trash"></span>Delete flow</button>
+                  </div>
+                </form>
               </div>
             </div>
             <div data-agent-input></div>
@@ -42,6 +96,238 @@
       </div>
     </div>
   </div>
+  <script>
+    // UI404 Flow editor: flow.html?id=<flow id>. Agenda, entry point, questions with their type; add, edit, reorder and
+    // remove questions; Save persists to the per-site flow store (flows:<site>, same helper as flows.html).
+    // ?id=start-a-project is accepted as an alias of start-project. Unknown or missing ids get an empty state.
+    Admin.ready(function (A) {
+      var site = A.sites.current();
+      var ALIAS = { "start-a-project": "start-project", "explore": "explore-services" };
+      var id = A.qs("id") || "";
+      id = ALIAS[id] || id;
+      var TYPES = A.data.flowQuestionTypes || ["single choice", "multiple choice", "short text", "long text", "email"];
+
+      /* ---------- page-local flow store (same code in flows.html) */
+      function flowKey() { return "flows:" + site.id; }
+      function flowList() {
+        var saved = A.store.get(flowKey(), null);
+        if (saved) return saved;
+        return site.id === "korvane" ? JSON.parse(JSON.stringify(A.data.flows || [])) : [];
+      }
+      function saveFlows(list) { A.store.set(flowKey(), list); A.emit("admin:flows", { site: site.id, flows: list }); }
+      function link(href, cls, inner) {
+        var a = document.createElement("a");
+        a.setAttribute("href", href);
+        if (cls) a.className = cls;
+        a.innerHTML = inner;
+        return a.outerHTML;
+      }
+
+      var flow = A.find(flowList(), id);
+
+      /* ---------- unknown or missing id */
+      if (!flow) {
+        document.title = "Flow not found · webAgen admin";
+        var others = flowList();
+        A.mount("#fe", '<a class="back-link" href="flows.html"><span data-icon="arrow-left"></span>Back to Navigation flows</a><div class="mt-6"></div>' +
+          A.render.emptyState({
+            icon: "route",
+            title: id ? "No flow called “" + id + "”" : "No flow picked",
+            text: id ? "It may have been deleted, or it belongs to another site." : "Open a flow from Navigation flows to edit its questions.",
+            action: '<div class="row row-wrap" style="justify-content:center">' +
+              others.slice(0, 3).map(function (f) { return link("flow.html?id=" + encodeURIComponent(f.id), "btn", A.icon("route") + A.esc(f.name)); }).join("") +
+              '<a class="btn btn-primary" href="flows.html#new-flow"><span data-icon="plus"></span>New flow</a></div>'
+          }));
+        return;
+      }
+
+      var draft = JSON.parse(JSON.stringify(flow));
+      var dirty = false;
+      var invalid = -1;
+
+      function setDirty(on) {
+        dirty = on;
+        document.getElementById("fe-dirty").hidden = !on;
+      }
+
+      /* ---------- header and fields */
+      function drawHead() {
+        document.title = draft.name + " · webAgen admin";
+        document.getElementById("fe-name").textContent = draft.name;
+        A.mount("#fe-status", draft.status === "live" ? A.render.badge("Live", "success", { dot: true }) : A.render.badge("Draft", "warning", { dot: true }));
+      }
+      var agenda = document.getElementById("fe-agenda");
+      var entry = document.getElementById("fe-entry");
+      agenda.value = draft.agenda || "";
+      var entries = (A.data.entryPoints || []).slice();
+      if (draft.entry && entries.indexOf(draft.entry) < 0) entries.unshift(draft.entry);
+      if (!draft.entry) entries.unshift("");
+      entry.innerHTML = entries.map(function (e) { return "<option" + (e === draft.entry ? " selected" : "") + ' value="' + A.esc(e) + '">' + A.esc(e || "Choose an entry point") + "</option>"; }).join("");
+      agenda.addEventListener("input", function () { draft.agenda = agenda.value; setDirty(true); });
+      entry.addEventListener("change", function () { draft.entry = entry.value; setDirty(true); });
+
+      /* ---------- questions */
+      function isChoice(t) { return /choice/.test(t); }
+      function drawQuestions(focus) {
+        var qs = draft.questions;
+        document.getElementById("fe-qs-count").textContent = qs.length + " question" + (qs.length === 1 ? "" : "s") + " · the visitor answers one at a time";
+        if (!qs.length) {
+          A.mount("#fe-qs", '<li class="empty-state" style="padding:32px 20px">' + '<div class="empty-icon">' + A.icon("list") + "</div><h3>No questions yet</h3><p>Add the first question the visitor sees when the flow starts.</p></li>");
+          return;
+        }
+        A.mount("#fe-qs", qs.map(function (q, i) {
+          var n = i + 1;
+          return '<li class="fe-q' + (q.isNew ? " is-new" : "") + (invalid === i ? " is-invalid" : "") + '" data-q="' + i + '">' +
+            '<span class="fe-num" aria-hidden="true">' + n + "</span>" +
+            '<div class="fe-main">' +
+              '<label class="sr-only" for="q-text-' + i + '">Question ' + n + "</label>" +
+              '<input class="input" id="q-text-' + i + '" data-q-field="text" value="' + A.esc(q.text || "") + '" placeholder="Type the question the visitor sees"' + (invalid === i ? ' aria-invalid="true"' : "") + ">" +
+            "</div>" +
+              (isChoice(q.type)
+                ? '<div class="fe-opts"><label class="sr-only" for="q-opts-' + i + '">Answers for question ' + n + "</label>" +
+                  '<input class="input input-sm" id="q-opts-' + i + '" data-q-field="options" value="' + A.esc((q.options || []).join(", ")) + '" placeholder="Answers, separated by commas">' +
+                  '<span class="hint">Shown as buttons. Separate answers with commas.</span></div>'
+                : "") +
+            '<div class="fe-type"><label class="sr-only" for="q-type-' + i + '">Type of question ' + n + "</label>" +
+              '<select class="select" id="q-type-' + i + '" data-q-field="type">' + TYPES.map(function (t) { return "<option" + (t === q.type ? " selected" : "") + ">" + A.esc(t) + "</option>"; }).join("") + "</select></div>" +
+            '<div class="fe-tools">' +
+              '<button type="button" class="btn btn-ghost btn-icon btn-sm" data-action="move-question" data-dir="-1" data-index="' + i + '" aria-label="Move question ' + n + ' up"' + (i === 0 ? " disabled" : "") + ">" + A.icon("chevron-left", "icon-sm").replace("<svg", '<svg style="transform:rotate(90deg)"') + "</button>" +
+              '<button type="button" class="btn btn-ghost btn-icon btn-sm" data-action="move-question" data-dir="1" data-index="' + i + '" aria-label="Move question ' + n + ' down"' + (i === qs.length - 1 ? " disabled" : "") + ">" + A.icon("chevron-down", "icon-sm") + "</button>" +
+              '<button type="button" class="btn btn-ghost btn-icon btn-sm" data-action="remove-question" data-index="' + i + '" aria-label="Remove question ' + n + '">' + A.icon("trash", "icon-sm") + "</button>" +
+            "</div></li>";
+        }).join(""));
+        qs.forEach(function (q) { delete q.isNew; });
+        if (focus) { var el = A.$(focus); if (el) el.focus(); }
+      }
+
+      // Edits inside the list update the draft
+      var list = document.getElementById("fe-qs");
+      list.addEventListener("input", function (e) {
+        var f = e.target.getAttribute("data-q-field");
+        var row = e.target.closest("[data-q]");
+        if (!f || !row) return;
+        var q = draft.questions[+row.getAttribute("data-q")];
+        if (f === "text") { q.text = e.target.value; if (invalid >= 0 && e.target.value.trim()) { invalid = -1; row.classList.remove("is-invalid"); e.target.removeAttribute("aria-invalid"); } }
+        if (f === "options") q.options = e.target.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+        setDirty(true);
+      });
+      list.addEventListener("change", function (e) {
+        if (e.target.getAttribute("data-q-field") !== "type") return;
+        var i = +e.target.closest("[data-q]").getAttribute("data-q");
+        var q = draft.questions[i];
+        q.type = e.target.value;
+        if (isChoice(q.type) && !q.options) q.options = [];
+        setDirty(true);
+        drawQuestions("#q-type-" + i);
+      });
+
+      A.action("add-question", function () {
+        draft.questions.push({ text: "", type: "single choice", options: [], isNew: true });
+        setDirty(true);
+        drawQuestions("#q-text-" + (draft.questions.length - 1));
+      });
+      A.action("remove-question", function (el) {
+        var i = +el.getAttribute("data-index");
+        var removed = draft.questions.splice(i, 1)[0];
+        setDirty(true);
+        invalid = -1;
+        drawQuestions(draft.questions.length ? "#q-text-" + Math.min(i, draft.questions.length - 1) : null);
+        if (!draft.questions.length) A.$('[data-action="add-question"]').focus();
+        A.toast("Question removed", { icon: "trash", action: { label: "Undo", fn: function () { draft.questions.splice(i, 0, removed); drawQuestions("#q-text-" + i); } } });
+      });
+      A.action("move-question", function (el) {
+        var i = +el.getAttribute("data-index"), d = +el.getAttribute("data-dir"), j = i + d;
+        if (j < 0 || j >= draft.questions.length) return;
+        var t = draft.questions[i]; draft.questions[i] = draft.questions[j]; draft.questions[j] = t;
+        setDirty(true);
+        invalid = -1;
+        var sel = '[data-action="move-question"][data-index="' + j + '"][data-dir="' + d + '"]';
+        drawQuestions(sel);
+        if (!A.$(sel) || A.$(sel).disabled) { var other = A.$('[data-action="move-question"][data-index="' + j + '"][data-dir="' + (-d) + '"]'); if (other) other.focus(); }
+      });
+
+      /* ---------- rename */
+      A.action("rename-flow", function () {
+        var m = A.modal.create({
+          id: "rename-flow", title: "Rename flow", size: "small",
+          body: '<div class="field"><label class="label" for="rf-name">Name</label><input class="input" id="rf-name" value="' + A.esc(draft.name) + '"></div>',
+          footer: '<button type="button" class="btn" data-close-modal>Cancel</button><button type="button" class="btn btn-primary" id="rf-ok">Rename</button>'
+        });
+        function apply() {
+          var v = A.$("#rf-name", m).value.trim();
+          if (!v) { A.$("#rf-name", m).focus(); return; }
+          draft.name = v; setDirty(true); drawHead(); A.modal.close();
+        }
+        A.$("#rf-ok", m).addEventListener("click", apply);
+        A.$("#rf-name", m).addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); apply(); } });
+        A.modal.open("rename-flow");
+        setTimeout(function () { var i = A.$("#rf-name", m); i.focus(); i.select(); }, 30);
+      });
+
+      /* ---------- save */
+      function save(quiet) {
+        var bad = -1;
+        draft.questions.forEach(function (q, i) { if (bad < 0 && !String(q.text || "").trim()) bad = i; });
+        if (bad >= 0) {
+          invalid = bad;
+          drawQuestions("#q-text-" + bad);
+          A.toast("Question " + (bad + 1) + " needs text before you save", { type: "error", icon: "alert" });
+          return false;
+        }
+        var all = flowList();
+        draft.updated = "Just now";
+        draft.agenda = agenda.value.trim();
+        var idx = all.map(function (f) { return f.id; }).indexOf(flow.id);
+        var copy = JSON.parse(JSON.stringify(draft));
+        if (idx >= 0) all[idx] = copy; else all.push(copy);
+        saveFlows(all);
+        flow = copy;
+        setDirty(false);
+        var btn = document.getElementById("fe-save");
+        btn.classList.add("is-loading");
+        setTimeout(function () { btn.classList.remove("is-loading"); if (!quiet) A.toast(draft.name + " saved. The site agent uses it on the next visit", { type: "success", icon: "check-circle" }); }, 350);
+        return true;
+      }
+      document.getElementById("fe-form").addEventListener("submit", function () { save(); });
+
+      /* ---------- delete */
+      A.action("delete-flow", function () {
+        A.confirm({ title: "Delete " + draft.name + "?", text: "The flow and its " + draft.questions.length + " questions are removed. Its entry point goes back to a normal question.", confirmLabel: "Delete flow", danger: true })
+          .then(function (ok) {
+            if (!ok) return;
+            saveFlows(flowList().filter(function (f) { return f.id !== flow.id; }));
+            A.flash(draft.name + " deleted", { icon: "trash" });
+            A.go("site/flows.html?site=" + encodeURIComponent(site.id));
+          });
+      });
+
+      // Leaving with unsaved changes: ask (in-page links only)
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("a[href]");
+        if (!a || !dirty || a.closest(".modal") || a.getAttribute("href").charAt(0) === "#" || e.defaultPrevented) return;
+        e.preventDefault();
+        A.confirm({ title: "Leave without saving?", text: "Your changes to " + draft.name + " aren't saved yet.", confirmLabel: "Leave", danger: true })
+          .then(function (ok) { if (ok) { dirty = false; location.href = a.href; } });
+      });
+
+      /* ---------- agent: "add a question about budget" adds a question */
+      A.agent.setReplyHandler(function (ctx) {
+        var m = /\b(?:add|ask)\b[^.?!]*?\bquestion\b(?:\s+(?:about|on|for)\s+(.+))?/i.exec(ctx.text);
+        if (!m) return null;
+        var topic = (m[1] || "budget").replace(/[.?!]+$/, "").trim();
+        var text = /^(what|how|when|which|do|does|are|is|who|where)\b/i.test(topic) ? topic : "What's your " + topic + "?";
+        text = text.charAt(0).toUpperCase() + text.slice(1);
+        draft.questions.push({ text: text, type: "single choice", options: [], isNew: true });
+        setDirty(true);
+        drawQuestions();
+        return { agent: ctx.agent, actions: false, text: "I added “" + text + "” as question " + draft.questions.length + ", single choice. Add its answers, then Save." };
+      });
+
+      drawHead();
+      drawQuestions();
+      if (A.qs("new") && !draft.questions.length) setTimeout(function () { A.$('[data-action="add-question"]').focus(); }, 50);
+    });
+  </script>
   <script src="../../../../frame.js"></script>
 </body>
 </html>
