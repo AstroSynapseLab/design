@@ -10,6 +10,41 @@
   <link rel="stylesheet" href="../styles.css">
   <script src="../data.js"></script>
   <script src="../main.js"></script>
+  <style>
+    /* UI302 page-local styles */
+    .side-section .btn-block { margin-top: 10px; }
+    .side-section .hint { padding: 0 10px; margin-top: 8px; font-size: 12px; }
+    .side-link .file-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .side-link .badge { margin-left: auto; height: 18px; font-size: 10.5px; }
+    .doc-header h1 { font-family: var(--font-mono); font-size: 20px; letter-spacing: -0.01em; }
+    .doc-card .card-body { padding: 28px 32px; min-height: 360px; }
+    .doc-card .md { max-width: 76ch; }
+    .ref-view { display: grid; grid-template-columns: 220px 1fr; gap: 28px; align-items: start; }
+    .ref-pages { position: relative; height: 270px; }
+    .ref-page { position: absolute; width: 190px; height: 250px; border-radius: 8px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); box-shadow: var(--shadow); padding: 18px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .ref-page:nth-child(1) { left: 24px; top: 16px; transform: rotate(4deg); }
+    .ref-page:nth-child(2) { left: 12px; top: 8px; transform: rotate(-2deg); }
+    .ref-page:nth-child(3) { left: 0; top: 0; }
+    .ref-page i { display: block; height: 6px; border-radius: 3px; background: hsl(var(--muted)); }
+    .ref-page i.h { height: 12px; width: 70%; background: hsl(var(--foreground) / 0.18); margin-bottom: 6px; }
+    .ref-page i.a { width: 40%; background: hsl(var(--primary) / 0.35); }
+    .ref-page i.s { width: 80%; }
+    .ref-page .kind { margin-top: auto; font-family: var(--font-mono); font-size: 10px; color: hsl(var(--muted-foreground)); text-transform: uppercase; letter-spacing: .1em; }
+    .ref-site { height: 200px; border-radius: var(--radius-md); border: 1px solid hsl(var(--border)); background: hsl(var(--muted) / 0.6); overflow: hidden; display: flex; flex-direction: column; }
+    .ref-site .bar { height: 24px; background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); display: flex; align-items: center; gap: 4px; padding: 0 8px; }
+    .ref-site .bar i { width: 6px; height: 6px; border-radius: 50%; background: hsl(var(--border-strong)); }
+    .ref-site .hero { margin: 14px; height: 70px; border-radius: 6px; background: linear-gradient(135deg, hsl(var(--primary) / 0.35), hsl(var(--violet) / 0.3)); }
+    .ref-site .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 14px; }
+    .ref-site .cols i { height: 46px; border-radius: 5px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); }
+    .dropzone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 26px 16px; border: 1.5px dashed hsl(var(--border-strong)); border-radius: var(--radius-lg); text-align: center; color: hsl(var(--muted-foreground)); cursor: pointer; transition: border-color .15s, background-color .15s; }
+    .dropzone:hover, .dropzone.is-over, .dropzone:focus-within { border-color: hsl(var(--primary)); background: hsl(var(--primary-soft) / 0.35); }
+    .dropzone .empty-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: hsl(var(--muted)); color: hsl(var(--primary)); }
+    .dropzone strong { color: hsl(var(--foreground)); }
+    .dropzone input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .or-line { display: flex; align-items: center; gap: 10px; margin: 16px 0; font-size: 12px; color: hsl(var(--subtle-foreground)); }
+    .or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: hsl(var(--border)); }
+    @media (max-width: 1180px) { .ref-view { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body data-shell="site" data-page="content" data-tab="content" data-agent-page="content">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -19,29 +54,343 @@
       <header class="site-header" data-site-header></header>
       <div class="site-body">
         <main class="site-main" id="main">
-          <div class="workspace">
-            <div class="workspace-content workspace-wide">
-              
-              <header class="page-header">
-                <div>
-                  <h1>Content</h1>
-                  <p class="page-sub"><span data-site-field="status"></span></p>
-                </div>
-              </header>
-              <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI302 Content: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI302-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
-        </div>
-              <div class="row row-wrap mt-6">
-                <a class="btn" href="content-file.html?file=website">Open website.md in the editor</a>
+          <div class="site-columns">
+            <aside class="side-col" aria-label="Content files and references">
+              <section class="side-section" aria-labelledby="files-title">
+                <h2 class="section-title" id="files-title">Content files</h2>
+                <ul class="side-list" id="file-list"></ul>
+                <button type="button" class="btn btn-sm btn-block" data-open-modal="new-file"><span data-icon="plus"></span>New file</button>
+              </section>
+              <section class="side-section" aria-labelledby="refs-title">
+                <h2 class="section-title" id="refs-title">References</h2>
+                <ul class="side-list" id="ref-list"></ul>
+                <button type="button" class="btn btn-sm btn-block" data-open-modal="upload"><span data-icon="upload"></span>Upload</button>
+                <p class="hint">The agents read references. Visitors never see them.</p>
+              </section>
+            </aside>
+
+            <div class="workspace">
+              <div class="workspace-content">
+                <header class="page-header doc-header">
+                  <div>
+                    <h1 id="doc-name">website.md</h1>
+                    <p class="page-sub" id="doc-meta"></p>
+                  </div>
+                  <div class="page-actions" id="doc-actions"></div>
+                </header>
+                <article class="card doc-card" aria-labelledby="doc-name">
+                  <div class="card-body" id="doc-body"></div>
+                </article>
               </div>
+              <div data-agent-input></div>
             </div>
-            <div data-agent-input></div>
           </div>
         </main>
       </div>
     </div>
   </div>
+
+  <!-- + New file -->
+  <div class="modal" id="new-file" data-modal hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog is-small" role="dialog" aria-modal="true" aria-labelledby="new-file-title">
+      <form id="new-file-form" data-custom-submit autocomplete="off" novalidate>
+        <div class="modal-header">
+          <div>
+            <h2 id="new-file-title">New content file</h2>
+            <p class="modal-sub">A markdown file the agent answers visitors from.</p>
+          </div>
+          <button type="button" class="btn btn-sm" data-close-modal>Close</button>
+        </div>
+        <div class="modal-body">
+          <div class="field">
+            <label class="label" for="new-file-name">File name</label>
+            <div class="input-group">
+              <span data-icon="file"></span>
+              <input class="input" id="new-file-name" placeholder="pricing.md" spellcheck="false" aria-describedby="new-file-hint">
+            </div>
+            <p class="hint" id="new-file-hint">Lowercase, ending in .md. We add .md if you leave it out.</p>
+          </div>
+          <div class="field mt-4">
+            <label class="label" for="new-file-heading">Heading</label>
+            <input class="input" id="new-file-heading" placeholder="Pricing">
+          </div>
+          <label class="check mt-4">
+            <input type="checkbox" id="new-file-draft">
+            <span>Ask the agent to draft it from the references</span>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary"><span data-icon="plus"></span>Create file</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Upload a reference -->
+  <div class="modal" id="upload" data-modal hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog is-small" role="dialog" aria-modal="true" aria-labelledby="upload-title">
+      <form id="upload-form" data-custom-submit autocomplete="off" novalidate>
+        <div class="modal-header">
+          <div>
+            <h2 id="upload-title">Add a reference</h2>
+            <p class="modal-sub">A document or a website the agents can read. Demo: nothing is uploaded.</p>
+          </div>
+          <button type="button" class="btn btn-sm" data-close-modal>Close</button>
+        </div>
+        <div class="modal-body">
+          <label class="dropzone" id="dropzone">
+            <span class="empty-icon"><span data-icon="upload"></span></span>
+            <strong>Choose files or drop them here</strong>
+            <span class="small">PDF, Word, text or images, up to 25 MB</span>
+            <input type="file" id="upload-input" multiple accept=".pdf,.doc,.docx,.txt,.md,image/*">
+          </label>
+          <div class="or-line">or add a link</div>
+          <div class="field">
+            <label class="label" for="upload-url">Website address</label>
+            <div class="input-group">
+              <span data-icon="globe"></span>
+              <input class="input" id="upload-url" placeholder="example-site.com" inputmode="url" spellcheck="false">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary"><span data-icon="link"></span>Add link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // UI302 Content: content files and references on the left, the selected one on the right.
+    // content.html?file=<id> or ?ref=<id> selects; "Open in editor" goes to content-file.html?file=<name>.
+    Admin.ready(function (A) {
+      /* ---- per-site content model (page-local; the same model is in content-file.html: a candidate for main.js) ---- */
+      var site = A.sites.current();
+      var K = "content:" + site.id + ":";
+      function starter(s) {
+        var stride = s.id === "stride";
+        var files = [{
+          id: "website", name: "website.md", title: "Overview", updated: s.updated || "Just now", by: "Ana",
+          markdown: "# " + s.name + "\n\n" + (s.tagline || "") + ".\n\n" + (stride
+            ? "Stride is a small running shop in Zagreb. We sell shoes, apparel and race kit, fitted by people who run.\n\n## What we sell\n\n- Road and trail running shoes\n- Apparel for every season\n- Race kit: belts, bottles, gels\n\n## Why Stride\n\n**Gait analysis in store**, free returns within 30 days and next-day delivery across Croatia."
+            : "## What we do\n\nWrite a few sentences about what the company does and who it does it for.\n\n## Who visits\n\n- Who they are\n- What they want to find\n- What they should do next")
+        }];
+        if (stride) files.push({
+          id: "products", name: "products.md", title: "Products", updated: "3 days ago", by: "Ana",
+          markdown: "# Products\n\nShoes and kit we stock, by category.\n\n## Road\n\n- **Stride Tempo 3**: light daily trainer, 8 mm drop\n- **Stride Glide**: cushioned long-run shoe\n\n## Trail\n\n- **Stride Ridge**: grippy, rock plate, 4 mm drop\n\n## Apparel\n\nShorts, tees and jackets in sizes XS to XXL."
+        });
+        return files;
+      }
+      var base = site.id === "korvane" ? (A.data.content || {}).files || [] : starter(site);
+      var baseRefs = site.id === "korvane" ? (A.data.content || {}).references || [] : [];
+      function files() {
+        var edits = A.store.get(K + "edits", {});
+        var removed = A.store.get(K + "removed", []);
+        return base.concat(A.store.get(K + "added", [])).filter(function (f) { return removed.indexOf(f.id) < 0; }).map(function (f) {
+          return Object.assign({}, f, edits[f.id] || {});
+        });
+      }
+      function refs() { return baseRefs.concat(A.store.get(K + "refs", [])); }
+      function findFile(key) {
+        key = String(key || "").replace(/\.md$/i, "");
+        return files().filter(function (f) { return f.id === key || f.name === key + ".md"; })[0] || null;
+      }
+      function words(md) { return (String(md || "").replace(/[#*`>\-]/g, " ").match(/\S+/g) || []).length; }
+      function fileSlug(s) { return String(s || "").toLowerCase().replace(/\.md$/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+
+      /* ---- DOM helpers (links via the DOM keep build.py's link checker off script strings) ---- */
+      function link(href, cls, inner) {
+        var a = document.createElement("a");
+        a.setAttribute("href", href);
+        if (cls) a.className = cls;
+        a.innerHTML = inner;
+        return a.outerHTML;
+      }
+      var sel = A.qs("ref") ? { type: "ref", id: A.qs("ref") } : { type: "file", id: A.qs("file") };
+
+      function setUrl() {
+        try {
+          var params = new URLSearchParams(location.search);
+          params.delete("file"); params.delete("ref");
+          params.set(sel.type, sel.id);
+          history.replaceState(null, "", location.pathname + "?" + params.toString());
+        } catch (e) { /* file:// or an old browser: the selection just isn't kept in the address */ }
+      }
+
+      function drawLists() {
+        var fs = files();
+        A.mount("#file-list", fs.map(function (f) {
+          var on = sel.type === "file" && f.id === sel.id;
+          return '<li><button type="button" class="side-link' + (on ? " is-active" : "") + '" data-select-file="' + A.esc(f.id) + '"' + (on ? ' aria-current="true"' : "") + ">" +
+            A.icon("file") + '<span class="file-name">' + A.esc(f.name) + "</span>" + (f.isNew ? A.render.badge("New", "primary") : "") + "</button></li>";
+        }).join("") || '<li class="small muted" style="padding:4px 10px">No files yet.</li>');
+        A.mount("#ref-list", refs().map(function (r) {
+          var on = sel.type === "ref" && r.id === sel.id;
+          return '<li><button type="button" class="side-link' + (on ? " is-active" : "") + '" data-select-ref="' + A.esc(r.id) + '"' + (on ? ' aria-current="true"' : "") + ">" +
+            A.icon(r.kind === "url" ? "globe" : r.kind === "image" ? "image" : "file") + '<span class="file-name">' + A.esc(r.name) + "</span></button></li>";
+        }).join("") || '<li class="small muted" style="padding:4px 10px">No references yet.</li>');
+      }
+
+      function drawFile(f) {
+        document.getElementById("doc-name").textContent = f.name;
+        document.getElementById("doc-meta").textContent = (f.title ? f.title + " · " : "") + words(f.markdown) + " words · edited " + String(f.updated || "just now").toLowerCase() + " by " + (f.by || "you");
+        A.mount("#doc-actions",
+          '<button type="button" class="btn btn-ghost btn-sm" data-action="ask-about-file"><span data-icon="sparkles"></span>Ask the agent</button>' +
+          link("content-file.html?file=" + encodeURIComponent(f.name), "btn", '<span data-icon="pencil"></span>Open in editor'));
+        A.mount("#doc-body", A.render.markdown(f.markdown));
+      }
+
+      function drawRef(r) {
+        document.getElementById("doc-name").textContent = r.name;
+        document.getElementById("doc-meta").textContent = (r.kind === "url" ? "Website" : r.kind === "image" ? "Image" : "Document") + (r.size ? " · " + r.size : "") + " · added " + String(r.added || "just now").toLowerCase();
+        var actions = '<button type="button" class="btn btn-ghost btn-sm" data-action="ask-about-ref"><span data-icon="sparkles"></span>Draft content from it</button>';
+        if (r.kind !== "url") actions += '<button type="button" class="btn" data-action="download" data-file="' + A.esc(r.name) + '"><span data-icon="download"></span>Download</button>';
+        if (r.uploaded) actions += '<button type="button" class="btn btn-danger-outline" data-action="remove-ref"><span data-icon="trash"></span>Remove</button>';
+        A.mount("#doc-actions", actions);
+        var visual = r.kind === "url"
+          ? '<div class="ref-site" aria-hidden="true"><div class="bar"><i></i><i></i><i></i></div><div class="hero"></div><div class="cols"><i></i><i></i><i></i></div></div>'
+          : '<div class="ref-pages" aria-hidden="true">' + [0, 1, 2].map(function () { return '<div class="ref-page"><i class="h"></i><i></i><i class="s"></i><i></i><i class="a"></i><i></i><i class="s"></i><span class="kind">' + A.esc((r.name.split(".").pop() || "doc")) + "</span></div>"; }).join("") + "</div>";
+        A.mount("#doc-body", '<div class="ref-view">' + visual + '<div class="stack">' +
+          "<div><h2 class=\"card-title\">" + A.esc(r.note || r.name) + "</h2><p class=\"muted small mt-1\">" +
+          (r.kind === "url" ? "The design and content agents read this site for look, tone and structure. It isn't copied." : "The agents read this document when they draft content files and answer visitors. Visitors never see it.") + "</p></div>" +
+          '<dl class="kv"><dt>Type</dt><dd>' + (r.kind === "url" ? "Website" : r.kind === "image" ? "Image" : "Document") + "</dd>" +
+          (r.kind === "url" ? "<dt>Address</dt><dd class=\"mono small\">" + A.esc(r.url ? r.url.replace(/^https?:\/\//, "") : r.name) + "</dd>" : "<dt>Size</dt><dd>" + A.esc(r.size || "—") + "</dd>") +
+          "<dt>Added</dt><dd>" + A.esc(r.added || "Just now") + "</dd><dt>Used by</dt><dd>Design agent, content agent</dd></dl></div></div>");
+      }
+
+      function draw() {
+        var fs = files();
+        if (sel.type === "ref") {
+          var r = refs().filter(function (x) { return x.id === sel.id || x.name === sel.id; })[0];
+          if (r) { sel.id = r.id; drawLists(); drawRef(r); return; }
+          sel = { type: "file", id: null };
+        }
+        var f = findFile(sel.id) || fs[0];
+        if (!f) {
+          drawLists();
+          document.getElementById("doc-name").textContent = "No content yet";
+          document.getElementById("doc-meta").textContent = "";
+          A.mount("#doc-actions", "");
+          A.mount("#doc-body", A.render.emptyState({ icon: "file", title: "Add your first content file", text: "Write the markdown the agent answers from, or ask the agent to draft it from your references.", action: '<button type="button" class="btn btn-primary" data-open-modal="new-file"><span data-icon="plus"></span>New file</button>' }));
+          return;
+        }
+        sel = { type: "file", id: f.id };
+        drawLists();
+        drawFile(f);
+      }
+
+      function select(type, id, focus) {
+        sel = { type: type, id: id };
+        setUrl();
+        draw();
+        if (focus) { var b = A.$('[data-select-' + type + '="' + id + '"]'); if (b) b.focus(); }
+        var ws = A.$("#main .workspace"); if (ws) ws.scrollTop = 0;
+      }
+
+      document.addEventListener("click", function (e) {
+        var b = e.target.closest && e.target.closest("[data-select-file], [data-select-ref]");
+        if (!b) return;
+        if (b.hasAttribute("data-select-file")) select("file", b.getAttribute("data-select-file"), true);
+        else select("ref", b.getAttribute("data-select-ref"), true);
+      });
+
+      /* ---- + New file ---- */
+      var nameIn = document.getElementById("new-file-name");
+      var headIn = document.getElementById("new-file-heading");
+      document.getElementById("new-file").addEventListener("modal:open", function () {
+        nameIn.value = ""; headIn.value = ""; document.getElementById("new-file-draft").checked = false;
+        nameIn.removeAttribute("aria-invalid");
+        document.getElementById("new-file-hint").textContent = "Lowercase, ending in .md. We add .md if you leave it out.";
+      });
+      nameIn.addEventListener("input", function () {
+        if (!headIn.dataset.touched) headIn.value = nameIn.value.replace(/\.md$/i, "").replace(/[-_]+/g, " ").replace(/^\w/, function (c) { return c.toUpperCase(); });
+      });
+      headIn.addEventListener("input", function () { headIn.dataset.touched = "1"; });
+      document.getElementById("new-file-form").addEventListener("submit", function () {
+        var id = fileSlug(nameIn.value);
+        var hint = document.getElementById("new-file-hint");
+        var problem = !id ? "Give the file a name." : findFile(id) ? id + ".md already exists. Pick another name." : "";
+        if (problem) { hint.innerHTML = '<span class="text-danger">' + A.esc(problem) + "</span>"; nameIn.setAttribute("aria-invalid", "true"); nameIn.focus(); return; }
+        var heading = headIn.value.trim() || id.replace(/-/g, " ").replace(/^\w/, function (c) { return c.toUpperCase(); });
+        var file = { id: id, name: id + ".md", title: heading, updated: "Just now", by: A.user().name, isNew: true,
+          markdown: "# " + heading + "\n\nWrite this file here, or ask the agent to draft it from your references.\n" };
+        var added = A.store.get(K + "added", []);
+        added.push(file);
+        A.store.set(K + "added", added);
+        var draft = document.getElementById("new-file-draft").checked;
+        delete headIn.dataset.touched;
+        A.modal.close();
+        select("file", id);
+        A.toast(file.name + " created", { type: "success", icon: "file", action: { label: "Open in editor", fn: function () { A.go("site/content-file.html?site=" + encodeURIComponent(site.id) + "&file=" + encodeURIComponent(file.name)); } } });
+        if (draft) A.agent.send("Draft " + file.name + " (" + heading + ") from our references");
+      });
+
+      /* ---- Upload / add a link ---- */
+      function addRefs(list) {
+        var stored = A.store.get(K + "refs", []);
+        var taken = refs().map(function (r) { return r.id; });
+        list.forEach(function (r) {
+          var id = fileSlug(r.name) || "ref", n = 2;
+          while (taken.indexOf(id) >= 0) id = fileSlug(r.name) + "-" + n++;
+          r.id = id; r.added = "Just now"; r.uploaded = true;
+          taken.push(id); stored.push(r);
+        });
+        A.store.set(K + "refs", stored);
+        A.modal.close();
+        select("ref", list[list.length - 1].id);
+        A.toast(list.length === 1 ? list[0].name + " added. Demo: nothing was uploaded" : list.length + " references added. Demo: nothing was uploaded", { type: "success", icon: "upload" });
+      }
+      function size(bytes) { return bytes > 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB"; }
+      var upInput = document.getElementById("upload-input");
+      upInput.addEventListener("change", function () {
+        var fl = Array.prototype.slice.call(upInput.files || []);
+        if (!fl.length) return;
+        addRefs(fl.map(function (f) { return { name: f.name, kind: /^image\//.test(f.type) ? "image" : "pdf", size: size(f.size), note: f.name }; }));
+        upInput.value = "";
+      });
+      var dz = document.getElementById("dropzone");
+      ["dragenter", "dragover"].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add("is-over"); }); });
+      ["dragleave", "drop"].forEach(function (ev) { dz.addEventListener(ev, function () { dz.classList.remove("is-over"); }); });
+      dz.addEventListener("drop", function (e) {
+        e.preventDefault();
+        var fl = Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || []);
+        if (fl.length) addRefs(fl.map(function (f) { return { name: f.name, kind: /^image\//.test(f.type) ? "image" : "pdf", size: size(f.size), note: f.name }; }));
+      });
+      var urlIn = document.getElementById("upload-url");
+      document.getElementById("upload").addEventListener("modal:open", function () { urlIn.value = ""; urlIn.removeAttribute("aria-invalid"); });
+      document.getElementById("upload-form").addEventListener("submit", function () {
+        var v = urlIn.value.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+        if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(v)) { urlIn.setAttribute("aria-invalid", "true"); urlIn.focus(); A.toast("Enter a website address, like example-site.com", { type: "error", icon: "alert" }); return; }
+        addRefs([{ name: v, kind: "url", url: "https://" + v, note: "Website reference" }]);
+      });
+
+      /* ---- actions ---- */
+      A.action("ask-about-file", function () {
+        var f = findFile(sel.id);
+        if (f) A.agent.send("Tighten " + f.name + " and make the headings clearer");
+      });
+      A.action("ask-about-ref", function () {
+        var r = refs().filter(function (x) { return x.id === sel.id; })[0];
+        if (r) A.agent.send("Draft content from " + r.name);
+      });
+      A.action("remove-ref", function () {
+        var r = refs().filter(function (x) { return x.id === sel.id; })[0];
+        if (!r || !r.uploaded) return;
+        A.confirm({ title: "Remove " + r.name + "?", text: "The agents stop reading it. Content already drafted from it stays.", confirmLabel: "Remove", danger: true }).then(function (ok) {
+          if (!ok) return;
+          A.store.set(K + "refs", A.store.get(K + "refs", []).filter(function (x) { return x.id !== r.id; }));
+          select("file", null);
+          A.toast(r.name + " removed", { icon: "trash" });
+        });
+      });
+
+      draw();
+    });
+  </script>
   <script src="../../../../frame.js"></script>
 </body>
 </html>

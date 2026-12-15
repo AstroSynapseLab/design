@@ -10,6 +10,21 @@
   <link rel="stylesheet" href="../styles.css">
   <script src="../data.js"></script>
   <script src="../main.js"></script>
+  <style>
+    /* UI307 page-local styles */
+    .settings-wrap { max-width: 760px; }
+    .settings-form { max-width: 520px; }
+    .settings-form .field + .field { margin-top: 16px; }
+    .settings-form .btn-block { margin-top: 22px; }
+    .settings-form .input-group .icon { pointer-events: none; }
+    .readonly-note { margin-bottom: 18px; }
+    .danger-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; }
+    .danger-row + .danger-row { border-top: 1px solid hsl(var(--border)); }
+    .danger-row h3 { font-size: 13.5px; }
+    .danger-row p { font-size: 13px; color: hsl(var(--muted-foreground)); margin-top: 2px; }
+    .danger-row .btn { flex: none; }
+    .confirm-name { font-family: var(--font-mono); font-size: 12.5px; padding: 1px 6px; border-radius: 5px; background: hsl(var(--muted)); }
+  </style>
 </head>
 <body data-shell="site" data-page="settings" data-tab="settings" data-agent-page="settings">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -21,19 +36,75 @@
         <main class="site-main" id="main">
           <div class="workspace">
             <div class="workspace-content workspace-wide">
-              
-              <header class="page-header">
-                <div>
-                  <h1>Site settings</h1>
-                  <p class="page-sub"><span data-site-field="status"></span></p>
-                </div>
-              </header>
-              <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI307 Site settings: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI307-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
-        </div>
-              <div class="row row-wrap mt-6">
-                <button type="button" class="btn" data-toast="Site settings saved">Save</button>
+              <div class="settings-wrap">
+                <header class="page-header">
+                  <div>
+                    <h1>Site settings</h1>
+                    <p class="page-sub">Name, address and language of <span data-site-field="name"></span>.</p>
+                  </div>
+                </header>
+
+                <section class="card" aria-labelledby="general-title" data-readonly-for="editor">
+                  <div class="card-header"><h2 class="card-title" id="general-title">General</h2></div>
+                  <div class="card-body">
+                    <div class="notice readonly-note">
+                      <span data-icon="lock"></span>
+                      <span>Read-only: as an Editor you can see the settings but not change them. Ask a Site Admin.</span>
+                    </div>
+                    <form class="settings-form" id="settings-form" data-custom-submit novalidate autocomplete="off">
+                      <div class="field">
+                        <label class="label" for="site-name">Site name</label>
+                        <input class="input" id="site-name" name="name" required maxlength="60">
+                        <p class="hint" id="site-name-error" hidden><span class="text-danger">Give the site a name.</span></p>
+                      </div>
+                      <div class="field">
+                        <label class="label" for="site-domain">Domain</label>
+                        <div class="input-group">
+                          <span data-icon="globe"></span>
+                          <input class="input" id="site-domain" name="domain" placeholder="example.com" aria-describedby="site-domain-hint" inputmode="url" spellcheck="false">
+                        </div>
+                        <p class="hint" id="site-domain-hint">Point a CNAME record at <span class="mono">sites.webagen.ai</span>. Leave empty to keep a preview address.</p>
+                      </div>
+                      <div class="field">
+                        <label class="label" for="site-language">Language</label>
+                        <select class="select" id="site-language" name="language"></select>
+                        <p class="hint">The language the agent writes the site in.</p>
+                      </div>
+                      <button type="submit" class="btn btn-primary btn-block" id="settings-save">Save</button>
+                    </form>
+                  </div>
+                </section>
+
+                <section class="card danger-zone mt-6" aria-labelledby="danger-title">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title" id="danger-title">Archive or delete</h2>
+                      <p class="small muted mt-1">Archived sites go offline and can be restored.</p>
+                    </div>
+                  </div>
+                  <div class="card-body">
+                    <div data-hide-for="editor">
+                      <div class="danger-row">
+                        <div>
+                          <h3 id="archive-heading">Archive site</h3>
+                          <p id="archive-text">Takes the site offline for visitors. Content, design, components and versions are kept.</p>
+                        </div>
+                        <button type="button" class="btn" id="archive-btn" data-action="archive-site"><span data-icon="archive"></span><span>Archive site</span></button>
+                      </div>
+                      <div class="danger-row">
+                        <div>
+                          <h3>Delete site</h3>
+                          <p>Removes the site, its content and every version. This can't be undone.</p>
+                        </div>
+                        <button type="button" class="btn btn-danger-outline" data-open-modal="delete-site"><span data-icon="trash"></span>Delete site</button>
+                      </div>
+                    </div>
+                    <div class="notice" data-show-for="editor" hidden>
+                      <span data-icon="lock"></span>
+                      <span>Only Admins and Site Admins can archive or delete a site.</span>
+                    </div>
+                  </div>
+                </section>
               </div>
             </div>
             <div data-agent-input></div>
@@ -42,6 +113,132 @@
       </div>
     </div>
   </div>
+
+  <!-- Delete site: confirm by typing the site name -->
+  <div class="modal" id="delete-site" data-modal hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog is-small" role="dialog" aria-modal="true" aria-labelledby="delete-title" aria-describedby="delete-sub">
+      <form id="delete-form" data-custom-submit autocomplete="off">
+        <div class="modal-header">
+          <div>
+            <h2 id="delete-title">Delete <span data-site-field="name"></span>?</h2>
+            <p class="modal-sub" id="delete-sub">The site, its content, components and every version are removed. This can't be undone.</p>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div class="notice notice-danger mb-4">
+            <span data-icon="alert"></span>
+            <span>Visitors at <strong id="delete-domain">the site address</strong> will see nothing.</span>
+          </div>
+          <div class="field">
+            <label class="label" for="delete-confirm">Type <span class="confirm-name" id="delete-name"></span> to confirm</label>
+            <input class="input" id="delete-confirm" spellcheck="false" autocomplete="off">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-danger" id="delete-go" disabled><span data-icon="trash"></span>Delete site</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // UI307 Site settings: name, domain, language (Save → toast); Archive / Delete with confirm dialogs.
+    // Editors get the form read-only (data-readonly-for) and no Archive / Delete (data-hide-for). Both follow the live role switch.
+    Admin.ready(function (A) {
+      var form = document.getElementById("settings-form");
+      var nameInput = document.getElementById("site-name");
+      var domainInput = document.getElementById("site-domain");
+      var langSelect = document.getElementById("site-language");
+
+      function fill() {
+        var site = A.sites.current();
+        nameInput.value = site.name || "";
+        domainInput.value = site.domain || "";
+        var langs = (A.data.languages || []).slice();
+        if (site.language && langs.indexOf(site.language) < 0) langs.push(site.language);
+        langSelect.innerHTML = langs.map(function (l) { return "<option" + (l === site.language ? " selected" : "") + ">" + A.esc(l) + "</option>"; }).join("");
+        document.getElementById("delete-name").textContent = site.name;
+        document.getElementById("delete-domain").textContent = site.domain || "the preview address";
+        drawArchive(site);
+      }
+      function drawArchive(site) {
+        var btn = document.getElementById("archive-btn");
+        btn.innerHTML = A.icon(site.archived ? "refresh" : "archive") + "<span>" + (site.archived ? "Restore site" : "Archive site") + "</span>";
+        document.getElementById("archive-heading").textContent = site.archived ? "Restore site" : "Archive site";
+        document.getElementById("archive-text").textContent = site.archived
+          ? "The site is archived and offline. Restore it to bring it back as it was."
+          : "Takes the site offline for visitors. Content, design, components and versions are kept.";
+      }
+
+      form.addEventListener("submit", function () {
+        if (!A.can("editSettings")) return;
+        var name = nameInput.value.trim();
+        var err = document.getElementById("site-name-error");
+        err.hidden = !!name;
+        nameInput.setAttribute("aria-invalid", name ? "false" : "true");
+        if (!name) { nameInput.focus(); return; }
+        var domain = domainInput.value.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "").toLowerCase();
+        var btn = document.getElementById("settings-save");
+        btn.classList.add("is-loading");
+        setTimeout(function () {
+          btn.classList.remove("is-loading");
+          A.sites.update(A.sites.id(), { name: name, domain: domain, language: langSelect.value, updated: "Just now" });
+          domainInput.value = domain;
+          // refresh the site name in the header and sidebar
+          A.$$("[data-site-field]").forEach(function (el) { if (!el.matches("input, select, textarea")) el.textContent = ""; });
+          A.enhance(document.querySelector("[data-site-header]"));
+          A.enhance(document.getElementById("main"));
+          A.enhance(document.getElementById("delete-site"));
+          A.toast("Settings saved. Demo: nothing was sent", { type: "success" });
+        }, 400);
+      });
+
+      A.action("archive-site", function () {
+        if (!A.can("deleteSite")) return;
+        var site = A.sites.current();
+        if (site.archived) {
+          A.sites.update(site.id, { archived: false });
+          drawArchive(A.sites.current());
+          A.toast(site.name + " restored", { type: "success", icon: "refresh" });
+          return;
+        }
+        A.confirm({
+          title: "Archive " + site.name + "?",
+          text: "The site goes offline for visitors. Everything is kept, and you can restore it here at any time.",
+          confirmLabel: "Archive site"
+        }).then(function (ok) {
+          if (!ok) return;
+          A.sites.update(site.id, { archived: true });
+          drawArchive(A.sites.current());
+          A.toast(site.name + " archived", {
+            icon: "archive",
+            action: { label: "Undo", fn: function () { A.sites.update(site.id, { archived: false }); drawArchive(A.sites.current()); } }
+          });
+        });
+      });
+
+      var delInput = document.getElementById("delete-confirm");
+      var delGo = document.getElementById("delete-go");
+      delInput.addEventListener("input", function () { delGo.disabled = delInput.value.trim() !== A.sites.current().name; });
+      document.getElementById("delete-site").addEventListener("modal:open", function () {
+        if (!A.can("deleteSite")) { A.modal.close(); return; }
+        delInput.value = ""; delGo.disabled = true;
+      });
+      document.getElementById("delete-form").addEventListener("submit", function () {
+        var site = A.sites.current();
+        if (!A.can("deleteSite") || delInput.value.trim() !== site.name) return;
+        A.modal.close(true);
+        A.sites.remove(site.id);
+        A.flash(site.name + " deleted. Demo: nothing was sent", { icon: "trash" });
+        A.go("index.html");
+      });
+
+      fill();
+      A.on("admin:role", function () { if (!A.can("deleteSite") && A.modal.current()) A.modal.close(); });
+    });
+  </script>
   <script src="../../../../frame.js"></script>
 </body>
 </html>
