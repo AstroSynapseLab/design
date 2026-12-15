@@ -10,6 +10,37 @@
   <link rel="stylesheet" href="../styles.css">
   <script src="../data.js"></script>
   <script src="../main.js"></script>
+  <style>
+    /* UI303 page-local styles */
+    .ref-grid { display: flex; flex-direction: column; gap: 10px; padding: 0 2px; }
+    .ref-thumb { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; padding: 0; border-radius: var(--radius-md); border: 1px solid hsl(var(--border)); overflow: hidden; background: hsl(var(--muted)); cursor: zoom-in; transition: border-color .15s, box-shadow .15s; }
+    .ref-thumb:hover { border-color: hsl(var(--border-strong)); box-shadow: var(--shadow); }
+    .ref-thumb img, .ref-thumb svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .ref-thumb .ref-label { position: absolute; left: 6px; bottom: 6px; max-width: calc(100% - 12px); padding: 2px 7px; border-radius: 6px; background: hsl(0 0% 0% / 0.55); color: #fff; font-size: 11px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .side-section .btn-block { margin-top: 10px; }
+    .side-section .hint { padding: 0 10px; margin-top: 8px; font-size: 12px; }
+    .tpl-card { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid hsl(var(--border)); border-radius: var(--radius-md); background: hsl(var(--card)); }
+    .tpl-card .tpl-media { position: relative; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; border: 1px solid hsl(var(--border)); }
+    .tpl-card .tpl-name { font-weight: 600; font-size: 13.5px; }
+    .design-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+    .design-head h1 { font-size: 20px; }
+    .design-head .row { flex-wrap: wrap; }
+    .design-stage { position: relative; }
+    .design-stage .preview-stage { min-height: calc(100vh - 300px); }
+    .design-stage .preview-stage iframe { min-height: calc(100vh - 300px); }
+    .design-stage .preview.is-mobile .preview-stage iframe { min-height: 640px; height: 640px; }
+    .applying { position: absolute; inset: 39px 1px 1px; display: grid; place-items: center; background: hsl(var(--background) / 0.7); backdrop-filter: blur(2px); border-radius: 0 0 var(--radius-lg) var(--radius-lg); z-index: 2; }
+    .applying > div { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); box-shadow: var(--shadow); font-size: 13px; font-weight: 500; }
+    .lightbox-img { border-radius: var(--radius-md); overflow: hidden; border: 1px solid hsl(var(--border)); aspect-ratio: 16 / 10; background: hsl(var(--muted)); }
+    .lightbox-img img, .lightbox-img svg { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .dropzone { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 26px 16px; border: 1.5px dashed hsl(var(--border-strong)); border-radius: var(--radius-lg); text-align: center; color: hsl(var(--muted-foreground)); cursor: pointer; transition: border-color .15s, background-color .15s; }
+    .dropzone:hover, .dropzone.is-over, .dropzone:focus-within { border-color: hsl(var(--primary)); background: hsl(var(--primary-soft) / 0.35); }
+    .dropzone .empty-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: hsl(var(--muted)); color: hsl(var(--primary)); }
+    .dropzone strong { color: hsl(var(--foreground)); }
+    .dropzone input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .or-line { display: flex; align-items: center; gap: 10px; margin: 16px 0; font-size: 12px; color: hsl(var(--subtle-foreground)); }
+    .or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: hsl(var(--border)); }
+  </style>
 </head>
 <body data-shell="site" data-page="design" data-tab="design" data-agent-page="design">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -19,29 +50,271 @@
       <header class="site-header" data-site-header></header>
       <div class="site-body">
         <main class="site-main" id="main">
-          <div class="workspace">
-            <div class="workspace-content workspace-wide">
-              
-              <header class="page-header">
-                <div>
-                  <h1>Design</h1>
-                  <p class="page-sub"><span data-site-field="status"></span></p>
-                </div>
-              </header>
-              <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI303 Design: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI303-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
-        </div>
-              <div class="row row-wrap mt-6">
-                <a class="btn btn-primary" href="components.html">Next: Cut into components</a>
+          <div class="site-columns">
+            <aside class="side-col" aria-label="References and template">
+              <section class="side-section" aria-labelledby="refs-title">
+                <h2 class="section-title" id="refs-title">References</h2>
+                <div class="ref-grid" id="ref-grid"></div>
+                <ul class="side-list mt-2" id="ref-urls"></ul>
+                <button type="button" class="btn btn-sm btn-block" data-open-modal="upload"><span data-icon="upload"></span>Upload</button>
+                <p class="hint">Images and sites the design agent copies the look from.</p>
+              </section>
+              <section class="side-section" aria-labelledby="tpl-title">
+                <h2 class="section-title" id="tpl-title">Template</h2>
+                <div id="tpl-slot"></div>
+              </section>
+            </aside>
+
+            <div class="workspace">
+              <div class="workspace-content">
+                <header class="design-head">
+                  <h1>Prototype</h1>
+                  <div class="row">
+                    <div class="segmented" data-segmented data-target="#design-preview" role="group" aria-label="Prototype size" id="device-toggle">
+                      <button type="button" data-value="desktop" aria-pressed="true"><span data-icon="monitor"></span>Desktop</button>
+                      <button type="button" data-value="mobile" aria-pressed="false"><span data-icon="phone"></span>Mobile</button>
+                    </div>
+                    <a class="btn btn-primary" href="components.html"><span data-icon="box"></span>Next: Cut into components</a>
+                  </div>
+                </header>
+                <div class="design-stage" id="design-stage"></div>
               </div>
+              <div data-agent-input></div>
             </div>
-            <div data-agent-input></div>
           </div>
         </main>
       </div>
     </div>
   </div>
+
+  <!-- Upload a reference -->
+  <div class="modal" id="upload" data-modal hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog is-small" role="dialog" aria-modal="true" aria-labelledby="upload-title">
+      <form id="upload-form" data-custom-submit autocomplete="off" novalidate>
+        <div class="modal-header">
+          <div>
+            <h2 id="upload-title">Add a design reference</h2>
+            <p class="modal-sub">Screenshots, moodboards or a site you like. Demo: nothing is uploaded.</p>
+          </div>
+          <button type="button" class="btn btn-sm" data-close-modal>Close</button>
+        </div>
+        <div class="modal-body">
+          <label class="dropzone" id="dropzone">
+            <span class="empty-icon"><span data-icon="image"></span></span>
+            <strong>Choose images or drop them here</strong>
+            <span class="small">PNG, JPG or WebP</span>
+            <input type="file" id="upload-input" multiple accept="image/*">
+          </label>
+          <div class="or-line">or add a site</div>
+          <div class="field">
+            <label class="label" for="upload-url">Website address</label>
+            <div class="input-group">
+              <span data-icon="globe"></span>
+              <input class="input" id="upload-url" placeholder="example-site.com" inputmode="url" spellcheck="false">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary"><span data-icon="link"></span>Add site</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // UI303 Design (+ UI501 agent panel). References and the template on the left; the live prototype (the template's
+    // real prototype in an iframe) with Desktop / Mobile in the centre; the shared agent input and panel do the rest.
+    // design.html?agent=open (or #agent) opens the conversation panel as in UI501 and, if the conversation is empty,
+    // fills it with the wireframe's example exchange.
+    Admin.ready(function (A) {
+      var site = A.sites.current();
+      var K = "design:" + site.id + ":";
+      var tpl = A.templates.get(site.template);
+      var objectUrls = {}; // uploaded images, shown for this page view only
+
+      function link(href, cls, inner) {
+        var a = document.createElement("a");
+        a.setAttribute("href", href);
+        if (cls) a.className = cls;
+        a.innerHTML = inner;
+        return a.outerHTML;
+      }
+      // A drawn placeholder for a reference image, in its hue.
+      function refArt(r) {
+        var h = r.hue || 173;
+        var c1 = "hsl(" + h + " 55% 42%)", c2 = "hsl(" + (h + 60) + " 55% 30%)", line = "hsl(" + h + " 40% 85% / .55)";
+        return '<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g' + r.id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>' +
+          '<rect width="160" height="100" fill="url(#g' + r.id + ')"/>' +
+          (r.id === "ref-cards"
+            ? [0, 1, 2].map(function (i) { return '<rect x="' + (12 + i * 47) + '" y="22" width="41" height="58" rx="4" fill="' + line + '"/><rect x="' + (17 + i * 47) + '" y="27" width="31" height="24" rx="2" fill="hsl(' + h + ' 40% 25% / .5)"/>'; }).join("")
+            : '<rect x="14" y="18" width="70" height="9" rx="2" fill="' + line + '"/><rect x="14" y="32" width="96" height="5" rx="2" fill="' + line + '" opacity=".6"/><rect x="14" y="44" width="32" height="10" rx="5" fill="hsl(' + h + ' 90% 70%)"/><circle cx="124" cy="60" r="26" fill="' + line + '" opacity=".5"/>') +
+          "</svg>";
+      }
+      function refs() {
+        var baseRefs = site.id === "korvane" ? ((A.data.design || {}).references || []) : [];
+        return baseRefs.concat(A.store.get(K + "refs", []));
+      }
+      function urls() {
+        var base = site.id === "korvane" && (A.data.design || {}).url ? [{ id: "example-site", name: A.data.design.url }] : [];
+        return base.concat(A.store.get(K + "urls", []));
+      }
+
+      function drawRefs() {
+        var rs = refs();
+        A.mount("#ref-grid", rs.map(function (r) {
+          var media = objectUrls[r.id] ? '<img alt="" src' + '="' + objectUrls[r.id] + '">' : refArt(r);
+          return '<button type="button" class="ref-thumb" data-ref="' + A.esc(r.id) + '" aria-label="View ' + A.esc(r.name) + '">' + media + '<span class="ref-label">' + A.esc(r.name) + "</span></button>";
+        }).join("") || (urls().length ? "" : '<p class="small muted" style="padding:0 10px">No references yet. Upload a screenshot or add a site you like.</p>'));
+        A.mount("#ref-urls", urls().map(function (u) {
+          return '<li><button type="button" class="side-link" data-ref-url="' + A.esc(u.id) + '">' + A.icon("globe") + '<span class="truncate">' + A.esc(u.name) + "</span>" + A.icon("chevron-right") + "</button></li>";
+        }).join(""));
+      }
+
+      function drawTemplate() {
+        if (tpl) {
+          A.mount("#tpl-slot", '<div class="tpl-card"><div class="tpl-media">' + A.render.templateThumb(tpl) + "</div>" +
+            '<div><div class="tpl-name">' + A.esc(tpl.name) + '</div><div class="small muted">' + A.esc(tpl.look || tpl.kindLabel) + "</div></div>" +
+            link("../template.html?id=" + encodeURIComponent(tpl.id), "link-btn small", 'View template <span data-icon="arrow-right" data-icon-class="icon-sm"></span>') + "</div>");
+        } else {
+          A.mount("#tpl-slot", '<div class="tpl-card"><div class="tpl-name">From scratch</div><div class="small muted">The design agent drafts the prototype from your references and messages.</div>' +
+            link("../templates.html", "link-btn small", 'Browse templates <span data-icon="arrow-right" data-icon-class="icon-sm"></span>') + "</div>");
+        }
+      }
+
+      function drawStage() {
+        var stage = document.getElementById("design-stage");
+        if (!tpl) {
+          document.getElementById("device-toggle").hidden = true;
+          A.mount(stage, A.render.emptyState({
+            icon: "sparkles", title: "No prototype yet",
+            text: "Tell the design agent what the site is for and who visits it, or add references on the left. It drafts a first prototype here.",
+            action: '<button type="button" class="btn btn-primary" data-action="open-agent"><span data-icon="message"></span>Talk to the design agent</button>'
+          }));
+          return;
+        }
+        A.mount(stage, A.render.preview({
+          id: "design-preview", src: tpl.previewPath, title: site.name + " prototype",
+          address: (site.domain || site.id + ".webagen.site") + " · prototype"
+        }));
+        document.getElementById("design-preview").classList.add("is-desktop");
+      }
+
+      // Apply / Undo on a design reply: reload the prototype behind a short "applying" overlay.
+      function refreshPrototype(label) {
+        var stage = document.getElementById("design-stage");
+        var frame = A.$("#design-preview iframe");
+        if (!frame) return;
+        var o = document.createElement("div");
+        o.className = "applying";
+        o.innerHTML = '<div><span class="spinner"></span>' + A.esc(label) + "</div>";
+        stage.appendChild(o);
+        setTimeout(function () {
+          try { frame.contentWindow.location.reload(); } catch (e) { frame.setAttribute("src", frame.getAttribute("src")); }
+          setTimeout(function () { if (o.parentNode) o.parentNode.removeChild(o); }, 500);
+        }, 600);
+      }
+      A.on("admin:agent-apply", function () { refreshPrototype("Applying to the prototype…"); });
+      A.on("admin:agent-undo", function () { refreshPrototype("Undoing the change…"); });
+
+      /* ---- reference viewer ---- */
+      document.addEventListener("click", function (e) {
+        var b = e.target.closest && e.target.closest("[data-ref], [data-ref-url]");
+        if (!b) return;
+        var isUrl = b.hasAttribute("data-ref-url");
+        var r = isUrl
+          ? urls().filter(function (u) { return u.id === b.getAttribute("data-ref-url"); })[0]
+          : refs().filter(function (x) { return x.id === b.getAttribute("data-ref"); })[0];
+        if (!r) return;
+        var uploaded = !!r.uploaded;
+        var media = isUrl
+          ? '<div class="notice"><span data-icon="globe"></span><span>The design agent looks at <strong>' + A.esc(r.name) + "</strong> for layout, type and colour. Nothing is copied from it.</span></div>"
+          : '<div class="lightbox-img">' + (objectUrls[r.id] ? '<img alt="' + A.esc(r.name) + '" src' + '="' + objectUrls[r.id] + '">' : refArt(r)) + "</div>";
+        var m = A.modal.create({
+          id: "ref-view", title: r.name, sub: isUrl ? "Website reference" : "Image reference", size: isUrl ? "small" : "wide",
+          body: media,
+          footer: (uploaded ? '<button type="button" class="btn btn-danger-outline" data-ref-remove><span data-icon="trash"></span>Remove</button>' : "") +
+            '<button type="button" class="btn" data-close-modal>Close</button>' +
+            '<button type="button" class="btn btn-primary" data-ref-use><span data-icon="sparkles"></span>Use it for the design</button>'
+        });
+        A.enhance(m);
+        A.$("[data-ref-use]", m).addEventListener("click", function () {
+          A.modal.close();
+          A.agent.send("Make the prototype look more like " + r.name);
+        });
+        var rm = A.$("[data-ref-remove]", m);
+        if (rm) rm.addEventListener("click", function () {
+          var key = isUrl ? K + "urls" : K + "refs";
+          A.store.set(key, A.store.get(key, []).filter(function (x) { return x.id !== r.id; }));
+          A.modal.close();
+          drawRefs();
+          A.toast(r.name + " removed", { icon: "trash" });
+        });
+        A.modal.open("ref-view", b);
+      });
+
+      /* ---- Upload ---- */
+      function uid(name) { return A.slug(name) + "-" + Date.now().toString(36); }
+      var upInput = document.getElementById("upload-input");
+      function addImages(fl) {
+        if (!fl.length) return;
+        var stored = A.store.get(K + "refs", []);
+        fl.forEach(function (f, i) {
+          var r = { id: uid(f.name), name: f.name, kind: "image", hue: [253, 173, 283, 24][(stored.length + i) % 4], uploaded: true };
+          try { objectUrls[r.id] = URL.createObjectURL(f); } catch (e) { /* the drawn placeholder is shown instead */ }
+          stored.push(r);
+        });
+        A.store.set(K + "refs", stored);
+        A.modal.close();
+        drawRefs();
+        A.toast(fl.length === 1 ? fl[0].name + " added. Demo: nothing was uploaded" : fl.length + " images added. Demo: nothing was uploaded", { type: "success", icon: "image" });
+      }
+      upInput.addEventListener("change", function () { addImages(Array.prototype.slice.call(upInput.files || [])); upInput.value = ""; });
+      var dz = document.getElementById("dropzone");
+      ["dragenter", "dragover"].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add("is-over"); }); });
+      ["dragleave", "drop"].forEach(function (ev) { dz.addEventListener(ev, function () { dz.classList.remove("is-over"); }); });
+      dz.addEventListener("drop", function (e) { e.preventDefault(); addImages(Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || [])); });
+      var urlIn = document.getElementById("upload-url");
+      document.getElementById("upload").addEventListener("modal:open", function () { urlIn.value = ""; urlIn.removeAttribute("aria-invalid"); });
+      document.getElementById("upload-form").addEventListener("submit", function () {
+        var v = urlIn.value.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+        if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(v)) { urlIn.setAttribute("aria-invalid", "true"); urlIn.focus(); A.toast("Enter a website address, like example-site.com", { type: "error", icon: "alert" }); return; }
+        var list = A.store.get(K + "urls", []);
+        list.push({ id: uid(v), name: v, uploaded: true });
+        A.store.set(K + "urls", list);
+        A.modal.close();
+        drawRefs();
+        A.toast(v + " added as a reference", { type: "success", icon: "globe" });
+      });
+
+      /* ---- UI501: open with the conversation panel, as in the wireframe ---- */
+      function seedWireframeChat() {
+        var st = A.agent.state();
+        if (st.messages.length) return;
+        var replies = ((((A.data.agent || {}).replies || {}).design || {}).design) || [];
+        st.agent = "design";
+        st.messages = [
+          { from: "user", text: "Make the hero darker and add a product grid", page: "Design" },
+          { from: "agent", agent: "design", text: replies[0] || "Done.", page: "Design", actions: true, status: null, id: "w1" },
+          { from: "user", text: "Use our brand blue for the buttons", page: "Design" },
+          { from: "agent", agent: "design", text: replies[1] || "Updating the button colour on the prototype.", page: "Design", actions: true, status: null, id: "w2" }
+        ];
+        // The conversation lives in sessionStorage per site (main.js: "chat:<site>"); the reply cycle skips the two used here.
+        A.session.set("chat:" + site.id, st);
+        A.session.set("chat-cycle:" + site.id + ":design:design", 2);
+      }
+      if (A.qs("agent") === "open" || location.hash === "#agent") {
+        seedWireframeChat();
+        A.agent.select("design");
+        A.agent.open();
+      }
+
+      drawRefs();
+      drawTemplate();
+      drawStage();
+    });
+  </script>
   <script src="../../../../frame.js"></script>
 </body>
 </html>

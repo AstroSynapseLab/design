@@ -3,13 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Content file · webAgen admin</title>
+  <title>Content file editor · webAgen admin</title>
   <link rel="icon" href="../public/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
   <link rel="stylesheet" href="../styles.css">
   <script src="../data.js"></script>
   <script src="../main.js"></script>
+  <style>
+    /* UI401 page-local styles */
+    .cf-head { margin-top: 14px; align-items: center; }
+    .cf-head h1 { font-family: var(--font-mono); font-size: 20px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+    .cf-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .cf-editor { display: grid; grid-template-columns: 1fr; gap: 0; border: 1px solid hsl(var(--border)); border-radius: var(--radius-lg); background: hsl(var(--card)); box-shadow: var(--shadow-sm); overflow: hidden; min-height: 460px; transition: border-color .15s, box-shadow .15s; }
+    .cf-editor:focus-within { border-color: hsl(var(--ring)); box-shadow: var(--shadow-sm), 0 0 0 3px hsl(var(--ring) / 0.14); }
+    .cf-editor.is-split { grid-template-columns: 1fr 1fr; }
+    .cf-editor textarea { display: block; width: 100%; min-height: 460px; overflow: hidden; padding: 22px 24px; border: 0; resize: none; background: transparent; color: hsl(var(--foreground)); font-family: var(--font-mono); font-size: 13.5px; line-height: 1.75; tab-size: 2; }
+    .cf-editor textarea:focus { outline: none; }
+    .cf-editor .cf-preview { padding: 22px 28px; overflow: auto; max-height: 70vh; }
+    .cf-editor.is-split .cf-preview { border-left: 1px solid hsl(var(--border)); background: hsl(var(--background) / 0.5); }
+    .cf-editor.is-edit .cf-preview, .cf-editor.is-preview .cf-write { display: none; }
+    .cf-mirror { position: absolute; visibility: hidden; top: 0; left: -9999px; white-space: pre-wrap; word-wrap: break-word; overflow-wrap: break-word; }
+    .cf-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: hsl(var(--muted-foreground)); }
+    .cf-status .dot { width: 7px; height: 7px; border-radius: 50%; background: hsl(var(--success)); }
+    .cf-status.is-dirty .dot { background: hsl(var(--warning)); }
+    .outline-link { padding-top: 6px; padding-bottom: 6px; font-size: 13px; }
+    .outline-link.lvl-1 { font-weight: 600; }
+    .outline-link.lvl-3 { padding-left: 26px; font-size: 12.5px; color: hsl(var(--muted-foreground)); }
+    .outline-link .lvl-mark { font-family: var(--font-mono); font-size: 10.5px; color: hsl(var(--subtle-foreground)); width: 18px; flex: none; }
+    .hist-layout { display: grid; grid-template-columns: 220px 1fr; gap: 18px; min-height: 340px; }
+    .hist-list { display: flex; flex-direction: column; gap: 4px; }
+    .hist-item { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; border-radius: var(--radius); border: 1px solid transparent; background: none; text-align: left; width: 100%; }
+    .hist-item:hover { background: hsl(var(--accent)); }
+    .hist-item[aria-pressed="true"] { border-color: hsl(var(--primary) / 0.45); background: hsl(var(--primary-soft) / 0.6); }
+    .hist-item .t { font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+    .hist-item .m { font-size: 12px; color: hsl(var(--muted-foreground)); }
+    .hist-preview { border: 1px solid hsl(var(--border)); border-radius: var(--radius-md); padding: 16px 20px; max-height: 420px; overflow: auto; background: hsl(var(--background) / 0.5); }
+    .hist-preview .md { font-size: 13.5px; }
+  </style>
 </head>
 <body data-shell="site" data-page="content-file" data-tab="content" data-agent-page="content-file">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -19,29 +50,284 @@
       <header class="site-header" data-site-header></header>
       <div class="site-body">
         <main class="site-main" id="main">
-          <div class="workspace">
-            <div class="workspace-content workspace-wide">
-              <p class="mb-4"><a class="back-link" href="content.html"><span data-icon="chevron-left"></span>Back to Content</a></p>
-              <header class="page-header">
-                <div>
-                  <h1>Content file</h1>
-                  <p class="page-sub"><span data-site-field="status"></span></p>
+          <div class="site-columns">
+            <div class="workspace">
+              <div class="workspace-content" id="cf-view">
+                <a class="back-link" href="content.html"><span data-icon="arrow-left"></span>Back to Content</a>
+                <header class="page-header cf-head">
+                  <div>
+                    <h1 id="cf-name">website.md</h1>
+                    <p class="page-sub" id="cf-meta"></p>
+                  </div>
+                  <div class="page-actions">
+                    <span class="cf-status" id="cf-status" role="status"><span class="dot"></span><span id="cf-status-text">Saved</span></span>
+                    <button type="button" class="btn" data-open-modal="history"><span data-icon="history"></span>History</button>
+                    <button type="button" class="btn btn-primary" data-action="save-file" id="cf-save" title="Save (Ctrl+S)"><span data-icon="check"></span>Save</button>
+                  </div>
+                </header>
+                <div class="cf-toolbar">
+                  <div class="segmented" data-segmented data-target="#cf-editor" role="group" aria-label="Editor view">
+                    <button type="button" data-value="edit" aria-pressed="true"><span data-icon="pencil"></span>Write</button>
+                    <button type="button" data-value="split" aria-pressed="false"><span data-icon="panel"></span>Split</button>
+                    <button type="button" data-value="preview" aria-pressed="false"><span data-icon="eye"></span>Preview</button>
+                  </div>
+                  <span class="small subtle">Markdown · # headings, **bold**, - lists</span>
                 </div>
-              </header>
-              <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI401 Content file: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI401-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
-        </div>
-              <div class="row row-wrap mt-6">
-                <button type="button" class="btn btn-primary" data-toast="website.md saved">Save</button>
+                <div class="cf-editor is-edit" id="cf-editor">
+                  <div class="cf-write">
+                    <label class="sr-only" for="cf-text">File contents (markdown)</label>
+                    <textarea id="cf-text" spellcheck="true"></textarea>
+                  </div>
+                  <div class="cf-preview" id="cf-preview" aria-label="Preview"></div>
+                </div>
               </div>
+              <div id="cf-missing" hidden></div>
+              <div data-agent-input></div>
             </div>
-            <div data-agent-input></div>
+            <aside class="aside-col" aria-label="Outline and file details">
+              <section class="side-section" aria-labelledby="outline-title">
+                <h2 class="section-title" id="outline-title">Outline</h2>
+                <ul class="side-list" id="cf-outline"></ul>
+              </section>
+              <section class="side-section" aria-labelledby="info-title">
+                <h2 class="section-title" id="info-title">File</h2>
+                <dl class="kv small" id="cf-info"></dl>
+              </section>
+            </aside>
           </div>
         </main>
       </div>
     </div>
   </div>
+
+  <!-- History -->
+  <div class="modal" id="history" data-modal hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog is-wide" role="dialog" aria-modal="true" aria-labelledby="history-title">
+      <div class="modal-header">
+        <div>
+          <h2 id="history-title">History of <span id="history-file">website.md</span></h2>
+          <p class="modal-sub">Every save is kept. Pick a version to see it, then restore it into the editor.</p>
+        </div>
+        <button type="button" class="btn btn-sm" data-close-modal>Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="hist-layout">
+          <div class="hist-list" id="hist-list" role="group" aria-label="Versions"></div>
+          <div class="hist-preview" id="hist-preview" tabindex="0" aria-label="Version preview"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" data-close-modal>Cancel</button>
+        <button type="button" class="btn btn-primary" id="hist-restore"><span data-icon="rollback"></span>Restore this version</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // UI401 Content file editor: content-file.html?file=<name>. Edit the markdown, see the outline, Save (kept in
+    // localStorage per site), History (saved versions plus the demo history) with restore.
+    Admin.ready(function (A) {
+      /* ---- per-site content model (page-local; the same model is in content.html: a candidate for main.js) ---- */
+      var site = A.sites.current();
+      var K = "content:" + site.id + ":";
+      function starter(s) {
+        var stride = s.id === "stride";
+        var files = [{
+          id: "website", name: "website.md", title: "Overview", updated: s.updated || "Just now", by: "Ana",
+          markdown: "# " + s.name + "\n\n" + (s.tagline || "") + ".\n\n" + (stride
+            ? "Stride is a small running shop in Zagreb. We sell shoes, apparel and race kit, fitted by people who run.\n\n## What we sell\n\n- Road and trail running shoes\n- Apparel for every season\n- Race kit: belts, bottles, gels\n\n## Why Stride\n\n**Gait analysis in store**, free returns within 30 days and next-day delivery across Croatia."
+            : "## What we do\n\nWrite a few sentences about what the company does and who it does it for.\n\n## Who visits\n\n- Who they are\n- What they want to find\n- What they should do next")
+        }];
+        if (stride) files.push({
+          id: "products", name: "products.md", title: "Products", updated: "3 days ago", by: "Ana",
+          markdown: "# Products\n\nShoes and kit we stock, by category.\n\n## Road\n\n- **Stride Tempo 3**: light daily trainer, 8 mm drop\n- **Stride Glide**: cushioned long-run shoe\n\n## Trail\n\n- **Stride Ridge**: grippy, rock plate, 4 mm drop\n\n## Apparel\n\nShorts, tees and jackets in sizes XS to XXL."
+        });
+        return files;
+      }
+      var base = site.id === "korvane" ? (A.data.content || {}).files || [] : starter(site);
+      function files() {
+        var edits = A.store.get(K + "edits", {});
+        var removed = A.store.get(K + "removed", []);
+        return base.concat(A.store.get(K + "added", [])).filter(function (f) { return removed.indexOf(f.id) < 0; }).map(function (f) {
+          return Object.assign({}, f, edits[f.id] || {});
+        });
+      }
+      function findFile(key) {
+        key = String(key || "").replace(/\.md$/i, "");
+        return files().filter(function (f) { return f.id === key || f.name === key + ".md"; })[0] || null;
+      }
+      function words(md) { return (String(md || "").replace(/[#*`>\-]/g, " ").match(/\S+/g) || []).length; }
+      function ago(ts) {
+        var s = Math.round((Date.now() - ts) / 1000);
+        if (s < 60) return "Just now";
+        if (s < 3600) return Math.round(s / 60) + " min ago";
+        if (s < 86400) return Math.round(s / 3600) + " h ago";
+        return Math.round(s / 86400) + " days ago";
+      }
+
+      var requested = A.qs("file") || "website.md";
+      var file = findFile(requested);
+      var ta = document.getElementById("cf-text");
+      var editor = document.getElementById("cf-editor");
+
+      if (!file) {
+        document.getElementById("cf-view").hidden = true;
+        var miss = document.getElementById("cf-missing");
+        miss.hidden = false;
+        A.mount(miss, '<div class="workspace-content"><a class="back-link" href="content.html"><span data-icon="arrow-left"></span>Back to Content</a><div class="mt-6"></div>' +
+          A.render.emptyState({ icon: "file", title: "No file called “" + A.esc(requested) + "”", text: "It may have been renamed or removed. Pick a file from Content.", action: '<a class="btn btn-primary" href="content.html"><span data-icon="arrow-left"></span>Back to Content</a>' }) + "</div>");
+        document.getElementById("cf-outline").innerHTML = '<li class="small muted">No file open.</li>';
+        return;
+      }
+
+      var saved = file.markdown;
+      document.title = file.name + " · webAgen admin";
+      document.getElementById("cf-name").textContent = file.name;
+      document.getElementById("history-file").textContent = file.name;
+      ta.value = saved;
+
+      function isDirty() { return ta.value !== saved; }
+      function drawStatus() {
+        var st = document.getElementById("cf-status");
+        st.classList.toggle("is-dirty", isDirty());
+        document.getElementById("cf-status-text").textContent = isDirty() ? "Unsaved changes" : "Saved";
+      }
+      function drawMeta() {
+        var f = findFile(file.id) || file;
+        document.getElementById("cf-meta").textContent = (f.title ? f.title + " · " : "") + "edited " + String(f.updated || "just now").toLowerCase() + " by " + (f.by || "you");
+        A.mount("#cf-info",
+          "<dt>Words</dt><dd>" + words(ta.value) + "</dd>" +
+          "<dt>Headings</dt><dd>" + headings().length + "</dd>" +
+          "<dt>Saved</dt><dd>" + A.esc(f.updated || "Just now") + "</dd>" +
+          "<dt>By</dt><dd>" + A.esc(f.by || "You") + "</dd>" +
+          "<dt>Used by</dt><dd>Website agent</dd>");
+      }
+      function headings() {
+        var out = [];
+        ta.value.split("\n").forEach(function (line, i) {
+          var m = /^(#{1,3})\s+(.+?)\s*#*\s*$/.exec(line);
+          if (m) out.push({ level: m[1].length, text: m[2].replace(/\*\*|`/g, ""), line: i });
+        });
+        return out;
+      }
+      function drawOutline() {
+        var hs = headings();
+        A.mount("#cf-outline", hs.length ? hs.map(function (h, i) {
+          return '<li><button type="button" class="side-link outline-link lvl-' + h.level + '" data-outline="' + i + '" data-line="' + h.line + '"><span class="lvl-mark">H' + h.level + "</span>" + A.esc(h.text) + "</button></li>";
+        }).join("") : '<li class="small muted">Add a heading with <span class="mono">#</span> or <span class="mono">##</span> to build the outline.</li>');
+      }
+      function drawPreview() { A.mount("#cf-preview", A.render.markdown(ta.value)); }
+      function grow() { ta.style.height = "auto"; ta.style.height = Math.max(460, ta.scrollHeight) + "px"; }
+      window.addEventListener("resize", grow);
+      function refresh() { grow(); drawStatus(); drawOutline(); drawMeta(); if (!editor.classList.contains("is-edit")) drawPreview(); }
+
+      // Jump to a heading: in the textarea (measured with a hidden mirror) and in the preview.
+      var mirror = document.createElement("div");
+      mirror.className = "cf-mirror";
+      document.body.appendChild(mirror);
+      function scrollToLine(line, index) {
+        if (!editor.classList.contains("is-preview")) {
+          var cs = getComputedStyle(ta);
+          ["fontFamily", "fontSize", "lineHeight", "paddingLeft", "paddingRight", "letterSpacing", "tabSize"].forEach(function (p) { mirror.style[p] = cs[p]; });
+          mirror.style.width = ta.clientWidth + "px";
+          var lines = ta.value.split("\n");
+          var before = lines.slice(0, line).join("\n");
+          mirror.textContent = before + (before ? "\n" : "");
+          var top = line ? mirror.scrollHeight : 0;
+          var pos = before.length + (line ? 1 : 0);
+          ta.focus({ preventScroll: true });
+          ta.setSelectionRange(pos, pos + lines[line].length);
+          var ws = A.$("#main .workspace");
+          var taTop = ta.getBoundingClientRect().top - ws.getBoundingClientRect().top + ws.scrollTop;
+          ws.scrollTo({ top: Math.max(0, taTop + top - 80), behavior: "smooth" });
+        }
+        if (!editor.classList.contains("is-edit")) {
+          var h = A.$$("#cf-preview h1, #cf-preview h2, #cf-preview h3")[index];
+          if (h) h.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+      document.getElementById("cf-outline").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-outline]");
+        if (b) scrollToLine(parseInt(b.getAttribute("data-line"), 10), parseInt(b.getAttribute("data-outline"), 10));
+      });
+
+      ta.addEventListener("input", refresh);
+      A.on("admin:segmented", function (d) { if (d.group && d.group.getAttribute("data-target") === "#cf-editor") { if (d.value !== "edit") drawPreview(); grow(); } });
+
+      /* ---- Save ---- */
+      function save() {
+        var text = ta.value;
+        var btn = document.getElementById("cf-save");
+        if (!isDirty()) { A.toast(file.name + " is already saved", { icon: "check" }); return; }
+        btn.classList.add("is-loading");
+        setTimeout(function () {
+          btn.classList.remove("is-loading");
+          var edits = A.store.get(K + "edits", {});
+          var hist = A.store.get(K + "history:" + file.id, []);
+          hist.unshift({ ts: Date.now(), by: A.user().name, markdown: saved });
+          A.store.set(K + "history:" + file.id, hist.slice(0, 20));
+          edits[file.id] = { markdown: text, updated: "Just now", by: A.user().name };
+          A.store.set(K + "edits", edits);
+          saved = text;
+          refresh();
+          A.toast(file.name + " saved. Demo: kept in this browser only", { type: "success" });
+        }, 350);
+      }
+      A.action("save-file", save);
+      document.addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) { e.preventDefault(); save(); }
+      });
+      window.addEventListener("beforeunload", function (e) { if (isDirty()) { e.preventDefault(); e.returnValue = ""; } });
+
+      /* ---- History ---- */
+      // Versions: the current text, then saves made in this browser, then the demo history from data.js.
+      // Demo entries have no stored text, so they show the file as it was "before": fewer sections.
+      function versions() {
+        var list = [{ id: "current", label: "Current", meta: "Saved · " + ((findFile(file.id) || file).by || "you"), markdown: saved, current: true }];
+        A.store.get(K + "history:" + file.id, []).forEach(function (h, i) {
+          list.push({ id: "s" + i, label: "Saved " + ago(h.ts).toLowerCase(), meta: "By " + h.by, markdown: h.markdown });
+        });
+        var original = base.filter(function (f) { return f.id === file.id; })[0] || file;
+        var parts = String(original.markdown).split(/\n(?=## )/);
+        ((A.data.content || {}).history || []).slice(1).forEach(function (h, i) {
+          var keep = Math.max(1, parts.length - (i + 1));
+          list.push({ id: "d" + i, label: h.version, meta: h.when + " · " + h.by, markdown: parts.slice(0, keep).join("\n") });
+        });
+        return list;
+      }
+      var picked = null;
+      function drawHistory() {
+        var vs = versions();
+        if (!picked || !vs.filter(function (v) { return v.id === picked; }).length) picked = vs[Math.min(1, vs.length - 1)].id;
+        A.mount("#hist-list", vs.map(function (v) {
+          return '<button type="button" class="hist-item" data-version="' + v.id + '" aria-pressed="' + (v.id === picked ? "true" : "false") + '"><span class="t">' +
+            (v.current ? A.icon("check-circle", "icon-sm") : A.icon("clock", "icon-sm")) + A.esc(v.label) + '</span><span class="m">' + A.esc(v.meta) + "</span></button>";
+        }).join(""));
+        var v = vs.filter(function (x) { return x.id === picked; })[0];
+        A.mount("#hist-preview", A.render.markdown(v.markdown));
+        var r = document.getElementById("hist-restore");
+        r.disabled = !!v.current;
+        r.title = v.current ? "This is the current version" : "";
+      }
+      document.getElementById("hist-list").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-version]");
+        if (b) { picked = b.getAttribute("data-version"); drawHistory(); A.$('[data-version="' + picked + '"]').focus(); }
+      });
+      document.getElementById("history").addEventListener("modal:open", function () { picked = null; drawHistory(); });
+      document.getElementById("hist-restore").addEventListener("click", function () {
+        var v = versions().filter(function (x) { return x.id === picked; })[0];
+        if (!v || v.current) return;
+        ta.value = v.markdown;
+        A.modal.close();
+        refresh();
+        A.toast(v.label + " restored into the editor. Save to keep it", { icon: "rollback", action: { label: "Save now", fn: save } });
+      });
+
+      refresh();
+      drawPreview();
+    });
+  </script>
   <script src="../../../../frame.js"></script>
 </body>
 </html>

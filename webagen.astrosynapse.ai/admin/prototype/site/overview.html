@@ -10,6 +10,25 @@
   <link rel="stylesheet" href="../styles.css">
   <script src="../data.js"></script>
   <script src="../main.js"></script>
+  <style>
+    /* UI301 page-local styles */
+    .ov-title { display: flex; align-items: center; gap: 14px; }
+    .ov-title .site-swatch { width: 40px; height: 40px; border-radius: 11px; flex: none; background: linear-gradient(135deg, hsl(var(--h, 173) 70% 55%), hsl(calc(var(--h, 173) + 70) 70% 60%)); }
+    .ov-title h1 { font-size: 28px; }
+    .ov-status { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; }
+    .ov-status .small { color: hsl(var(--muted-foreground)); }
+    .ov-steps { margin-top: 8px; }
+    .ov-continue { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 18px; height: 46px; font-size: 14.5px; }
+    .ov-usage-num { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+    .ov-usage-num .card-value { line-height: 1; }
+    .ov-usage-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid hsl(var(--border)); }
+    .ov-usage-meta dt { font-size: 12px; color: hsl(var(--muted-foreground)); }
+    .ov-usage-meta dd { margin: 2px 0 0; font-weight: 600; font-size: 15px; }
+    .ov-activity .list-item { align-items: flex-start; }
+    .ov-activity .grow > div:first-child { font-size: 13.5px; }
+    .ov-facts { margin-top: 20px; }
+    @media (max-width: 1100px) { .ov-cards { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body data-shell="site" data-page="overview" data-tab="overview" data-agent-page="overview">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -21,20 +40,52 @@
         <main class="site-main" id="main">
           <div class="workspace">
             <div class="workspace-content workspace-wide">
-              
               <header class="page-header">
-                <div>
-                  <h1>Overview</h1>
-                  <p class="page-sub"><span data-site-field="status"></span></p>
+                <div class="ov-title" id="ov-title">
+                  <span class="site-swatch" aria-hidden="true"></span>
+                  <div>
+                    <h1 data-site-field="name">Overview</h1>
+                    <p class="page-sub" data-site-field="tagline"></p>
+                  </div>
                 </div>
+                <div class="ov-status" id="ov-status"></div>
               </header>
-              <div class="placeholder-note">
-          <span data-icon="info"></span>
-          <div><strong>UI301 Overview: foundation placeholder</strong>This screen is built next, from <code>docs/wireframes/UI301-*.png</code> and <code>docs/prototype-instructions.md</code>. The shell, links and shared behaviour already work.</div>
-        </div>
-              <div class="row row-wrap mt-6">
-                <a class="btn" href="content.html">Content</a> <a class="btn" href="design.html">Design</a> <a class="btn btn-primary" href="components.html">Continue: Components</a>
+
+              <div class="notice notice-warning mb-4" id="ov-archived" hidden>
+                <span data-icon="archive"></span>
+                <div class="grow">This site is archived. It's offline for visitors and can be restored from <a href="settings.html">Site settings</a>.</div>
               </div>
+
+              <section aria-labelledby="ov-steps-title">
+                <h2 class="section-title" id="ov-steps-title">Build steps</h2>
+                <div class="ov-steps" id="ov-steps"></div>
+                <a class="btn btn-primary ov-continue" id="ov-continue" href="components.html">Continue: Components</a>
+              </section>
+
+              <div class="grid grid-2 ov-cards mt-6">
+                <section class="card" aria-labelledby="ov-usage-title">
+                  <div class="card-header">
+                    <h2 class="card-title" id="ov-usage-title">Usage this month</h2>
+                    <a class="link-btn small" href="../billing.html" data-hide-for="editor">Billing <span data-icon="arrow-right" data-icon-class="icon-sm"></span></a>
+                  </div>
+                  <div class="card-body" id="ov-usage"></div>
+                </section>
+                <section class="card" aria-labelledby="ov-activity-title">
+                  <div class="card-header">
+                    <h2 class="card-title" id="ov-activity-title">Recent activity</h2>
+                    <a class="link-btn small" href="versions.html">Versions <span data-icon="arrow-right" data-icon-class="icon-sm"></span></a>
+                  </div>
+                  <div class="card-body ov-activity" id="ov-activity"></div>
+                </section>
+              </div>
+
+              <section class="card ov-facts" aria-labelledby="ov-facts-title">
+                <div class="card-header">
+                  <h2 class="card-title" id="ov-facts-title">Site details</h2>
+                  <a class="link-btn small" href="settings.html">Settings <span data-icon="arrow-right" data-icon-class="icon-sm"></span></a>
+                </div>
+                <div class="card-body"><dl class="kv" id="ov-facts"></dl></div>
+              </section>
             </div>
             <div data-agent-input></div>
           </div>
@@ -42,6 +93,78 @@
       </div>
     </div>
   </div>
+  <script>
+    // UI301 Site overview: name, status, the five build steps, Continue, usage and recent activity for the current site.
+    Admin.ready(function (A) {
+      // Builds an <a> through the DOM (keeps build.py's link checker off script strings).
+      function link(href, cls, inner) {
+        var a = document.createElement("a");
+        a.setAttribute("href", href);
+        if (cls) a.className = cls;
+        a.innerHTML = inner;
+        return a.outerHTML;
+      }
+
+      function draw() {
+        var site = A.sites.current();
+        var steps = A.data.steps || [];
+        var step = A.sites.step(site.step);
+        var tpl = A.templates.get(site.template);
+
+        document.title = "Overview · webAgen admin";
+        document.getElementById("ov-title").style.setProperty("--h", site.hue || 173);
+        A.$("#ov-title h1").textContent = site.name;
+        A.$("#ov-title .page-sub").textContent = site.tagline || "";
+
+        var live = A.versions.live();
+        var detail = site.archived ? "Archived · offline for visitors"
+          : site.status === "published" ? (live ? live.label + " live" : "Live") + " · last published " + (site.published || "just now")
+          : "Draft · not published yet";
+        A.mount("#ov-status", A.render.siteStatus(site) + '<span class="small">' + A.esc(detail) + "</span>" +
+          '<span class="small subtle">Current step: ' + A.esc(step.label) + "</span>");
+        document.getElementById("ov-archived").hidden = !site.archived;
+
+        // Steps: the shared render marks the current step and links each to its page.
+        A.mount("#ov-steps", A.render.steps(site));
+
+        // Continue: the current step's page (the last step stays on Publish).
+        var cont = document.getElementById("ov-continue");
+        cont.setAttribute("href", A.sites.url(step.page.replace("site/", ""), site.id));
+        cont.innerHTML = "Continue: " + A.esc(step.label) + " " + A.icon("arrow-right");
+
+        // Usage this month
+        var u = site.usage || { percent: 0, generations: 0, tokens: "0" };
+        A.mount("#ov-usage",
+          '<div class="ov-usage-num"><span class="card-value">' + u.percent + '%</span><span class="muted small">of the workspace allowance</span></div>' +
+          A.render.progress(u.percent, { label: "Usage this month for " + site.name }) +
+          '<p class="muted small mt-2">Generations and tokens for this site, from visitors and both agents.</p>' +
+          '<dl class="ov-usage-meta"><div><dt>Generations</dt><dd>' + Number(u.generations || 0).toLocaleString("en") + "</dd></div>" +
+          "<div><dt>Tokens</dt><dd>" + A.esc(u.tokens) + "</dd></div></dl>");
+
+        // Recent activity
+        var items = site.activity || [];
+        A.mount("#ov-activity", items.length
+          ? '<ul class="list">' + items.map(function (a) {
+              return '<li class="list-item"><span class="icon-box">' + A.icon(a.icon || "clock") + '</span><div class="grow"><div>' + A.esc(a.text) +
+                '</div><div class="small subtle">' + A.esc(a.who) + " · " + A.esc(a.when) + "</div></div></li>";
+            }).join("") + "</ul>"
+          : '<p class="muted small">Nothing yet. Changes from your team and the agents show up here.</p>');
+
+        // Site details
+        A.mount("#ov-facts",
+          "<dt>Domain</dt><dd>" + (site.domain ? A.esc(site.domain) : '<span class="muted">Not set · </span>' + link("settings.html", "", "Add a domain")) + "</dd>" +
+          "<dt>Language</dt><dd>" + A.esc(site.language) + "</dd>" +
+          "<dt>Template</dt><dd>" + (tpl ? link("../template.html?id=" + encodeURIComponent(tpl.id), "", A.esc(tpl.name)) : "From scratch, with the design agent") + "</dd>" +
+          "<dt>Components</dt><dd>" + link("components.html", "", A.esc(A.components.counts().text)) + "</dd>" +
+          "<dt>Last change</dt><dd>" + A.esc(site.updated || "Just now") + "</dd>");
+      }
+
+      draw();
+      A.on("admin:sites", draw);
+      A.on("admin:versions", draw);
+      A.on("admin:components", draw);
+    });
+  </script>
   <script src="../../../../frame.js"></script>
 </body>
 </html>
