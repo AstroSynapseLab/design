@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in · webAgen admin</title>
+  <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js"></script>
+  <script src="main.js"></script>
+</head>
+<body data-shell="auth" data-page="login">
+  <main class="auth" id="main">
+    <button type="button" class="btn btn-ghost btn-sm auth-theme" data-action="toggle-theme" aria-label="Switch theme"><span data-icon="moon"></span><span data-theme-toggle-label>Dark</span></button>
+
+    <div>
+      <div class="auth-card">
+        <a class="auth-logo" href="login.html" aria-label="webAgen">
+          <span class="brand-mark"><span data-icon="logo"></span></span>
+          <span class="brand-name">webAgen</span>
+        </a>
+        <h1 class="auth-title">Log in to your workspace</h1>
+        <p class="auth-sub">Build and run sites that answer your visitors.</p>
+
+        <!-- UI101: Log in → Sites list. Forms have no action; nothing is sent. -->
+        <form class="auth-form" data-next="index.html" autocomplete="off">
+          <div class="field">
+            <label class="label" for="login-email">Email</label>
+            <input class="input" id="login-email" name="email" type="email" placeholder="you@company.com" value="ana@astrosynapse.ai" required>
+          </div>
+          <div class="field">
+            <label class="label" for="login-password">Password</label>
+            <input class="input" id="login-password" name="password" type="password" value="demo-password" required>
+          </div>
+          <div class="auth-row">
+            <a href="forgot-password.html">Forgot password?</a>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block mt-4">Log in</button>
+        </form>
+
+        <div class="divider">or</div>
+
+        <div class="social">
+          <a class="btn btn-block" href="index.html"><span data-icon="google"></span>Continue with Google</a>
+          <a class="btn btn-block" href="index.html"><span data-icon="github"></span>Continue with GitHub</a>
+        </div>
+
+        <p class="auth-foot">No account? <a href="register.html">Register</a></p>
+      </div>
+      <p class="auth-demo">Demo: any email and password log you in. <a href="accept-invite.html">Open an invite</a></p>
+    </div>
+  </main>
+  <script>
+    Admin.ready(function (A) {
+      var label = document.querySelector("[data-theme-toggle-label]");
+      var slot = document.querySelector(".auth-theme [data-icon]");
+      function sync() {
+        var dark = A.theme.get() === "dark";
+        label.textContent = dark ? "Light" : "Dark";
+        slot.innerHTML = A.icon(dark ? "sun" : "moon");
+      }
+      sync();
+      A.on("admin:theme", sync);
+    });
+  </script>
+  <script src="../../../frame.js"></script>
+</body>
+</html>
